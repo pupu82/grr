@@ -110,6 +110,7 @@ abstract final class AppSpacing {
   static const double xl = 24;
   static const double xxl = 32;
   static const double xxxl = 48;
+  static const double maxFormWidth = 600;
 }
 
 /// Corner radius scale.

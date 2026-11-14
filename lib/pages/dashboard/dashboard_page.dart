@@ -1,204 +1,325 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:provider/provider.dart';
 
-import '../../constants/app_constants.dart';
-import '../../generated/localization/app_localizations.dart';
+import '../../components/common/brand_backdrop.dart';
+import '../../components/common/brand_hero.dart';
+import '../../components/common/brand_panel.dart';
+import '../../components/common/brand_top_bar.dart';
 import '../../constants/app_enums.dart';
+import '../../generated/localization/app_localizations.dart';
 import '../../model/user/user.dart';
 import '../../router/app_routes.dart';
 import '../../store/auth/auth_store.dart';
+import '../../store/master_data/master_data_store.dart';
+import '../../store/sessions/dashboard_metrics_store.dart';
 import '../../store/sessions/dashboard_sessions_store.dart';
+import '../../store/users/users_store.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/localized_labels.dart';
-import '../dashboard/inspector_dashboard.dart';
-import '../dashboard/manager_dashboard.dart';
-import '../dashboard/admin_dashboard.dart';
+import '../master_data/master_data_page.dart';
+import 'admin_dashboard.dart';
+import 'inspector_dashboard.dart';
+import 'manager_dashboard.dart';
+import 'role_sidebar.dart';
+import 'sessions_tab.dart';
+
+/// Tabs hosted by the dashboard shell.
+///
+/// Core navigation lives in the bottom [GNav]. Master data is only part of the
+/// admin tab set; Manager and Inspector keep the dashboard and session tabs.
+enum _DashboardTab { dashboard, sessions, masterData }
 
 /// Landing screen for authenticated users.
 ///
-/// Renders role-specific dashboard content: Inspector, Manager, or Admin.
-class DashboardPage extends StatelessWidget {
+/// It shares the login header (brand top bar, hero and raised panel) and hosts
+/// the role tabs. The top bar opens a role-aware drawer for secondary menus.
+/// Every value is rendered from backend responses; no metric or authorization
+/// rule is computed here.
+class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final l10n = AppLocalizations.of(context);
-    final store = context.watch<AuthStore>();
-    final user = store.user;
-    final role = user?.role;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppConstants.appName),
-        actions: [
-          IconButton(
-            tooltip: l10n.settingsPageTitle,
-            onPressed: () =>
-                Navigator.of(context).pushNamed(AppRoutes.settings),
-            icon: const Icon(Icons.settings_outlined),
-          ),
-          TextButton(
-            onPressed: store.isSubmitting ? null : store.logout,
-            child: Text(l10n.dashboardLogout),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _ProfileCard(user: user, palette: palette),
-                  const SizedBox(height: AppSpacing.lg),
-                  _renderRoleDashboard(
-                    context: context,
-                    role: role,
-                    user: user,
-                    palette: palette,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _renderRoleDashboard({
-    required BuildContext context,
-    required UserRole? role,
-    required User? user,
-    required AppPalette palette,
-  }) {
-    final sessionsStore = context.read<DashboardSessionsStore>();
-
-    switch (role) {
-      case UserRole.inspector:
-        return InspectorDashboard(
-          user: user,
-          palette: palette,
-          sessionsStore: sessionsStore,
-        );
-      case UserRole.manager:
-        return ManagerDashboard(
-          user: user,
-          palette: palette,
-          sessionsStore: sessionsStore,
-        );
-      case UserRole.admin:
-        return AdminDashboard(
-          user: user,
-          palette: palette,
-          sessionsStore: sessionsStore,
-        );
-      default:
-        return _PlaceholderCard(palette: palette);
-    }
-  }
+  State<DashboardPage> createState() => _DashboardPageState();
 }
 
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.user, required this.palette});
-
-  final User? user;
-  final AppPalette palette;
+class _DashboardPageState extends State<DashboardPage> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  int _tabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final name = user?.name ?? l10n.unknownUser;
-    final employeeCode = user?.employeeCode ?? l10n.unknownValue;
-    final roleLabel = localizeRole(l10n, user?.role);
-    final statusLabel = user?.status == null
-        ? null
-        : localizeAccountStatus(l10n, user?.status);
+    final authStore = context.watch<AuthStore>();
+    final user = authStore.user;
+    final tabs = _tabsFor(user);
+    final index = _tabIndex >= tabs.length ? 0 : _tabIndex;
+    final tab = tabs[index];
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.dashboardWelcome,
-              style: AppTextStyles.caption.copyWith(
-                color: palette.textSecondary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              name,
-              style: AppTextStyles.title.copyWith(color: palette.textPrimary),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                _MetaChip(
-                  icon: Icons.badge_outlined,
-                  label: employeeCode,
-                  palette: palette,
-                ),
-                _MetaChip(
-                  icon: Icons.person_outline,
-                  label: roleLabel,
-                  palette: palette,
-                ),
-                if (statusLabel != null)
-                  _MetaChip(
-                    icon: Icons.verified_outlined,
-                    label: statusLabel,
-                    palette: palette,
+    return Scaffold(
+      key: _scaffoldKey,
+      drawer: RoleSidebar(
+        user: user,
+        selectedSection: tab == _DashboardTab.masterData
+            ? context.watch<MasterDataStore>().section
+            : null,
+        onSelectMasterData: user?.role == UserRole.admin
+            ? _selectMasterData
+            : null,
+        onOpenUsers: user?.role == UserRole.admin
+            ? () => Navigator.of(context).pushNamed(AppRoutes.users)
+            : null,
+        onOpenSettings: () =>
+            Navigator.of(context).pushNamed(AppRoutes.settings),
+        onRefresh: _refresh,
+        onLogout: authStore.isSubmitting ? null : _logout,
+      ),
+      body: BrandBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 24, 0),
+                child: BrandTopBar(
+                  leading: IconButton(
+                    tooltip: l10n.dashboardOpenMenu,
+                    onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                    icon: const Icon(Icons.menu_rounded, color: Colors.white),
                   ),
-              ],
-            ),
-          ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                child: BrandHero(
+                  eyebrow: _eyebrow(l10n, tab),
+                  title: _title(l10n, user, tab),
+                  subtitle: _subtitle(l10n, tab),
+                  child: tab == _DashboardTab.dashboard
+                      ? _IdentityChips(user: user)
+                      : null,
+                ),
+              ),
+              Expanded(
+                child: BrandPanel(
+                  child: IndexedStack(
+                    index: index,
+                    children: [
+                      for (final item in tabs) _buildTabContent(item, user),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: _DashboardNavBar(
+        tabs: tabs,
+        selectedIndex: index,
+        onTabChange: (value) => setState(() => _tabIndex = value),
+      ),
+    );
+  }
+
+  Widget _buildTabContent(_DashboardTab tab, User? user) {
+    return switch (tab) {
+      _DashboardTab.dashboard => _DashboardTabView(user: user),
+      _DashboardTab.sessions => SessionsTab(
+        user: user,
+        sessionsStore: context.read<DashboardSessionsStore>(),
+      ),
+      _DashboardTab.masterData => const MasterDataPage(),
+    };
+  }
+
+  List<_DashboardTab> _tabsFor(User? user) {
+    if (user?.role == UserRole.admin) {
+      return const [
+        _DashboardTab.dashboard,
+        _DashboardTab.sessions,
+        _DashboardTab.masterData,
+      ];
+    }
+    return const [_DashboardTab.dashboard, _DashboardTab.sessions];
+  }
+
+  _DashboardTab _currentTab(User? user) {
+    final tabs = _tabsFor(user);
+    return tabs[_tabIndex >= tabs.length ? 0 : _tabIndex];
+  }
+
+  void _selectMasterData(MasterDataSection section) {
+    final tabs = _tabsFor(context.read<AuthStore>().user);
+    final index = tabs.indexOf(_DashboardTab.masterData);
+    if (index < 0) {
+      return;
+    }
+    setState(() => _tabIndex = index);
+    unawaited(context.read<MasterDataStore>().selectSection(section));
+  }
+
+  Future<void> _refresh() {
+    final tab = _currentTab(context.read<AuthStore>().user);
+    if (tab == _DashboardTab.masterData) {
+      return context.read<MasterDataStore>().refresh();
+    }
+    return context.read<DashboardSessionsStore>().refresh();
+  }
+
+  Future<void> _logout() async {
+    context.read<MasterDataStore>().clear();
+    context.read<UsersStore>().clear();
+    await context.read<AuthStore>().logout();
+  }
+
+  String _eyebrow(AppLocalizations l10n, _DashboardTab tab) {
+    return switch (tab) {
+      _DashboardTab.dashboard => l10n.dashboardEyebrow,
+      _DashboardTab.sessions => l10n.sessionsTabEyebrow,
+      _DashboardTab.masterData => l10n.masterDataEyebrow,
+    };
+  }
+
+  String _title(AppLocalizations l10n, User? user, _DashboardTab tab) {
+    return switch (tab) {
+      _DashboardTab.dashboard => l10n.dashboardGreeting(
+        user?.name ?? l10n.unknownUser,
+      ),
+      _DashboardTab.sessions => l10n.sessionsTabTitle,
+      _DashboardTab.masterData => l10n.masterDataTitle,
+    };
+  }
+
+  String _subtitle(AppLocalizations l10n, _DashboardTab tab) {
+    return switch (tab) {
+      _DashboardTab.dashboard => l10n.dashboardHeroSubtitle,
+      _DashboardTab.sessions => l10n.sessionsTabSubtitle,
+      _DashboardTab.masterData => l10n.masterDataSubtitle,
+    };
+  }
+}
+
+/// Scrollable wrapper of the role dashboard inside the raised panel.
+class _DashboardTabView extends StatelessWidget {
+  const _DashboardTabView({required this.user});
+
+  final User? user;
+
+  @override
+  Widget build(BuildContext context) {
+    final sessionsStore = context.read<DashboardSessionsStore>();
+
+    return RefreshIndicator(
+      onRefresh: sessionsStore.refresh,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.xl,
+          AppSpacing.xl,
+          AppSpacing.xl,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: _buildRoleContent(context),
+          ),
         ),
       ),
     );
   }
+
+  Widget _buildRoleContent(BuildContext context) {
+    final sessionsStore = context.read<DashboardSessionsStore>();
+
+    return switch (user?.role) {
+      UserRole.inspector => InspectorDashboard(
+        user: user,
+        sessionsStore: sessionsStore,
+      ),
+      UserRole.manager => ManagerDashboard(
+        user: user,
+        sessionsStore: sessionsStore,
+        metricsStore: context.read<DashboardMetricsStore>(),
+      ),
+      UserRole.admin => AdminDashboard(
+        user: user,
+        sessionsStore: sessionsStore,
+      ),
+      _ => const _PlaceholderCard(),
+    };
+  }
 }
 
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({
-    required this.icon,
-    required this.label,
-    required this.palette,
-  });
+/// Role, employee code and account status shown under the hero title.
+class _IdentityChips extends StatelessWidget {
+  const _IdentityChips({required this.user});
+
+  final User? user;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final status = user?.status;
+
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        _IdentityChip(
+          icon: Icons.person_outline,
+          label: localizeRole(l10n, user?.role),
+        ),
+        _IdentityChip(
+          icon: Icons.badge_outlined,
+          label: user?.employeeCode ?? l10n.unknownValue,
+        ),
+        if (status != null)
+          _IdentityChip(
+            icon: Icons.verified_outlined,
+            label: localizeAccountStatus(l10n, status),
+          ),
+      ],
+    );
+  }
+}
+
+class _IdentityChip extends StatelessWidget {
+  const _IdentityChip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
-  final AppPalette palette;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: palette.accent.withValues(alpha: 0.10),
+        color: Colors.white.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: palette.accent),
+          Icon(icon, size: 14, color: const Color(0xFFB2E2DF)),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            label,
-            style: AppTextStyles.caption.copyWith(
-              color: palette.accent,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.caption.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -207,13 +328,93 @@ class _MetaChip extends StatelessWidget {
   }
 }
 
-class _PlaceholderCard extends StatelessWidget {
-  const _PlaceholderCard({required this.palette});
+class _DashboardNavBar extends StatelessWidget {
+  const _DashboardNavBar({
+    required this.tabs,
+    required this.selectedIndex,
+    required this.onTabChange,
+  });
 
-  final AppPalette palette;
+  final List<_DashboardTab> tabs;
+  final int selectedIndex;
+  final ValueChanged<int> onTabChange;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.surfaceRaised,
+        border: Border(top: BorderSide(color: palette.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          // `GNav.padding` is applied inside each tab, not around the row, so
+          // the outer gutter has to come from this wrapper. Without it the
+          // selected pill sits flush against the screen edge.
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          child: GNav(
+            selectedIndex: selectedIndex,
+            onTabChange: onTabChange,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xl,
+              vertical: AppSpacing.lg,
+            ),
+            tabMargin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            gap: AppSpacing.sm,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            backgroundColor: palette.surfaceRaised,
+            color: palette.textSecondary,
+            activeColor: palette.accent,
+            tabBackgroundColor: palette.accent.withValues(alpha: 0.12),
+            tabBorderRadius: AppRadius.md,
+            iconSize: 22,
+            textStyle: AppTextStyles.label.copyWith(fontSize: 12),
+            tabs: [
+              for (var index = 0; index < tabs.length; index++)
+                GButton(
+                  icon: _icon(tabs[index]),
+                  text: _label(l10n, tabs[index]),
+                  textColor: selectedIndex == index
+                      ? palette.accent
+                      : palette.textSecondary,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  IconData _icon(_DashboardTab tab) {
+    return switch (tab) {
+      _DashboardTab.dashboard => Icons.space_dashboard_outlined,
+      _DashboardTab.sessions => Icons.event_note_outlined,
+      _DashboardTab.masterData => Icons.dataset_outlined,
+    };
+  }
+
+  String _label(AppLocalizations l10n, _DashboardTab tab) {
+    return switch (tab) {
+      _DashboardTab.dashboard => l10n.navDashboard,
+      _DashboardTab.sessions => l10n.navSessions,
+      _DashboardTab.masterData => l10n.navMasterData,
+    };
+  }
+}
+
+class _PlaceholderCard extends StatelessWidget {
+  const _PlaceholderCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final l10n = AppLocalizations.of(context);
 
     return Card(

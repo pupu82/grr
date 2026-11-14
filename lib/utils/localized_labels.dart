@@ -40,3 +40,16 @@ String localizeSessionStatus(AppLocalizations l10n, SessionStatus? status) {
     null => l10n.sessionStatusUnknown,
   };
 }
+
+/// Localized presentation of a backend judgement value.
+///
+/// Only the label is translated; the API value stays `acceptable`, `marginal`
+/// or `unacceptable`.
+String localizeJudgement(AppLocalizations l10n, Judgement? judgement) {
+  return switch (judgement) {
+    Judgement.acceptable => l10n.judgementAcceptable,
+    Judgement.marginal => l10n.judgementMarginal,
+    Judgement.unacceptable => l10n.judgementUnacceptable,
+    null => l10n.unknownValue,
+  };
+}

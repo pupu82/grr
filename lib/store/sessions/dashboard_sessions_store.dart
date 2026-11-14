@@ -21,6 +21,7 @@ class DashboardSessionsStore extends ChangeNotifier {
   AppException? _error;
   String? _statusFilter;
   int _requestId = 0;
+  final Set<String> _closingSessions = <String>{};
 
   DashboardSessionsStatus get status => _status;
 
@@ -30,6 +31,9 @@ class DashboardSessionsStore extends ChangeNotifier {
 
   /// The status filter currently applied, or `null` for all sessions.
   String? get statusFilter => _statusFilter;
+
+  /// Whether a force-close request for [sessionId] is in flight.
+  bool isClosing(String sessionId) => _closingSessions.contains(sessionId);
 
   /// Loads sessions, optionally filtered by [status].
   Future<void> load({String? status}) async {
@@ -66,10 +70,32 @@ class DashboardSessionsStore extends ChangeNotifier {
   /// Refreshes the current list with the same filter.
   Future<void> refresh() => load(status: _statusFilter);
 
+  /// Force-closes an in-progress session, then reloads the list.
+  ///
+  /// Admin only. The backend rejects any other status, so the [AppException] is
+  /// rethrown for the page to localize.
+  Future<void> closeSession(String sessionId) async {
+    if (_closingSessions.contains(sessionId)) {
+      return;
+    }
+
+    _closingSessions.add(sessionId);
+    notifyListeners();
+
+    try {
+      await _api.closeSession(sessionId);
+      await load(status: _statusFilter);
+    } finally {
+      _closingSessions.remove(sessionId);
+      notifyListeners();
+    }
+  }
+
   /// Resets the store when the screen is left or the user changes.
   void clear() {
     _requestId++;
     _statusFilter = null;
+    _closingSessions.clear();
     _sessions = const <SessionSummary>[];
     _error = null;
     _status = DashboardSessionsStatus.idle;

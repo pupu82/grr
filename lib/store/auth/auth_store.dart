@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../api/auth_api.dart';
 import '../../constants/app_enums.dart';
 import '../../model/auth/auth_session.dart';
+import '../../model/auth/change_password_request.dart';
 import '../../model/auth/login_request.dart';
 import '../../model/auth/register_request.dart';
 import '../../model/user/user.dart';
@@ -36,6 +37,12 @@ class AuthStore extends ChangeNotifier {
   AppException? get error => _error;
 
   bool get isAuthenticated => _status == AuthStatus.authenticated;
+
+  /// True while the account still uses an admin-issued temporary password.
+  ///
+  /// The gate uses it to show only the change-password flow. Laravel enforces
+  /// the same rule for every other endpoint.
+  bool get mustChangePassword => _session?.user.mustChangePassword ?? false;
 
   /// Restores a previously persisted session during application startup.
   Future<void> restoreSession() async {
@@ -109,6 +116,54 @@ class AuthStore extends ChangeNotifier {
           passwordConfirmation: passwordConfirmation,
         ),
       );
+      _error = null;
+      return true;
+    } on AppException catch (error) {
+      _error = error;
+      return false;
+    } finally {
+      _setSubmitting(false);
+    }
+  }
+
+  /// Changes the password and clears the mandatory change flag locally.
+  ///
+  /// The backend returns no user payload, so the stored session is updated in
+  /// place. A failed storage write is logged and does not fail the change: the
+  /// server has already accepted the new password.
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    if (_isSubmitting) {
+      return false;
+    }
+
+    _setSubmitting(true);
+    try {
+      await _api.changePassword(
+        ChangePasswordRequest(
+          currentPassword: currentPassword,
+          password: password,
+          passwordConfirmation: passwordConfirmation,
+        ),
+      );
+
+      final session = _session;
+      if (session != null) {
+        final updated = AuthSession(
+          token: session.token,
+          user: session.user.copyWith(mustChangePassword: false),
+        );
+        _session = updated;
+        try {
+          await _storage.write(updated);
+        } on Exception catch (error) {
+          debugPrint('[auth] Failed to persist the password change: $error');
+        }
+      }
+
       _error = null;
       return true;
     } on AppException catch (error) {

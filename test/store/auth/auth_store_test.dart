@@ -173,6 +173,70 @@ void main() {
     });
   });
 
+  group('AuthStore.changePassword', () {
+    const pendingUser = User(
+      uuid: 'uuid-1',
+      employeeCode: 'EMP-0001',
+      name: 'Rina',
+      role: UserRole.inspector,
+      status: AccountStatus.active,
+      mustChangePassword: true,
+    );
+
+    test('clears the mandatory flag and persists the session', () async {
+      final storage = InMemorySessionStorage()
+        ..storedSession = const AuthSession(
+          token: 'token-1',
+          user: pendingUser,
+        );
+      final api = FakeAuthApi();
+      final store = AuthStore(api: api, storage: storage);
+      await store.restoreSession();
+
+      final success = await store.changePassword(
+        currentPassword: 'temporary',
+        password: 'new-secret',
+        passwordConfirmation: 'new-secret',
+      );
+
+      expect(success, isTrue);
+      expect(store.mustChangePassword, isFalse);
+      expect(storage.storedSession?.user.mustChangePassword, isFalse);
+      expect(store.token, 'token-1');
+      expect(api.changePasswordCalls.single.currentPassword, 'temporary');
+      expect(api.changePasswordCalls.single.password, 'new-secret');
+    });
+
+    test(
+      'keeps the flag and the session when the backend rejects it',
+      () async {
+        final storage = InMemorySessionStorage()
+          ..storedSession = const AuthSession(
+            token: 'token-1',
+            user: pendingUser,
+          );
+        final api = FakeAuthApi()
+          ..changePasswordError = const AppException(
+            kind: AppExceptionKind.validation,
+            fieldErrors: <String, String>{'current_password': 'Salah.'},
+          );
+        final store = AuthStore(api: api, storage: storage);
+        await store.restoreSession();
+
+        final success = await store.changePassword(
+          currentPassword: 'wrong',
+          password: 'new-secret',
+          passwordConfirmation: 'new-secret',
+        );
+
+        expect(success, isFalse);
+        expect(store.mustChangePassword, isTrue);
+        expect(storage.storedSession?.user.mustChangePassword, isTrue);
+        expect(store.error?.fieldErrors['current_password'], 'Salah.');
+      },
+    );
+  });
+
   group('AuthStore.handleUnauthorized', () {
     test('clears the expired session', () async {
       final api = FakeAuthApi()..loginResult = _session();

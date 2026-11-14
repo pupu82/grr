@@ -26,6 +26,20 @@
   "confirmPasswordLabel": "비밀번호 확인",
   "confirmPasswordPlaceholder": "비밀번호를 다시 입력하세요",
   "passwordMismatch": "비밀번호 확인이 일치하지 않습니다.",
+  "changePasswordTitle": "비밀번호 변경",
+  "changePasswordSubtitle": "현재 비밀번호를 입력한 뒤 새 비밀번호를 설정하세요.",
+  "changePasswordForcedTitle": "비밀번호를 변경해야 합니다",
+  "changePasswordForcedMessage": "이 계정은 아직 임시 비밀번호를 사용하고 있습니다. 계속하려면 새 비밀번호를 설정하세요.",
+  "currentPasswordLabel": "현재 비밀번호",
+  "currentPasswordPlaceholder": "현재 비밀번호 입력",
+  "currentPasswordRequired": "현재 비밀번호를 입력해야 합니다.",
+  "newPasswordLabel": "새 비밀번호",
+  "newPasswordPlaceholder": "새 비밀번호 입력",
+  "passwordMinLength": "비밀번호는 8자 이상이어야 합니다.",
+  "passwordSameAsCurrent": "새 비밀번호는 현재 비밀번호와 달라야 합니다.",
+  "changePasswordAction": "비밀번호 변경",
+  "passwordChangedTitle": "비밀번호 변경 완료",
+  "passwordChangedMessage": "비밀번호가 변경되었습니다.",
   "submitRegistrationAction": "가입 신청",
   "registrationSuccessTitle": "요청 접수됨",
   "registrationSuccessMessage": "감사합니다. 제출한 정보가 요건을 충족하면 관리자가 검토합니다. 자세한 내용은 관리자에게 문의하세요.",
@@ -47,6 +61,8 @@
   "settingsPageTitle": "설정",
   "settingsLanguageSection": "언어",
   "settingsLanguageDescription": "애플리케이션 인터페이스 언어를 선택하세요.",
+  "settingsSecuritySection": "보안",
+  "settingsChangePasswordDescription": "현재 비밀번호를 확인한 뒤 새 비밀번호를 설정합니다.",
   "languageIndonesian": "Bahasa Indonesia",
   "languageEnglish": "English (US)",
   "languageKorean": "한국어",
@@ -149,5 +165,374 @@
   "judgementMarginal": "경계",
   "judgementUnacceptable": "불합격",
   "actionCancel": "취소",
-  "forceCloseConfirmMessage": "이 세션을 강제 종료하시겠습니까? 미완료된 참가자는 저장된 답변을 유지하지만 평가되지 않습니다."
+  "forceCloseConfirmMessage": "이 세션을 강제 종료하시겠습니까? 미완료된 참가자는 저장된 답변을 유지하지만 평가되지 않습니다.",
+  "dashboardCompletedSessions": "완료된 세션",
+  "dashboardTotalSessions": "전체 세션",
+  "dashboardSamplesCount": "{count}개 샘플",
+  "@dashboardSamplesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardParticipantsCount": "{count}명 참가자",
+  "@dashboardParticipantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardNoActiveSessionsTitle": "활성 세션이 없습니다",
+  "dashboardNoActiveSessionsMessage": "현재 진행 중인 검사 세션이 없습니다.",
+  "dashboardNoCompletedSessionsTitle": "완료된 세션이 없습니다",
+  "dashboardNoCompletedSessionsMessage": "완료된 세션은 여기에 표시됩니다.",
+  "dashboardNoSessionsTitle": "세션이 없습니다",
+  "dashboardNoSessionsMessage": "배정된 검사 세션이 여기에 표시됩니다.",
+  "dashboardRefresh": "새로고침",
+  "dashboardLoadFailed": "세션을 불러오지 못했습니다",
+  "dashboardLoadingSessions": "세션을 불러오는 중…",
+  "dashboardLoadingSessionsHint": "서버에서 최신 검사 세션을 가져오는 중입니다.",
+  "dashboardLoadingEvaluation": "평가를 불러오는 중…",
+  "dashboardLoadingEvaluationHint": "백엔드에서 최신 세션 일치도를 계산하고 있습니다.",
+  "dashboardLatestEvaluation": "최근 평가",
+  "dashboardLatestEvaluationHint": "가장 최근에 완료된 세션의 백엔드 값입니다.",
+  "dashboardOpenEvaluation": "평가 열기",
+  "dashboardForceCloseSuccess": "세션이 종료되었습니다.",
+  "featureComingSoon": "이 기능은 아직 사용할 수 없습니다.",
+  "navDashboard": "대시보드",
+  "navSessions": "세션",
+  "navSettings": "설정",
+  "dashboardEyebrow": "운영 개요",
+  "dashboardGreeting": "{name}님, 안녕하세요",
+  "@dashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardHeroSubtitle": "검사 세션과 측정 시스템 일치도를 한곳에서 확인하세요.",
+  "dashboardMoreActions": "추가 작업",
+  "sessionsTabEyebrow": "검사 세션",
+  "sessionsTabTitle": "검사 세션",
+  "sessionsTabSubtitle": "역할과 상태에 따라 세션을 살펴보세요.",
+  "sessionsFilterAll": "전체",
+  "sessionsEmptyFilterTitle": "해당 상태의 세션이 없습니다",
+  "sessionsEmptyFilterMessage": "다른 상태를 선택하거나 전체 세션을 표시하세요.",
+  "settingsHeroEyebrow": "환경 설정",
+  "settingsHeroSubtitle": "애플리케이션 인터페이스 언어를 선택하세요.",
+  "chartAgreementStandardAxis": "표준",
+  "chartAgreementBetweenAxis": "평가자 간",
+  "dashboardSessionComposition": "세션 구성",
+  "dashboardSessionCompositionHint": "백엔드가 반환한 세션 목록을 기준으로 집계합니다.",
+  "dashboardSessionTotal": "전체",
+  "navMasterData": "마스터 데이터",
+  "dashboardOpenMenu": "메뉴 열기",
+  "sidebarMasterData": "마스터 데이터",
+  "sidebarGeneral": "일반",
+  "masterDataEyebrow": "마스터 데이터",
+  "masterDataTitle": "마스터 데이터",
+  "masterDataSubtitle": "공장, 부품 유형, 팀, 검사 샘플을 관리하세요.",
+  "masterDataPlants": "공장",
+  "masterDataPartTypes": "부품 유형",
+  "masterDataTeams": "팀",
+  "masterDataSamples": "샘플",
+  "masterDataAddPlant": "공장 추가",
+  "masterDataAddPartType": "부품 유형 추가",
+  "masterDataAddTeam": "팀 추가",
+  "masterDataAddSample": "샘플 추가",
+  "masterDataEditPlant": "공장 수정",
+  "masterDataEditPartType": "부품 유형 수정",
+  "masterDataEditTeam": "팀 수정",
+  "masterDataEditSample": "샘플 수정",
+  "masterDataMoreActions": "추가 작업",
+  "masterDataEditAction": "수정",
+  "masterDataHistoryAction": "정답 키 기록",
+  "masterDataDeleteAction": "삭제",
+  "masterDataSaveAction": "저장",
+  "masterDataSelectAction": "선택",
+  "masterDataCloseAction": "닫기",
+  "masterDataClearSearch": "검색 지우기",
+  "masterDataCodeLabel": "코드",
+  "masterDataCodePlaceholder": "예: PLT-01",
+  "masterDataNameLabel": "이름",
+  "masterDataNamePlaceholder": "마스터 데이터 이름",
+  "masterDataActiveLabel": "활성",
+  "masterDataActiveHint": "비활성 데이터는 저장되지만 새 데이터에 사용되지 않습니다.",
+  "masterDataPlantLabel": "공장",
+  "masterDataPartTypeLabel": "부품 유형",
+  "masterDataAnswerKeyLabel": "정답 키",
+  "masterDataPlantFilterLabel": "공장 필터",
+  "masterDataPartTypeFilterLabel": "부품 유형 필터",
+  "masterDataAllPlants": "모든 공장",
+  "masterDataAllPartTypes": "모든 부품 유형",
+  "masterDataSelectPlant": "공장 선택",
+  "masterDataSelectPartType": "부품 유형 선택",
+  "masterDataCodeRequired": "코드는 필수입니다.",
+  "masterDataCodeTooLong": "코드는 최대 {max}자입니다.",
+  "@masterDataCodeTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataNameRequired": "이름은 필수입니다.",
+  "masterDataNameTooLong": "이름은 최대 {max}자입니다.",
+  "@masterDataNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataPlantRequired": "공장을 선택하세요.",
+  "masterDataPartTypeRequired": "부품 유형을 선택하세요.",
+  "masterDataAnswerKeyRequired": "정답 키를 선택하세요.",
+  "masterDataNoPlantsAvailable": "공장이 없습니다. 먼저 공장을 추가하세요.",
+  "masterDataNoPartTypesAvailable": "부품 유형이 없습니다. 먼저 부품 유형을 추가하세요.",
+  "masterDataLoading": "마스터 데이터를 불러오는 중…",
+  "masterDataLoadingHint": "서버에서 최신 데이터를 가져오는 중입니다.",
+  "masterDataLoadFailed": "마스터 데이터를 불러오지 못했습니다",
+  "masterDataEmptyTitle": "데이터가 없습니다",
+  "masterDataEmptyPlants": "공장을 추가하여 마스터 데이터 관리를 시작하세요.",
+  "masterDataEmptyPartTypes": "샘플을 분류할 부품 유형을 추가하세요.",
+  "masterDataEmptyTeams": "팀을 추가하고 공장에 연결하세요.",
+  "masterDataEmptySamples": "정답 키와 함께 샘플을 추가하세요.",
+  "masterDataSearchHint": "마스터 데이터 검색",
+  "masterDataRecordCount": "{count}개",
+  "@masterDataRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataLoadMore": "더 보기",
+  "masterDataSamplesCount": "샘플 {count}개",
+  "@masterDataSamplesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataTeamPlant": "공장: {plant}",
+  "@masterDataTeamPlant": {
+    "placeholders": {
+      "plant": {
+        "type": "String"
+      }
+    }
+  },
+  "masterDataSamplePartType": "부품 유형: {partType}",
+  "@masterDataSamplePartType": {
+    "placeholders": {
+      "partType": {
+        "type": "String"
+      }
+    }
+  },
+  "masterDataSaved": "마스터 데이터가 저장되었습니다.",
+  "masterDataDeleted": "마스터 데이터가 삭제되었습니다.",
+  "masterDataDeleteTitle": "마스터 데이터를 삭제할까요?",
+  "masterDataDeleteMessage": "\"{name}\"이(가) 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+  "@masterDataDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterDataKeyHistoryTitle": "정답 키 기록",
+  "masterDataLoadingHistory": "기록을 불러오는 중…",
+  "masterDataLoadingHistoryHint": "서버에서 정답 키 변경 기록을 가져오는 중입니다.",
+  "masterDataKeyHistoryEmptyTitle": "기록이 없습니다",
+  "masterDataKeyHistoryEmpty": "이 샘플의 정답 키 변경 기록이 여기에 표시됩니다.",
+  "masterDataKeyHistoryChangedBy": "{name}이(가) 변경함",
+  "@masterDataKeyHistoryChangedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actionCopy": "복사",
+  "actionClose": "닫기",
+  "actionSave": "저장",
+  "actionSelect": "선택",
+  "sidebarAdministration": "관리",
+  "sidebarUsers": "사용자",
+  "usersTitle": "사용자",
+  "usersSubtitle": "계정, 역할, 상태 및 팀을 관리합니다.",
+  "usersAddAction": "사용자 추가",
+  "usersCreateTitle": "사용자 추가",
+  "usersEditTitle": "사용자 수정",
+  "usersEmployeeCodeLabel": "사원 번호",
+  "usersEmployeeCodePlaceholder": "예: EMP-0001",
+  "usersEmployeeCodeRequired": "사원 번호는 필수입니다.",
+  "usersEmployeeCodeTooLong": "사원 번호는 {max}자 이하여야 합니다.",
+  "@usersEmployeeCodeTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "usersNameLabel": "이름",
+  "usersNamePlaceholder": "사용자 이름",
+  "usersNameRequired": "이름은 필수입니다.",
+  "usersNameTooLong": "이름은 {max}자 이하여야 합니다.",
+  "@usersNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "usersRoleLabel": "역할",
+  "usersRoleRequired": "역할을 선택해야 합니다.",
+  "usersTeamLabel": "팀",
+  "usersTeamRequired": "팀을 선택해야 합니다.",
+  "usersNoTeam": "소속 없음",
+  "usersNoTeamsAvailable": "팀이 없습니다. 마스터 데이터에서 팀을 추가하세요.",
+  "usersSelectTeamTitle": "팀 선택",
+  "usersAllStatuses": "전체 상태",
+  "usersAllRoles": "전체 역할",
+  "usersFilterStatus": "상태",
+  "usersFilterRole": "역할",
+  "usersLoading": "사용자를 불러오는 중...",
+  "usersLoadingHint": "서버에서 사용자를 불러오는 중입니다.",
+  "usersLoadFailed": "사용자를 불러오지 못했습니다.",
+  "usersEmptyTitle": "아직 사용자가 없습니다.",
+  "usersEmptyMessage": "사용자를 추가하여 계정을 관리하세요.",
+  "usersRecordCount": "{count}명",
+  "@usersRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usersLoadMore": "더 보기",
+  "usersMoreActions": "추가 작업",
+  "usersEditAction": "수정",
+  "usersApproveAction": "승인",
+  "usersApproveTitle": "사용자 승인",
+  "usersApproveMessage": "\"{name}\"에게 팀을 선택한 뒤 계정을 승인하세요.",
+  "@usersApproveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersResetPasswordAction": "비밀번호 재설정",
+  "usersResetPasswordTitle": "비밀번호를 재설정할까요?",
+  "usersResetPasswordMessage": "\"{name}\"에게 새 임시 비밀번호가 발급됩니다. 이 세션은 종료됩니다.",
+  "@usersResetPasswordMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersTemporaryPasswordTitle": "임시 비밀번호",
+  "usersTemporaryPasswordMessage": "\"{name}\", 이 임시 비밀번호를 지금 입력하세요. 비밀번호는 한 번만 표시됩니다.",
+  "@usersTemporaryPasswordMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersPasswordCopied": "비밀번호가 복사되었습니다.",
+  "usersApproved": "사용자가 승인되었습니다.",
+  "usersUpdated": "사용자가 저장되었습니다.",
+  "usersReactivated": "사용자가 다시 활성화되었습니다.",
+  "usersDeactivated": "사용자가 비활성화되었습니다.",
+  "usersDeleted": "사용자가 삭제되었습니다.",
+  "usersDeactivateTitle": "사용자를 비활성화할까요?",
+  "usersDeactivateMessage": "\"{name}\"는 다시 활성화할 때까지 로그인할 수 없습니다.",
+  "@usersDeactivateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersDeactivateAction": "비활성화",
+  "usersDeleteTitle": "사용자를 삭제할까요?",
+  "usersDeleteMessage": "\"{name}\"이(가) 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+  "@usersDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersDeleteAction": "삭제",
+  "usersReactivateAction": "다시 활성화",
+  "usersMustChangePassword": "비밀번호 변경 필요",
+  "usersSelfBadge": "본인",
+  "usersTeamValue": "팀: {team}",
+  "@usersTeamValue": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "usersCreated": "사용자가 생성되었습니다.",
+  "usersReactivateTitle": "사용자 다시 활성화",
+  "usersReactivateMessage": "이 계정에 소속 팀이 없으므로 \"{name}\"에게 팀을 선택하세요.",
+  "@usersReactivateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsCreateTitle": "검사 세션 생성",
+  "sessionsDateLabel": "검사 날짜",
+  "sessionsDateRequired": "검사 날짜를 입력하세요.",
+  "sessionsTeamLabel": "팀",
+  "sessionsSelectTeam": "팀 선택",
+  "sessionsTeamRequired": "팀을 선택하세요.",
+  "sessionsPartTypeLabel": "부품 유형",
+  "sessionsSelectPartType": "부품 유형 선택",
+  "sessionsPartTypeRequired": "부품 유형을 선택하세요.",
+  "sessionsSampleRequired": "최소 하나의 샘플을 선택하세요.",
+  "sessionsNoActiveInspectors": "이 팀에 활성 검사원이 없습니다.",
+  "sessionsResponseTimeLabel": "응답 시간 제한 ({seconds}초)",
+  "@sessionsResponseTimeLabel": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsSampleCount": "{count}개의 샘플 사용 가능",
+  "@sessionsSampleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsParticipantsLabel": "팀 내 활성 검사원 {count}명",
+  "@sessionsParticipantsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsNoSamples": "해당 부품 유형의 샘플이 없습니다. 마스터 데이터에서 샘플을 추가하세요.",
+  "sessionsCreating": "세션을 생성 중입니다...",
+  "sessionsNoReferenceData": "참조 데이터(팀, 부품 유형, 검사원)가 준비되지 않았습니다. 마스터 데이터를 먼저 채워주세요.",
+  "sessionsCreateAction": "새 세션 만들기",
+  "sessionsCreateDescription": "검사 세션을 생성할 수 있습니다. 먼저 마스터 데이터를 채워주세요 (팀, 부품 유형, 샘플, 검사원)."
 }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:grr/api/auth_api.dart';
 import 'package:grr/model/auth/auth_session.dart';
+import 'package:grr/model/auth/change_password_request.dart';
 import 'package:grr/model/auth/login_request.dart';
 import 'package:grr/model/auth/register_request.dart';
 import 'package:grr/utils/app_exception.dart';
@@ -36,11 +37,14 @@ class FakeAuthApi extends AuthApi {
 
   final List<LoginRequest> loginCalls = <LoginRequest>[];
   final List<RegisterRequest> registerCalls = <RegisterRequest>[];
+  final List<ChangePasswordRequest> changePasswordCalls =
+      <ChangePasswordRequest>[];
   int logoutCalls = 0;
 
   AuthSession? loginResult;
   AppException? loginError;
   AppException? registerError;
+  AppException? changePasswordError;
   AppException? logoutError;
 
   @override
@@ -70,6 +74,15 @@ class FakeAuthApi extends AuthApi {
   Future<void> logout() async {
     logoutCalls++;
     final error = logoutError;
+    if (error != null) {
+      throw error;
+    }
+  }
+
+  @override
+  Future<void> changePassword(ChangePasswordRequest request) async {
+    changePasswordCalls.add(request);
+    final error = changePasswordError;
     if (error != null) {
       throw error;
     }

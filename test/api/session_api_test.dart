@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grr/api/session_api.dart';
+import 'package:grr/constants/app_enums.dart';
 import 'package:grr/utils/app_exception.dart';
 
 import '../helpers/stub_http_adapter.dart';
@@ -120,5 +121,83 @@ void main() {
         );
       },
     );
+  });
+
+  group('SessionApi.listSessions', () {
+    test(
+      'gets the session list with the status filter and parses it',
+      () async {
+        late RequestOptions captured;
+        final api = _api((options) async {
+          captured = options;
+          return jsonResponse(<String, dynamic>{
+            'data': <Object?>[
+              <String, dynamic>{
+                'id': '6c1f0f7e-0000-0000-0000-000000000001',
+                'token': 'SES-2026-0001',
+                'status': 'in_progress',
+                'session_date': '2026-11-12',
+                'samples_count': 20,
+                'participants_count': 3,
+              },
+              <String, dynamic>{
+                'id': '6c1f0f7e-0000-0000-0000-000000000002',
+                'status': 'unexpected',
+              },
+            ],
+          });
+        });
+
+        final sessions = await api.listSessions(status: 'in_progress');
+
+        expect(captured.method, 'GET');
+        expect(captured.path, '/sessions');
+        expect(captured.queryParameters['status'], 'in_progress');
+        expect(sessions, hasLength(2));
+        expect(sessions.first.status, SessionStatus.inProgress);
+        expect(sessions.first.samplesCount, 20);
+        expect(sessions.first.participantsCount, 3);
+        // Unknown backend values must not crash the app.
+        expect(sessions.last.status, isNull);
+      },
+    );
+
+    test(
+      'maps a payload without a data array to an invalid response',
+      () async {
+        final api = _api((options) async {
+          return jsonResponse(<String, dynamic>{'data': 'not a list'});
+        });
+
+        await expectLater(
+          api.listSessions(),
+          throwsA(
+            isA<AppException>().having(
+              (error) => error.kind,
+              'kind',
+              AppExceptionKind.invalidResponse,
+            ),
+          ),
+        );
+      },
+    );
+  });
+
+  group('SessionApi.closeSession', () {
+    test('posts to the force-close path', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'message': 'Session closed.'});
+      });
+
+      await api.closeSession('6c1f0f7e-0000-0000-0000-000000000001');
+
+      expect(captured.method, 'POST');
+      expect(
+        captured.path,
+        '/sessions/6c1f0f7e-0000-0000-0000-000000000001/close',
+      );
+    });
   });
 }

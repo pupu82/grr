@@ -89,6 +89,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordMismatch => 'Password confirmation does not match.';
 
   @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Enter the current password, then set a new one.';
+
+  @override
+  String get changePasswordForcedTitle => 'Password change required';
+
+  @override
+  String get changePasswordForcedMessage =>
+      'This account still uses a temporary password. Set a new password to continue.';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get currentPasswordPlaceholder => 'Enter the current password';
+
+  @override
+  String get currentPasswordRequired => 'Current password is required.';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get newPasswordPlaceholder => 'Enter a new password';
+
+  @override
+  String get passwordMinLength => 'Password must be at least 8 characters.';
+
+  @override
+  String get passwordSameAsCurrent =>
+      'The new password must differ from the current password.';
+
+  @override
+  String get changePasswordAction => 'Change password';
+
+  @override
+  String get passwordChangedTitle => 'Password changed';
+
+  @override
+  String get passwordChangedMessage => 'Your password has been changed.';
+
+  @override
   String get submitRegistrationAction => 'Submit registration';
 
   @override
@@ -153,6 +198,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsLanguageDescription =>
       'Choose the application interface language.';
+
+  @override
+  String get settingsSecuritySection => 'Security';
+
+  @override
+  String get settingsChangePasswordDescription =>
+      'Confirm the current password, then set a new one.';
 
   @override
   String get languageIndonesian => 'Bahasa Indonesia';
@@ -488,4 +540,678 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get forceCloseConfirmMessage =>
       'Are you sure you want to force-close this session? Unfinished participants will keep their stored answers but will not be evaluated.';
+
+  @override
+  String get dashboardCompletedSessions => 'Completed sessions';
+
+  @override
+  String get dashboardTotalSessions => 'Total sessions';
+
+  @override
+  String dashboardSamplesCount(int count) {
+    return '$count samples';
+  }
+
+  @override
+  String dashboardParticipantsCount(int count) {
+    return '$count participants';
+  }
+
+  @override
+  String get dashboardNoActiveSessionsTitle => 'No active sessions';
+
+  @override
+  String get dashboardNoActiveSessionsMessage =>
+      'There is no inspection session in progress right now.';
+
+  @override
+  String get dashboardNoCompletedSessionsTitle => 'No completed sessions';
+
+  @override
+  String get dashboardNoCompletedSessionsMessage =>
+      'Finished sessions will be listed here.';
+
+  @override
+  String get dashboardNoSessionsTitle => 'No sessions yet';
+
+  @override
+  String get dashboardNoSessionsMessage =>
+      'Inspection sessions assigned to you will appear here.';
+
+  @override
+  String get dashboardRefresh => 'Refresh';
+
+  @override
+  String get dashboardLoadFailed => 'Could not load sessions';
+
+  @override
+  String get dashboardLoadingSessions => 'Loading sessions…';
+
+  @override
+  String get dashboardLoadingSessionsHint =>
+      'Fetching the latest inspection sessions from the server.';
+
+  @override
+  String get dashboardLoadingEvaluation => 'Loading evaluation…';
+
+  @override
+  String get dashboardLoadingEvaluationHint =>
+      'The backend is computing the latest session agreement.';
+
+  @override
+  String get dashboardLatestEvaluation => 'Latest evaluation';
+
+  @override
+  String get dashboardLatestEvaluationHint =>
+      'Values come from the backend for the most recent completed session.';
+
+  @override
+  String get dashboardOpenEvaluation => 'Open evaluation';
+
+  @override
+  String get dashboardForceCloseSuccess => 'Session closed.';
+
+  @override
+  String get featureComingSoon => 'This feature is not available yet.';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navSessions => 'Sessions';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get dashboardEyebrow => 'OPERATIONAL OVERVIEW';
+
+  @override
+  String dashboardGreeting(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get dashboardHeroSubtitle =>
+      'Track inspection sessions and measurement system agreement in one place.';
+
+  @override
+  String get dashboardMoreActions => 'More actions';
+
+  @override
+  String get sessionsTabEyebrow => 'INSPECTION SESSIONS';
+
+  @override
+  String get sessionsTabTitle => 'Inspection sessions';
+
+  @override
+  String get sessionsTabSubtitle =>
+      'Browse sessions according to your role and status.';
+
+  @override
+  String get sessionsFilterAll => 'All';
+
+  @override
+  String get sessionsEmptyFilterTitle => 'No sessions with this status';
+
+  @override
+  String get sessionsEmptyFilterMessage =>
+      'Choose another status or show every session.';
+
+  @override
+  String get settingsHeroEyebrow => 'PREFERENCES';
+
+  @override
+  String get settingsHeroSubtitle =>
+      'Choose the application interface language.';
+
+  @override
+  String get chartAgreementStandardAxis => 'Standard';
+
+  @override
+  String get chartAgreementBetweenAxis => 'Between';
+
+  @override
+  String get dashboardSessionComposition => 'Session composition';
+
+  @override
+  String get dashboardSessionCompositionHint =>
+      'Counted from the session list returned by the backend.';
+
+  @override
+  String get dashboardSessionTotal => 'TOTAL';
+
+  @override
+  String get navMasterData => 'Master Data';
+
+  @override
+  String get dashboardOpenMenu => 'Open menu';
+
+  @override
+  String get sidebarMasterData => 'Master data';
+
+  @override
+  String get sidebarGeneral => 'General';
+
+  @override
+  String get masterDataEyebrow => 'MASTER DATA';
+
+  @override
+  String get masterDataTitle => 'Master data';
+
+  @override
+  String get masterDataSubtitle =>
+      'Manage plants, part types, teams and inspection samples.';
+
+  @override
+  String get masterDataPlants => 'Plants';
+
+  @override
+  String get masterDataPartTypes => 'Part types';
+
+  @override
+  String get masterDataTeams => 'Teams';
+
+  @override
+  String get masterDataSamples => 'Samples';
+
+  @override
+  String get masterDataAddPlant => 'Add plant';
+
+  @override
+  String get masterDataAddPartType => 'Add part type';
+
+  @override
+  String get masterDataAddTeam => 'Add team';
+
+  @override
+  String get masterDataAddSample => 'Add sample';
+
+  @override
+  String get masterDataEditPlant => 'Edit plant';
+
+  @override
+  String get masterDataEditPartType => 'Edit part type';
+
+  @override
+  String get masterDataEditTeam => 'Edit team';
+
+  @override
+  String get masterDataEditSample => 'Edit sample';
+
+  @override
+  String get masterDataMoreActions => 'More actions';
+
+  @override
+  String get masterDataEditAction => 'Edit';
+
+  @override
+  String get masterDataHistoryAction => 'Answer key history';
+
+  @override
+  String get masterDataDeleteAction => 'Delete';
+
+  @override
+  String get masterDataSaveAction => 'Save';
+
+  @override
+  String get masterDataSelectAction => 'Select';
+
+  @override
+  String get masterDataCloseAction => 'Close';
+
+  @override
+  String get masterDataClearSearch => 'Clear search';
+
+  @override
+  String get masterDataCodeLabel => 'Code';
+
+  @override
+  String get masterDataCodePlaceholder => 'Example: PLT-01';
+
+  @override
+  String get masterDataNameLabel => 'Name';
+
+  @override
+  String get masterDataNamePlaceholder => 'Master data name';
+
+  @override
+  String get masterDataActiveLabel => 'Active';
+
+  @override
+  String get masterDataActiveHint =>
+      'Inactive records stay stored but are not offered for new data.';
+
+  @override
+  String get masterDataPlantLabel => 'Plant';
+
+  @override
+  String get masterDataPartTypeLabel => 'Part type';
+
+  @override
+  String get masterDataAnswerKeyLabel => 'Answer key';
+
+  @override
+  String get masterDataPlantFilterLabel => 'Plant filter';
+
+  @override
+  String get masterDataPartTypeFilterLabel => 'Part type filter';
+
+  @override
+  String get masterDataAllPlants => 'All plants';
+
+  @override
+  String get masterDataAllPartTypes => 'All part types';
+
+  @override
+  String get masterDataSelectPlant => 'Select plant';
+
+  @override
+  String get masterDataSelectPartType => 'Select part type';
+
+  @override
+  String get masterDataCodeRequired => 'Code is required.';
+
+  @override
+  String masterDataCodeTooLong(int max) {
+    return 'Code must be $max characters or fewer.';
+  }
+
+  @override
+  String get masterDataNameRequired => 'Name is required.';
+
+  @override
+  String masterDataNameTooLong(int max) {
+    return 'Name must be $max characters or fewer.';
+  }
+
+  @override
+  String get masterDataPlantRequired => 'Select a plant.';
+
+  @override
+  String get masterDataPartTypeRequired => 'Select a part type.';
+
+  @override
+  String get masterDataAnswerKeyRequired => 'Select an answer key.';
+
+  @override
+  String get masterDataNoPlantsAvailable => 'No plants yet. Add a plant first.';
+
+  @override
+  String get masterDataNoPartTypesAvailable =>
+      'No part types yet. Add a part type first.';
+
+  @override
+  String get masterDataLoading => 'Loading master data…';
+
+  @override
+  String get masterDataLoadingHint =>
+      'Fetching the latest data from the server.';
+
+  @override
+  String get masterDataLoadFailed => 'Failed to load master data';
+
+  @override
+  String get masterDataEmptyTitle => 'No records yet';
+
+  @override
+  String get masterDataEmptyPlants =>
+      'Add a plant to start managing master data.';
+
+  @override
+  String get masterDataEmptyPartTypes => 'Add a part type to group samples.';
+
+  @override
+  String get masterDataEmptyTeams => 'Add a team and link it to a plant.';
+
+  @override
+  String get masterDataEmptySamples =>
+      'Add a sample together with its answer key.';
+
+  @override
+  String get masterDataSearchHint => 'Search master data';
+
+  @override
+  String masterDataRecordCount(int count) {
+    return '$count records';
+  }
+
+  @override
+  String get masterDataLoadMore => 'Load more';
+
+  @override
+  String masterDataSamplesCount(int count) {
+    return '$count samples';
+  }
+
+  @override
+  String masterDataTeamPlant(String plant) {
+    return 'Plant: $plant';
+  }
+
+  @override
+  String masterDataSamplePartType(String partType) {
+    return 'Part type: $partType';
+  }
+
+  @override
+  String get masterDataSaved => 'Master data saved.';
+
+  @override
+  String get masterDataDeleted => 'Master data deleted.';
+
+  @override
+  String get masterDataDeleteTitle => 'Delete master data?';
+
+  @override
+  String masterDataDeleteMessage(String name) {
+    return '\"$name\" will be deleted. This action cannot be undone.';
+  }
+
+  @override
+  String get masterDataKeyHistoryTitle => 'Answer key history';
+
+  @override
+  String get masterDataLoadingHistory => 'Loading history…';
+
+  @override
+  String get masterDataLoadingHistoryHint =>
+      'Fetching answer-key changes from the server.';
+
+  @override
+  String get masterDataKeyHistoryEmptyTitle => 'No history yet';
+
+  @override
+  String get masterDataKeyHistoryEmpty =>
+      'Answer-key changes for this sample will appear here.';
+
+  @override
+  String masterDataKeyHistoryChangedBy(String name) {
+    return 'Changed by $name';
+  }
+
+  @override
+  String get actionCopy => 'Copy';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get actionSelect => 'Select';
+
+  @override
+  String get sidebarAdministration => 'Administration';
+
+  @override
+  String get sidebarUsers => 'Users';
+
+  @override
+  String get usersTitle => 'Users';
+
+  @override
+  String get usersSubtitle => 'Manage accounts, roles, statuses and teams.';
+
+  @override
+  String get usersAddAction => 'Add user';
+
+  @override
+  String get usersCreateTitle => 'Create user';
+
+  @override
+  String get usersEditTitle => 'Edit user';
+
+  @override
+  String get usersEmployeeCodeLabel => 'Employee code';
+
+  @override
+  String get usersEmployeeCodePlaceholder => 'Example: EMP-0001';
+
+  @override
+  String get usersEmployeeCodeRequired => 'Employee code is required.';
+
+  @override
+  String usersEmployeeCodeTooLong(int max) {
+    return 'Employee code must be $max characters or fewer.';
+  }
+
+  @override
+  String get usersNameLabel => 'Name';
+
+  @override
+  String get usersNamePlaceholder => 'User name';
+
+  @override
+  String get usersNameRequired => 'Name is required.';
+
+  @override
+  String usersNameTooLong(int max) {
+    return 'Name must be $max characters or fewer.';
+  }
+
+  @override
+  String get usersRoleLabel => 'Role';
+
+  @override
+  String get usersRoleRequired => 'A role is required.';
+
+  @override
+  String get usersTeamLabel => 'Team';
+
+  @override
+  String get usersTeamRequired => 'A team is required.';
+
+  @override
+  String get usersNoTeam => 'No team';
+
+  @override
+  String get usersNoTeamsAvailable =>
+      'No teams yet. Add a team in Master Data first.';
+
+  @override
+  String get usersSelectTeamTitle => 'Select team';
+
+  @override
+  String get usersAllStatuses => 'All statuses';
+
+  @override
+  String get usersAllRoles => 'All roles';
+
+  @override
+  String get usersFilterStatus => 'Status';
+
+  @override
+  String get usersFilterRole => 'Role';
+
+  @override
+  String get usersLoading => 'Loading users...';
+
+  @override
+  String get usersLoadingHint => 'Fetching users from the server.';
+
+  @override
+  String get usersLoadFailed => 'Failed to load users.';
+
+  @override
+  String get usersEmptyTitle => 'No users yet.';
+
+  @override
+  String get usersEmptyMessage => 'Add a user to start managing accounts.';
+
+  @override
+  String usersRecordCount(int count) {
+    return '$count users';
+  }
+
+  @override
+  String get usersLoadMore => 'Load more';
+
+  @override
+  String get usersMoreActions => 'More actions';
+
+  @override
+  String get usersEditAction => 'Edit';
+
+  @override
+  String get usersApproveAction => 'Approve';
+
+  @override
+  String get usersApproveTitle => 'Approve user';
+
+  @override
+  String usersApproveMessage(String name) {
+    return 'Pick a team for \"$name\" before approving the account.';
+  }
+
+  @override
+  String get usersResetPasswordAction => 'Reset password';
+
+  @override
+  String get usersResetPasswordTitle => 'Reset password?';
+
+  @override
+  String usersResetPasswordMessage(String name) {
+    return 'A new temporary password will be created for \"$name\". This session will be ended.';
+  }
+
+  @override
+  String get usersTemporaryPasswordTitle => 'Temporary password';
+
+  @override
+  String usersTemporaryPasswordMessage(String name) {
+    return '\"$name\", provide this temporary password now. The password is shown only once.';
+  }
+
+  @override
+  String get usersPasswordCopied => 'Password copied.';
+
+  @override
+  String get usersApproved => 'User approved.';
+
+  @override
+  String get usersUpdated => 'User saved.';
+
+  @override
+  String get usersReactivated => 'User reactivated.';
+
+  @override
+  String get usersDeactivated => 'User deactivated.';
+
+  @override
+  String get usersDeleted => 'User deleted.';
+
+  @override
+  String get usersDeactivateTitle => 'Deactivate user?';
+
+  @override
+  String usersDeactivateMessage(String name) {
+    return '\"$name\" will not be able to sign in until reactivated.';
+  }
+
+  @override
+  String get usersDeleteTitle => 'Delete user?';
+
+  @override
+  String usersDeleteMessage(String name) {
+    return '\"$name\" will be deleted. This action cannot be undone.';
+  }
+
+  @override
+  String get usersMustChangePassword => 'Password change required';
+
+  @override
+  String get usersSelfBadge => 'You';
+
+  @override
+  String usersTeamValue(String team) {
+    return 'Team: $team';
+  }
+
+  @override
+  String get usersCreated => 'User created.';
+
+  @override
+  String get usersReactivateTitle => 'Reactivate user';
+
+  @override
+  String usersReactivateMessage(String name) {
+    return 'Pick a team for \"$name\" because this account has no team.';
+  }
+
+  @override
+  String get usersDeactivateAction => 'Deactivate';
+
+  @override
+  String get usersDeleteAction => 'Delete';
+
+  @override
+  String get usersReactivateAction => 'Reactivate';
+
+  @override
+  String get sessionsCreateTitle => 'Create Inspection Session';
+
+  @override
+  String get sessionsDateLabel => 'Inspection Date';
+
+  @override
+  String get sessionsDateRequired => 'Inspection date is required.';
+
+  @override
+  String get sessionsTeamLabel => 'Team';
+
+  @override
+  String get sessionsSelectTeam => 'Select team';
+
+  @override
+  String get sessionsTeamRequired => 'A team is required.';
+
+  @override
+  String get sessionsPartTypeLabel => 'Part Type';
+
+  @override
+  String get sessionsSelectPartType => 'Select part type';
+
+  @override
+  String get sessionsPartTypeRequired => 'A part type is required.';
+
+  @override
+  String get sessionsSampleRequired => 'At least one sample must be selected.';
+
+  @override
+  String get sessionsNoActiveInspectors => 'No active inspectors in this team.';
+
+  @override
+  String sessionsResponseTimeLabel(int seconds) {
+    return 'Response Time Limit (${seconds}s)';
+  }
+
+  @override
+  String sessionsSampleCount(int count) {
+    return '$count samples available';
+  }
+
+  @override
+  String sessionsParticipantsLabel(int count) {
+    return '$count active inspectors in team';
+  }
+
+  @override
+  String get sessionsNoSamples =>
+      'No samples found for this part type. Add samples in Master Data first.';
+
+  @override
+  String get sessionsCreating => 'Creating session...';
+
+  @override
+  String get sessionsNoReferenceData =>
+      'Reference data (teams, part types, inspectors) not ready. Fill in Master Data first.';
+
+  @override
+  String get sessionsCreateAction => 'Create new session';
+
+  @override
+  String get sessionsCreateDescription =>
+      'Ready to create an inspection session. Fill in Master Data first (teams, part types, samples, and inspectors).';
 }

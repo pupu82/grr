@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../components/buttons/app_button.dart';
-import '../../components/common/language_dropdown.dart';
+import '../../components/common/brand_backdrop.dart';
+import '../../components/common/brand_hero.dart';
+import '../../components/common/brand_panel.dart';
+import '../../components/common/brand_top_bar.dart';
 import '../../components/forms/app_text_field.dart';
-import '../../generated/assets/assets.gen.dart';
 import '../../generated/localization/app_localizations.dart';
 import '../../router/app_routes.dart';
 import '../../store/auth/auth_store.dart';
@@ -113,67 +115,43 @@ class _LoginPageState extends State<LoginPage> {
     final error = store.error;
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF0C4644), Color(0xFF147572)],
-          ),
-        ),
-        child: CustomPaint(
-          painter: const _GridBackgroundPainter(),
-          child: SafeArea(
-            bottom: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: IntrinsicHeight(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  24,
-                                  16,
-                                  24,
-                                  0,
-                                ),
-                                child: _AuthTopBar(l10n: l10n),
+      body: BrandBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: IntrinsicHeight(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
+                              child: BrandTopBar(),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                28,
+                                24,
+                                28,
                               ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  24,
-                                  28,
-                                  24,
-                                  28,
-                                ),
-                                child: _AuthHero(l10n: l10n),
+                              child: BrandHero(
+                                eyebrow: l10n.qualityControlPlatform,
+                                title: l10n.heroTitle,
+                                subtitle: l10n.heroSubtitle,
                               ),
-                              Expanded(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: palette.surfaceRaised,
-                                    borderRadius: const BorderRadius.vertical(
-                                      top: Radius.circular(32),
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.12,
-                                        ),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, -4),
-                                      ),
-                                    ],
-                                  ),
+                            ),
+                            Expanded(
+                              child: BrandPanel(
+                                child: Padding(
                                   padding: const EdgeInsets.fromLTRB(
                                     24,
                                     28,
@@ -434,13 +412,13 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -448,122 +426,6 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
-}
-
-class _AuthTopBar extends StatelessWidget {
-  const _AuthTopBar({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Assets.images.logo.tkg.tkgWhite.image(height: 24, fit: BoxFit.contain),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.companyName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.2,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                l10n.digitalGrrSystem,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        const LanguageDropdown(isDarkBackground: true),
-      ],
-    );
-  }
-}
-
-class _AuthHero extends StatelessWidget {
-  const _AuthHero({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.qualityControlPlatform,
-          style: const TextStyle(
-            color: Color(0xFFB2E2DF),
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.heroTitle,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            height: 1.15,
-            letterSpacing: -0.5,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.heroSubtitle,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.88),
-            fontSize: 13.5,
-            height: 1.35,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _GridBackgroundPainter extends CustomPainter {
-  const _GridBackgroundPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.07)
-      ..strokeWidth = 1.0;
-
-    const double hSpacing = 38.0;
-    for (double y = 0; y <= size.height; y += hSpacing) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-
-    const double vSpacing = 42.0;
-    for (double x = 0; x <= size.width; x += vSpacing) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _ErrorBanner extends StatelessWidget {

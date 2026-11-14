@@ -298,3 +298,14 @@ Do not run `flutter run`. Do not edit generated files or package files unnecessa
 - The UI follows the hybrid Material and Cupertino rules, uses the shared theme, and all user-facing text is localized.
 - Relevant README documentation is updated and modified Dart files are formatted.
 - `flutter analyze` introduces no new issues and the relevant tests pass.
+
+## Glossary: Plant
+A plant is a production or warehouse building of the factory (BCP, UCP,
+Plant A to G, Warehouse A to G). It is never a botanical plant.
+- Code identifiers (`Plant`, `plants`, `plant_id`) and API fields never
+  change.
+- UI labels: Indonesian "Plant", English "Plant", Korean to be confirmed
+  (never 식물).
+- Plant names and codes are data from the API and are never translated.
+- Use building icons (factory, warehouse, apartment), never plant or leaf
+  icons.

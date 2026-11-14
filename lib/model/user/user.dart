@@ -81,6 +81,37 @@ class User {
 
   final DateTime? createdAt;
 
+  /// Returns a copy with the supplied fields replaced.
+  ///
+  /// `team` is the only nullable field that needs an explicit override, so it
+  /// is replaced through [clearTeam] instead of a sentinel value.
+  User copyWith({
+    String? uuid,
+    String? employeeCode,
+    String? name,
+    UserRole? role,
+    AccountStatus? status,
+    RegistrationSource? registeredVia,
+    bool? mustChangePassword,
+    DateTime? approvedAt,
+    TeamSummary? team,
+    bool clearTeam = false,
+    DateTime? createdAt,
+  }) {
+    return User(
+      uuid: uuid ?? this.uuid,
+      employeeCode: employeeCode ?? this.employeeCode,
+      name: name ?? this.name,
+      role: role ?? this.role,
+      status: status ?? this.status,
+      registeredVia: registeredVia ?? this.registeredVia,
+      mustChangePassword: mustChangePassword ?? this.mustChangePassword,
+      approvedAt: approvedAt ?? this.approvedAt,
+      team: clearTeam ? null : team ?? this.team,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{
       'id': uuid,

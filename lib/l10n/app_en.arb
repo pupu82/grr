@@ -26,6 +26,20 @@
   "confirmPasswordLabel": "Confirm password",
   "confirmPasswordPlaceholder": "Repeat your password",
   "passwordMismatch": "Password confirmation does not match.",
+  "changePasswordTitle": "Change password",
+  "changePasswordSubtitle": "Enter the current password, then set a new one.",
+  "changePasswordForcedTitle": "Password change required",
+  "changePasswordForcedMessage": "This account still uses a temporary password. Set a new password to continue.",
+  "currentPasswordLabel": "Current password",
+  "currentPasswordPlaceholder": "Enter the current password",
+  "currentPasswordRequired": "Current password is required.",
+  "newPasswordLabel": "New password",
+  "newPasswordPlaceholder": "Enter a new password",
+  "passwordMinLength": "Password must be at least 8 characters.",
+  "passwordSameAsCurrent": "The new password must differ from the current password.",
+  "changePasswordAction": "Change password",
+  "passwordChangedTitle": "Password changed",
+  "passwordChangedMessage": "Your password has been changed.",
   "submitRegistrationAction": "Submit registration",
   "registrationSuccessTitle": "Request received",
   "registrationSuccessMessage": "Thank you. If the submitted details are eligible, an administrator will review them. Please contact your administrator for further information.",
@@ -47,6 +61,8 @@
   "settingsPageTitle": "Settings",
   "settingsLanguageSection": "Language",
   "settingsLanguageDescription": "Choose the application interface language.",
+  "settingsSecuritySection": "Security",
+  "settingsChangePasswordDescription": "Confirm the current password, then set a new one.",
   "languageIndonesian": "Bahasa Indonesia",
   "languageEnglish": "English (US)",
   "languageKorean": "한국어",
@@ -149,5 +165,374 @@
   "judgementMarginal": "Marginal",
   "judgementUnacceptable": "Unacceptable",
   "actionCancel": "Cancel",
-  "forceCloseConfirmMessage": "Are you sure you want to force-close this session? Unfinished participants will keep their stored answers but will not be evaluated."
+  "forceCloseConfirmMessage": "Are you sure you want to force-close this session? Unfinished participants will keep their stored answers but will not be evaluated.",
+  "dashboardCompletedSessions": "Completed sessions",
+  "dashboardTotalSessions": "Total sessions",
+  "dashboardSamplesCount": "{count} samples",
+  "@dashboardSamplesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardParticipantsCount": "{count} participants",
+  "@dashboardParticipantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardNoActiveSessionsTitle": "No active sessions",
+  "dashboardNoActiveSessionsMessage": "There is no inspection session in progress right now.",
+  "dashboardNoCompletedSessionsTitle": "No completed sessions",
+  "dashboardNoCompletedSessionsMessage": "Finished sessions will be listed here.",
+  "dashboardNoSessionsTitle": "No sessions yet",
+  "dashboardNoSessionsMessage": "Inspection sessions assigned to you will appear here.",
+  "dashboardRefresh": "Refresh",
+  "dashboardLoadFailed": "Could not load sessions",
+  "dashboardLoadingSessions": "Loading sessions…",
+  "dashboardLoadingSessionsHint": "Fetching the latest inspection sessions from the server.",
+  "dashboardLoadingEvaluation": "Loading evaluation…",
+  "dashboardLoadingEvaluationHint": "The backend is computing the latest session agreement.",
+  "dashboardLatestEvaluation": "Latest evaluation",
+  "dashboardLatestEvaluationHint": "Values come from the backend for the most recent completed session.",
+  "dashboardOpenEvaluation": "Open evaluation",
+  "dashboardForceCloseSuccess": "Session closed.",
+  "featureComingSoon": "This feature is not available yet.",
+  "navDashboard": "Dashboard",
+  "navSessions": "Sessions",
+  "navSettings": "Settings",
+  "dashboardEyebrow": "OPERATIONAL OVERVIEW",
+  "dashboardGreeting": "Hello, {name}",
+  "@dashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardHeroSubtitle": "Track inspection sessions and measurement system agreement in one place.",
+  "dashboardMoreActions": "More actions",
+  "sessionsTabEyebrow": "INSPECTION SESSIONS",
+  "sessionsTabTitle": "Inspection sessions",
+  "sessionsTabSubtitle": "Browse sessions according to your role and status.",
+  "sessionsFilterAll": "All",
+  "sessionsEmptyFilterTitle": "No sessions with this status",
+  "sessionsEmptyFilterMessage": "Choose another status or show every session.",
+  "settingsHeroEyebrow": "PREFERENCES",
+  "settingsHeroSubtitle": "Choose the application interface language.",
+  "chartAgreementStandardAxis": "Standard",
+  "chartAgreementBetweenAxis": "Between",
+  "dashboardSessionComposition": "Session composition",
+  "dashboardSessionCompositionHint": "Counted from the session list returned by the backend.",
+  "dashboardSessionTotal": "TOTAL",
+  "navMasterData": "Master Data",
+  "dashboardOpenMenu": "Open menu",
+  "sidebarMasterData": "Master data",
+  "sidebarGeneral": "General",
+  "masterDataEyebrow": "MASTER DATA",
+  "masterDataTitle": "Master data",
+  "masterDataSubtitle": "Manage plants, part types, teams and inspection samples.",
+  "masterDataPlants": "Plants",
+  "masterDataPartTypes": "Part types",
+  "masterDataTeams": "Teams",
+  "masterDataSamples": "Samples",
+  "masterDataAddPlant": "Add plant",
+  "masterDataAddPartType": "Add part type",
+  "masterDataAddTeam": "Add team",
+  "masterDataAddSample": "Add sample",
+  "masterDataEditPlant": "Edit plant",
+  "masterDataEditPartType": "Edit part type",
+  "masterDataEditTeam": "Edit team",
+  "masterDataEditSample": "Edit sample",
+  "masterDataMoreActions": "More actions",
+  "masterDataEditAction": "Edit",
+  "masterDataHistoryAction": "Answer key history",
+  "masterDataDeleteAction": "Delete",
+  "masterDataSaveAction": "Save",
+  "masterDataSelectAction": "Select",
+  "masterDataCloseAction": "Close",
+  "masterDataClearSearch": "Clear search",
+  "masterDataCodeLabel": "Code",
+  "masterDataCodePlaceholder": "Example: PLT-01",
+  "masterDataNameLabel": "Name",
+  "masterDataNamePlaceholder": "Master data name",
+  "masterDataActiveLabel": "Active",
+  "masterDataActiveHint": "Inactive records stay stored but are not offered for new data.",
+  "masterDataPlantLabel": "Plant",
+  "masterDataPartTypeLabel": "Part type",
+  "masterDataAnswerKeyLabel": "Answer key",
+  "masterDataPlantFilterLabel": "Plant filter",
+  "masterDataPartTypeFilterLabel": "Part type filter",
+  "masterDataAllPlants": "All plants",
+  "masterDataAllPartTypes": "All part types",
+  "masterDataSelectPlant": "Select plant",
+  "masterDataSelectPartType": "Select part type",
+  "masterDataCodeRequired": "Code is required.",
+  "masterDataCodeTooLong": "Code must be {max} characters or fewer.",
+  "@masterDataCodeTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataNameRequired": "Name is required.",
+  "masterDataNameTooLong": "Name must be {max} characters or fewer.",
+  "@masterDataNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataPlantRequired": "Select a plant.",
+  "masterDataPartTypeRequired": "Select a part type.",
+  "masterDataAnswerKeyRequired": "Select an answer key.",
+  "masterDataNoPlantsAvailable": "No plants yet. Add a plant first.",
+  "masterDataNoPartTypesAvailable": "No part types yet. Add a part type first.",
+  "masterDataLoading": "Loading master data…",
+  "masterDataLoadingHint": "Fetching the latest data from the server.",
+  "masterDataLoadFailed": "Failed to load master data",
+  "masterDataEmptyTitle": "No records yet",
+  "masterDataEmptyPlants": "Add a plant to start managing master data.",
+  "masterDataEmptyPartTypes": "Add a part type to group samples.",
+  "masterDataEmptyTeams": "Add a team and link it to a plant.",
+  "masterDataEmptySamples": "Add a sample together with its answer key.",
+  "masterDataSearchHint": "Search master data",
+  "masterDataRecordCount": "{count} records",
+  "@masterDataRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataLoadMore": "Load more",
+  "masterDataSamplesCount": "{count} samples",
+  "@masterDataSamplesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataTeamPlant": "Plant: {plant}",
+  "@masterDataTeamPlant": {
+    "placeholders": {
+      "plant": {
+        "type": "String"
+      }
+    }
+  },
+  "masterDataSamplePartType": "Part type: {partType}",
+  "@masterDataSamplePartType": {
+    "placeholders": {
+      "partType": {
+        "type": "String"
+      }
+    }
+  },
+  "masterDataSaved": "Master data saved.",
+  "masterDataDeleted": "Master data deleted.",
+  "masterDataDeleteTitle": "Delete master data?",
+  "masterDataDeleteMessage": "\"{name}\" will be deleted. This action cannot be undone.",
+  "@masterDataDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterDataKeyHistoryTitle": "Answer key history",
+  "masterDataLoadingHistory": "Loading history…",
+  "masterDataLoadingHistoryHint": "Fetching answer-key changes from the server.",
+  "masterDataKeyHistoryEmptyTitle": "No history yet",
+  "masterDataKeyHistoryEmpty": "Answer-key changes for this sample will appear here.",
+  "masterDataKeyHistoryChangedBy": "Changed by {name}",
+  "@masterDataKeyHistoryChangedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actionCopy": "Copy",
+  "actionClose": "Close",
+  "actionSave": "Save",
+  "actionSelect": "Select",
+  "sidebarAdministration": "Administration",
+  "sidebarUsers": "Users",
+  "usersTitle": "Users",
+  "usersSubtitle": "Manage accounts, roles, statuses and teams.",
+  "usersAddAction": "Add user",
+  "usersCreateTitle": "Create user",
+  "usersEditTitle": "Edit user",
+  "usersEmployeeCodeLabel": "Employee code",
+  "usersEmployeeCodePlaceholder": "Example: EMP-0001",
+  "usersEmployeeCodeRequired": "Employee code is required.",
+  "usersEmployeeCodeTooLong": "Employee code must be {max} characters or fewer.",
+  "@usersEmployeeCodeTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "usersNameLabel": "Name",
+  "usersNamePlaceholder": "User name",
+  "usersNameRequired": "Name is required.",
+  "usersNameTooLong": "Name must be {max} characters or fewer.",
+  "@usersNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "usersRoleLabel": "Role",
+  "usersRoleRequired": "A role is required.",
+  "usersTeamLabel": "Team",
+  "usersTeamRequired": "A team is required.",
+  "usersNoTeam": "No team",
+  "usersNoTeamsAvailable": "No teams yet. Add a team in Master Data first.",
+  "usersSelectTeamTitle": "Select team",
+  "usersAllStatuses": "All statuses",
+  "usersAllRoles": "All roles",
+  "usersFilterStatus": "Status",
+  "usersFilterRole": "Role",
+  "usersLoading": "Loading users...",
+  "usersLoadingHint": "Fetching users from the server.",
+  "usersLoadFailed": "Failed to load users.",
+  "usersEmptyTitle": "No users yet.",
+  "usersEmptyMessage": "Add a user to start managing accounts.",
+  "usersRecordCount": "{count} users",
+  "@usersRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usersLoadMore": "Load more",
+  "usersMoreActions": "More actions",
+  "usersEditAction": "Edit",
+  "usersApproveAction": "Approve",
+  "usersApproveTitle": "Approve user",
+  "usersApproveMessage": "Pick a team for \"{name}\" before approving the account.",
+  "@usersApproveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersResetPasswordAction": "Reset password",
+  "usersResetPasswordTitle": "Reset password?",
+  "usersResetPasswordMessage": "A new temporary password will be created for \"{name}\". This session will be ended.",
+  "@usersResetPasswordMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersTemporaryPasswordTitle": "Temporary password",
+  "usersTemporaryPasswordMessage": "\"{name}\", provide this temporary password now. The password is shown only once.",
+  "@usersTemporaryPasswordMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersPasswordCopied": "Password copied.",
+  "usersApproved": "User approved.",
+  "usersUpdated": "User saved.",
+  "usersReactivated": "User reactivated.",
+  "usersDeactivated": "User deactivated.",
+  "usersDeleted": "User deleted.",
+  "usersDeactivateTitle": "Deactivate user?",
+  "usersDeactivateMessage": "\"{name}\" will not be able to sign in until reactivated.",
+  "@usersDeactivateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersDeactivateAction": "Deactivate",
+  "usersDeleteTitle": "Delete user?",
+  "usersDeleteMessage": "\"{name}\" will be deleted. This action cannot be undone.",
+  "@usersDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersDeleteAction": "Delete",
+  "usersReactivateAction": "Reactivate",
+  "usersMustChangePassword": "Password change required",
+  "usersSelfBadge": "You",
+  "usersTeamValue": "Team: {team}",
+  "@usersTeamValue": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "usersCreated": "User created.",
+  "usersReactivateTitle": "Reactivate user",
+  "usersReactivateMessage": "Pick a team for \"{name}\" because this account has no team.",
+  "@usersReactivateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsCreateTitle": "Create Inspection Session",
+  "sessionsDateLabel": "Inspection Date",
+  "sessionsDateRequired": "Inspection date is required.",
+  "sessionsTeamLabel": "Team",
+  "sessionsSelectTeam": "Select team",
+  "sessionsTeamRequired": "A team is required.",
+  "sessionsPartTypeLabel": "Part Type",
+  "sessionsSelectPartType": "Select part type",
+  "sessionsPartTypeRequired": "A part type is required.",
+  "sessionsSampleRequired": "At least one sample must be selected.",
+  "sessionsNoActiveInspectors": "No active inspectors in this team.",
+  "sessionsResponseTimeLabel": "Response Time Limit ({seconds}s)",
+  "@sessionsResponseTimeLabel": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsSampleCount": "{count} samples available",
+  "@sessionsSampleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsParticipantsLabel": "{count} active inspectors in team",
+  "@sessionsParticipantsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsNoSamples": "No samples found for this part type. Add samples in Master Data first.",
+  "sessionsCreating": "Creating session...",
+  "sessionsNoReferenceData": "Reference data (teams, part types, inspectors) not ready. Fill in Master Data first.",
+  "sessionsCreateAction": "Create new session",
+  "sessionsCreateDescription": "Ready to create an inspection session. Fill in Master Data first (teams, part types, samples, and inspectors)."
 }

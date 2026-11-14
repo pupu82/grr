@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../constants/app_constants.dart';
 import '../model/auth/auth_session.dart';
+import '../model/auth/change_password_request.dart';
 import '../model/auth/login_request.dart';
 import '../model/auth/register_request.dart';
 import '../utils/app_exception.dart';
@@ -35,6 +36,19 @@ class AuthApi {
   Future<void> logout() {
     return mapRequestErrors(() async {
       await _dio.post<Object?>(ApiEndpoints.logout);
+    });
+  }
+
+  /// Changes the password and clears the mandatory change flag.
+  ///
+  /// Allowed while `must_change_password` is `true`; every other endpoint
+  /// except `/user` and `/logout` is rejected by the backend until it is done.
+  Future<void> changePassword(ChangePasswordRequest request) {
+    return mapRequestErrors(() async {
+      await _dio.post<Object?>(
+        ApiEndpoints.changePassword,
+        data: request.toJson(),
+      );
     });
   }
 

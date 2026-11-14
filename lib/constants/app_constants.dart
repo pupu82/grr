@@ -62,6 +62,28 @@ abstract final class ApiEndpoints {
   /// Changes the password and clears the mandatory change.
   static const String changePassword = '/password';
 
+  /// User management collection. Admin only.
+  static const String users = '/users';
+
+  /// One user, addressed by the public UUID.
+  static String user(String userId) => '/users/${Uri.encodeComponent(userId)}';
+
+  /// Activates a pending account and assigns a team. Admin only.
+  static String userApprove(String userId) =>
+      '/users/${Uri.encodeComponent(userId)}/approve';
+
+  /// Replaces a forgotten password and revokes the target's tokens.
+  static String userResetPassword(String userId) =>
+      '/users/${Uri.encodeComponent(userId)}/reset-password';
+
+  /// Returns an inactive account to active.
+  static String userReactivate(String userId) =>
+      '/users/${Uri.encodeComponent(userId)}/reactivate';
+
+  /// Sets an account to inactive and revokes its tokens.
+  static String userDeactivate(String userId) =>
+      '/users/${Uri.encodeComponent(userId)}/deactivate';
+
   /// Computes the attribute agreement metrics of a completed session.
   ///
   /// Admin and Manager only. The session parameter is the public UUID.
@@ -73,7 +95,39 @@ abstract final class ApiEndpoints {
   /// Supports optional filters: `status`, `team_id`, `part_type_id`.
   static String sessions() => '/sessions';
 
+  /// One session, addressed by the public UUID.
+  static String session(String sessionId) =>
+      '/sessions/${Uri.encodeComponent(sessionId)}';
+
   /// Force-closes an in-progress session. Admin only.
   static String sessionClose(String sessionId) =>
       '/sessions/${Uri.encodeComponent(sessionId)}/close';
+
+  /// Plant master data collection. Read: Admin/Manager. Write: Admin.
+  static const String plants = '/plants';
+
+  /// One plant, addressed by its integer identifier.
+  static String plant(int id) => '/plants/$id';
+
+  /// Part type master data collection. Read: Admin/Manager. Write: Admin.
+  static const String partTypes = '/part-types';
+
+  /// One part type, addressed by its integer identifier.
+  static String partType(int id) => '/part-types/$id';
+
+  /// Team master data collection. Read: Admin/Manager. Write: Admin.
+  static const String teams = '/teams';
+
+  /// One team, addressed by its integer identifier.
+  static String team(int id) => '/teams/$id';
+
+  /// Sample master data collection. Read: Admin/Manager. Write: Admin.
+  static const String samples = '/samples';
+
+  /// One sample, addressed by its integer identifier.
+  static String sample(int id) => '/samples/$id';
+
+  /// Answer-key change history of one sample.
+  static String sampleKeyHistories(int sampleId) =>
+      '/samples/$sampleId/key-histories';
 }

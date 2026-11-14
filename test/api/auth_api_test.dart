@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grr/api/auth_api.dart';
 import 'package:grr/constants/app_enums.dart';
+import 'package:grr/model/auth/change_password_request.dart';
 import 'package:grr/model/auth/login_request.dart';
 import 'package:grr/model/auth/register_request.dart';
 import 'package:grr/utils/app_exception.dart';
@@ -146,6 +147,68 @@ void main() {
 
       expect(captured.method, 'POST');
       expect(captured.path, '/logout');
+    });
+  });
+
+  group('AuthApi.changePassword', () {
+    test('posts the three password fields', () async {
+      late RequestOptions captured;
+      final api = _api(
+        StubHttpAdapter((options) async {
+          captured = options;
+          return jsonResponse(<String, dynamic>{
+            'message': 'Password changed.',
+          });
+        }),
+      );
+
+      await api.changePassword(
+        const ChangePasswordRequest(
+          currentPassword: 'temporary',
+          password: 'new-secret',
+          passwordConfirmation: 'new-secret',
+        ),
+      );
+
+      expect(captured.method, 'POST');
+      expect(captured.path, '/password');
+      expect(captured.data, <String, dynamic>{
+        'current_password': 'temporary',
+        'password': 'new-secret',
+        'password_confirmation': 'new-secret',
+      });
+    });
+
+    test('maps a wrong current password to its field error', () async {
+      final api = _api(
+        StubHttpAdapter(
+          (options) async => jsonResponse(<String, dynamic>{
+            'message': 'The given data was invalid.',
+            'errors': <String, dynamic>{
+              'current_password': <String>['Kata sandi saat ini salah.'],
+            },
+          }, statusCode: 422),
+        ),
+      );
+
+      await expectLater(
+        api.changePassword(
+          const ChangePasswordRequest(
+            currentPassword: 'wrong',
+            password: 'new-secret',
+            passwordConfirmation: 'new-secret',
+          ),
+        ),
+        throwsA(
+          isA<AppException>()
+              .having((e) => e.kind, 'kind', AppExceptionKind.validation)
+              .having(
+                (e) => e.fieldErrors['current_password'],
+                'current_password error',
+                'Kata sandi saat ini salah.',
+              ),
+        ),
+      );
     });
   });
 }

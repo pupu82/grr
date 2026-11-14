@@ -2,12 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../generated/localization/app_localizations.dart';
+import '../../router/app_routes.dart';
 import '../../store/locale/locale_store.dart';
 import '../../theme/app_theme.dart';
 
 /// Application settings. Currently exposes the language preference.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsPageTitle)),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xl,
+            vertical: AppSpacing.xl,
+          ),
+          child: const SettingsContent(),
+        ),
+      ),
+    );
+  }
+}
+
+/// Language preference content, embeddable in the dashboard settings tab.
+class SettingsContent extends StatelessWidget {
+  const SettingsContent({super.key});
 
   static const List<_LanguageOption> _options = <_LanguageOption>[
     _LanguageOption(code: 'id'),
@@ -21,61 +45,70 @@ class SettingsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final localeStore = context.watch<LocaleStore>();
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsPageTitle)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xl,
-            vertical: AppSpacing.xl,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.settingsLanguageSection,
+              style: AppTextStyles.sectionTitle.copyWith(
+                color: palette.textPrimary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.settingsLanguageDescription,
+              style: AppTextStyles.caption.copyWith(
+                color: palette.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Card(
+              clipBehavior: Clip.antiAlias,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    l10n.settingsLanguageSection,
-                    style: AppTextStyles.sectionTitle.copyWith(
-                      color: palette.textPrimary,
+                  for (var index = 0; index < _options.length; index++) ...[
+                    if (index > 0) const Divider(height: 1),
+                    _LanguageTile(
+                      option: _options[index],
+                      isSelected:
+                          localeStore.locale.languageCode ==
+                          _options[index].code,
+                      onSelected: () =>
+                          localeStore.setLocale(Locale(_options[index].code)),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l10n.settingsLanguageDescription,
-                    style: AppTextStyles.caption.copyWith(
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        for (
-                          var index = 0;
-                          index < _options.length;
-                          index++
-                        ) ...[
-                          if (index > 0) const Divider(height: 1),
-                          _LanguageTile(
-                            option: _options[index],
-                            isSelected:
-                                localeStore.locale.languageCode ==
-                                _options[index].code,
-                            onSelected: () => localeStore.setLocale(
-                              Locale(_options[index].code),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+                  ],
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: AppSpacing.xl),
+            Text(
+              l10n.settingsSecuritySection,
+              style: AppTextStyles.sectionTitle.copyWith(
+                color: palette.textPrimary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.settingsChangePasswordDescription,
+              style: AppTextStyles.caption.copyWith(
+                color: palette.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: const Icon(Icons.password_outlined),
+                title: Text(l10n.changePasswordTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.changePassword),
+              ),
+            ),
+          ],
         ),
       ),
     );
