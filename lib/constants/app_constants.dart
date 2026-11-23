@@ -19,6 +19,9 @@ abstract final class AppConstants {
   /// Key used to persist the user's language preference in secure storage.
   static const String localeStorageKey = 'grr.app.locale';
 
+  /// Key used to persist the user's theme preference in secure storage.
+  static const String themeStorageKey = 'grr.app.theme';
+
   /// Language code used when the user has not chosen a language yet.
   static const String defaultLanguageCode = 'id';
 
@@ -33,12 +36,6 @@ abstract final class AppConstants {
 
   /// Send timeout for outgoing requests.
   static const Duration sendTimeout = Duration(seconds: 20);
-
-  /// Backend-enforced maximum number of trials per sample.
-  ///
-  /// Flutter only mirrors this value for UI hints; Laravel remains the
-  /// authority that enforces the limit.
-  static const int maxInspectionTrials = 3;
 }
 
 /// Backend endpoint paths, relative to the configured API base URL.
@@ -84,6 +81,19 @@ abstract final class ApiEndpoints {
   static String userDeactivate(String userId) =>
       '/users/${Uri.encodeComponent(userId)}/deactivate';
 
+  /// Downloads an empty spreadsheet template. Admin only.
+  static const String usersImportTemplate = '/users/import/template';
+
+  /// Parses a spreadsheet into a server-side preview. Admin only.
+  static const String usersImportPreview = '/users/import/preview';
+
+  /// Applies a previously created preview. Admin only.
+  static String usersImportConfirm(String batchId) =>
+      '/users/import/${Uri.encodeComponent(batchId)}/confirm';
+
+  /// Administrative activity log. Admin only, read-only, newest first.
+  static const String activityLogs = '/activity-logs';
+
   /// Computes the attribute agreement metrics of a completed session.
   ///
   /// Admin and Manager only. The session parameter is the public UUID.
@@ -99,9 +109,40 @@ abstract final class ApiEndpoints {
   static String session(String sessionId) =>
       '/sessions/${Uri.encodeComponent(sessionId)}';
 
+  /// Starts a draft session. Admin only.
+  static String sessionStart(String sessionId) =>
+      '/sessions/${Uri.encodeComponent(sessionId)}/start';
+
+  /// Starts this inspector's run and returns the first sample.
+  static String sessionStartRun(String sessionId) =>
+      '/sessions/${Uri.encodeComponent(sessionId)}/start-run';
+
+  /// The next sample the signed-in inspector must answer, or `null`.
+  static String sessionCurrentSample(String sessionId) =>
+      '/sessions/${Uri.encodeComponent(sessionId)}/current-sample';
+
   /// Force-closes an in-progress session. Admin only.
   static String sessionClose(String sessionId) =>
       '/sessions/${Uri.encodeComponent(sessionId)}/close';
+
+  /// Stored outcomes grouped by participant.
+  ///
+  /// Admin and Manager read every participant; an Inspector only receives their
+  /// own participant row.
+  static String sessionResults(String sessionId) =>
+      '/sessions/${Uri.encodeComponent(sessionId)}/results';
+
+  /// Queues an evaluation export. Admin and Manager only.
+  static String sessionExports(String sessionId) =>
+      '/sessions/${Uri.encodeComponent(sessionId)}/exports';
+
+  /// Polls a queued export. Admin and Manager only.
+  static String export(String exportId) =>
+      '/exports/${Uri.encodeComponent(exportId)}';
+
+  /// Downloads a completed export. Admin and Manager only.
+  static String exportDownload(String exportId) =>
+      '/exports/${Uri.encodeComponent(exportId)}/download';
 
   /// Plant master data collection. Read: Admin/Manager. Write: Admin.
   static const String plants = '/plants';

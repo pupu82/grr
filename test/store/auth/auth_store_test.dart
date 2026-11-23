@@ -57,6 +57,85 @@ void main() {
     });
   });
 
+  group('AuthStore.refreshCurrentUser', () {
+    test('updates the stored user without changing the token', () async {
+      final api = FakeAuthApi()
+        ..currentUserResult = const User(
+          uuid: 'uuid-1',
+          employeeCode: 'EMP-0001',
+          name: 'Rina',
+          role: UserRole.admin,
+          status: AccountStatus.active,
+        );
+      final storage = InMemorySessionStorage()..storedSession = _session();
+      final store = AuthStore(api: api, storage: storage);
+      await store.restoreSession();
+
+      await store.refreshCurrentUser();
+
+      expect(api.fetchCurrentUserCalls, 1);
+      expect(store.user?.role, UserRole.admin);
+      expect(store.token, 'token-1');
+      expect(storage.storedSession?.user.role, UserRole.admin);
+    });
+
+    test('exposes an error without clearing a still-valid session', () async {
+      const error = AppException(kind: AppExceptionKind.unauthorized);
+      final api = FakeAuthApi()..currentUserError = error;
+      final storage = InMemorySessionStorage()..storedSession = _session();
+      final store = AuthStore(api: api, storage: storage);
+      await store.restoreSession();
+
+      await store.refreshCurrentUser();
+
+      expect(store.error, error);
+      expect(store.status, AuthStatus.authenticated);
+    });
+  });
+
+  group('AuthStore.requirePasswordChange', () {
+    test('flags the stored user without changing the token', () async {
+      final storage = InMemorySessionStorage()..storedSession = _session();
+      final store = AuthStore(api: FakeAuthApi(), storage: storage);
+      await store.restoreSession();
+
+      store.requirePasswordChange();
+
+      expect(store.mustChangePassword, isTrue);
+      expect(store.token, 'token-1');
+      // Persisting the flag is not required; the backend is the authority and
+      // the in-memory session is refreshed on the next successful load.
+      expect(storage.storedSession?.user.mustChangePassword, isFalse);
+    });
+
+    test('does nothing when unauthenticated or already flagged', () async {
+      final unauthenticated = AuthStore(
+        api: FakeAuthApi(),
+        storage: InMemorySessionStorage(),
+      );
+      await unauthenticated.restoreSession();
+      unauthenticated.requirePasswordChange();
+      expect(unauthenticated.mustChangePassword, isFalse);
+
+      final storage = InMemorySessionStorage()
+        ..storedSession = AuthSession(
+          token: 'token-1',
+          user: const User(
+            uuid: 'uuid-1',
+            employeeCode: 'EMP-0001',
+            name: 'Rina',
+            role: UserRole.inspector,
+            status: AccountStatus.active,
+            mustChangePassword: true,
+          ),
+        );
+      final flagged = AuthStore(api: FakeAuthApi(), storage: storage);
+      await flagged.restoreSession();
+      flagged.requirePasswordChange();
+      expect(flagged.mustChangePassword, isTrue);
+    });
+  });
+
   group('AuthStore.login', () {
     test('persists the session and exposes the token', () async {
       final api = FakeAuthApi()..loginResult = _session();

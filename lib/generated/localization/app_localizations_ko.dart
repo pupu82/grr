@@ -151,7 +151,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dashboardSummaryBody =>
-      '평가 지표, 검사 세션, 보고서는 API 계약이 준비되면 여기에 표시됩니다. 모든 계산은 Laravel 백엔드에서 수행됩니다.';
+      '평가 지표, 검사 세션, 보고서는 이 계정에서 사용할 수 있게 되면 여기에 표시됩니다.';
 
   @override
   String get unknownUser => '사용자';
@@ -194,6 +194,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLanguageDescription => '애플리케이션 인터페이스 언어를 선택하세요.';
+
+  @override
+  String get settingsThemeSection => '화면';
+
+  @override
+  String get settingsThemeDescription => '애플리케이션 인터페이스 테마를 선택하세요.';
+
+  @override
+  String get themeModeSystem => '시스템 설정 따르기';
+
+  @override
+  String get themeModeLight => '라이트';
+
+  @override
+  String get themeModeDark => '다크';
+
+  @override
+  String get themeToggleToLight => '라이트 테마로 전환';
+
+  @override
+  String get themeToggleToDark => '다크 테마로 전환';
 
   @override
   String get settingsSecuritySection => '보안';
@@ -248,7 +269,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get componentsInputsDescription => '레이블, 도움말, 오류, 비밀번호, 비활성 상태입니다.';
 
   @override
-  String get componentsHelperText => '예시용이며 API로 전송되지 않습니다.';
+  String get componentsHelperText => '예시용이며 전송되는 데이터가 없습니다.';
 
   @override
   String get componentsErrorFieldLabel => '오류가 있는 입력';
@@ -257,7 +278,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get componentsErrorFieldPlaceholder => '내용을 입력해 보세요';
 
   @override
-  String get componentsErrorFieldMessage => '백엔드 검증 메시지 예시입니다.';
+  String get componentsErrorFieldMessage => '이 필드의 유효성 검사 메시지 예시입니다.';
 
   @override
   String get componentsPasswordFieldLabel => '비밀번호';
@@ -286,10 +307,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 콘텐츠는 정적 애니메이션이 아니라 실제 상태에서 표시됩니다. Tab으로 포커스를 이동하고 Enter로 버튼을 활성화하세요.';
 
   @override
-  String get errorNetwork => '서버에 연결할 수 없습니다. 연결 상태를 확인하세요.';
+  String get errorNetwork => '연결할 수 없습니다. 연결 상태를 확인하세요.';
 
   @override
-  String get errorTimeout => '서버 응답 시간이 초과되었습니다. 다시 시도하세요.';
+  String get errorTimeout => '요청 시간이 초과되었습니다. 다시 시도하세요.';
 
   @override
   String get errorUnauthorized => '세션이 만료되었습니다. 다시 로그인하세요.';
@@ -307,10 +328,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get errorConflict => '요청이 현재 데이터와 충돌합니다.';
 
   @override
-  String get errorServer => '서버에 문제가 발생했습니다. 나중에 다시 시도하세요.';
+  String get errorServer => '문제가 발생했습니다. 나중에 다시 시도하세요.';
 
   @override
-  String get errorInvalidResponse => '서버 응답을 인식할 수 없습니다. 문제가 계속되면 관리자에게 문의하세요.';
+  String get errorInvalidResponse => '받은 결과를 인식할 수 없습니다. 문제가 계속되면 관리자에게 문의하세요.';
 
   @override
   String get errorCancelled => '요청이 취소되었습니다.';
@@ -348,6 +369,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get errorTooManyRequests => '시도가 너무 많습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String errorTooManyRequestsRetry(int seconds) {
+    return '시도가 너무 많습니다. $seconds초 후에 다시 시도하세요.';
+  }
 
   @override
   String get errorHttpError => '예기치 않은 오류가 발생했습니다. 다시 시도하세요.';
@@ -451,6 +477,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get evaluationStatusHint => '상태';
+
+  @override
+  String get evaluationPartTypesTitle => '파트 유형별 평가';
+
+  @override
+  String get evaluationPartTypePrimary => '주요';
 
   @override
   String get statusIncomplete => '미완료';
@@ -560,19 +592,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dashboardLoadingSessions => '세션을 불러오는 중…';
 
   @override
-  String get dashboardLoadingSessionsHint => '서버에서 최신 검사 세션을 가져오는 중입니다.';
+  String get dashboardLoadingSessionsHint => '최신 검사 세션을 가져오는 중입니다.';
 
   @override
   String get dashboardLoadingEvaluation => '평가를 불러오는 중…';
 
   @override
-  String get dashboardLoadingEvaluationHint => '백엔드에서 최신 세션 일치도를 계산하고 있습니다.';
+  String get dashboardLoadingEvaluationHint => '최신 세션 일치도를 준비하고 있습니다.';
 
   @override
   String get dashboardLatestEvaluation => '최근 평가';
 
   @override
-  String get dashboardLatestEvaluationHint => '가장 최근에 완료된 세션의 백엔드 값입니다.';
+  String get dashboardLatestEvaluationHint => '가장 최근에 완료된 세션의 값입니다.';
 
   @override
   String get dashboardOpenEvaluation => '평가 열기';
@@ -619,6 +651,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionsFilterAll => '전체';
 
   @override
+  String get sessionsFilterTeam => '팀';
+
+  @override
+  String get sessionsFilterPartType => '부품 유형';
+
+  @override
+  String get sessionsAllTeams => '모든 팀';
+
+  @override
+  String get sessionsAllPartTypes => '모든 부품 유형';
+
+  @override
   String get sessionsEmptyFilterTitle => '해당 상태의 세션이 없습니다';
 
   @override
@@ -640,7 +684,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dashboardSessionComposition => '세션 구성';
 
   @override
-  String get dashboardSessionCompositionHint => '백엔드가 반환한 세션 목록을 기준으로 집계합니다.';
+  String get dashboardSessionCompositionHint => '현재 세션 목록을 기준으로 집계합니다.';
 
   @override
   String get dashboardSessionTotal => '전체';
@@ -766,6 +810,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get masterDataAllPartTypes => '모든 부품 유형';
 
   @override
+  String get masterDataFilterLabel => '필터';
+
+  @override
+  String get masterDataFilterAll => '모두';
+
+  @override
+  String masterDataActiveFilterCount(int count) {
+    return '활성 필터 $count개';
+  }
+
+  @override
+  String get masterDataClearFilter => '필터 지우기';
+
+  @override
+  String get masterDataPlantCodeFilterHint => '공장 코드';
+
+  @override
+  String get masterDataPartTypeNameFilterHint => '부품 유형 이름';
+
+  @override
+  String get masterDataTeamNameFilterHint => '팀 이름';
+
+  @override
+  String get masterDataSampleCodeFilterHint => '샘플 코드';
+
+  @override
   String get masterDataSelectPlant => '공장 선택';
 
   @override
@@ -806,7 +876,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get masterDataLoading => '마스터 데이터를 불러오는 중…';
 
   @override
-  String get masterDataLoadingHint => '서버에서 최신 데이터를 가져오는 중입니다.';
+  String get masterDataLoadingHint => '최신 데이터를 가져오는 중입니다.';
 
   @override
   String get masterDataLoadFailed => '마스터 데이터를 불러오지 못했습니다';
@@ -873,7 +943,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get masterDataLoadingHistory => '기록을 불러오는 중…';
 
   @override
-  String get masterDataLoadingHistoryHint => '서버에서 정답 키 변경 기록을 가져오는 중입니다.';
+  String get masterDataLoadingHistoryHint => '정답 키 변경 기록을 가져오는 중입니다.';
 
   @override
   String get masterDataKeyHistoryEmptyTitle => '기록이 없습니다';
@@ -903,6 +973,143 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sidebarUsers => '사용자';
+
+  @override
+  String get sidebarActivityLogs => '활동 로그';
+
+  @override
+  String get activityLogsTitle => '활동 로그';
+
+  @override
+  String get activityLogsSubtitle => '읽기 전용 관리 기록입니다.';
+
+  @override
+  String activityLogsRecordCount(int count) {
+    return '$count건';
+  }
+
+  @override
+  String get activityLogsLoading => '활동 로그 불러오는 중';
+
+  @override
+  String get activityLogsLoadingHint => '최근 기록을 준비하고 있습니다.';
+
+  @override
+  String get activityLogsLoadFailed => '활동 로그를 불러오지 못했습니다';
+
+  @override
+  String get activityLogsEmptyTitle => '활동 기록 없음';
+
+  @override
+  String get activityLogsEmptyMessage => '현재 필터와 일치하는 기록이 없습니다.';
+
+  @override
+  String get activityLogsLoadMore => '더 불러오기';
+
+  @override
+  String get activityLogsFilter => '필터';
+
+  @override
+  String get activityLogsAllActions => '모든 동작';
+
+  @override
+  String get activityLogsFilterAction => '동작';
+
+  @override
+  String get activityLogsFilterActor => '실행자 ID';
+
+  @override
+  String get activityLogsFilterActorHint => '사용자 UUID, 여러 개는 쉼표로 구분';
+
+  @override
+  String get activityLogsFilterSubjectType => '대상 유형';
+
+  @override
+  String get activityLogsAllSubjectTypes => '모든 유형';
+
+  @override
+  String get activityLogsFilterSubject => '대상 ID';
+
+  @override
+  String get activityLogsFilterSubjectHint => '사용자 또는 세션 UUID, 쉼표로 구분';
+
+  @override
+  String get activityLogsFilterDateFrom => '시작 날짜';
+
+  @override
+  String get activityLogsFilterDateTo => '종료 날짜';
+
+  @override
+  String get activityLogsDateHint => 'YYYY-MM-DD';
+
+  @override
+  String get activityLogsClearFilters => '필터 지우기';
+
+  @override
+  String get activityLogsApplyFilters => '필터 적용';
+
+  @override
+  String get activityLogsActionLabel => '동작';
+
+  @override
+  String get activityLogsActorLabel => '실행자';
+
+  @override
+  String get activityLogsSubjectLabel => '대상';
+
+  @override
+  String get activityLogsTimeLabel => '시간';
+
+  @override
+  String get activityLogsSystemActor => '시스템';
+
+  @override
+  String get activityLogsUnknownSubject => '알 수 없는 대상';
+
+  @override
+  String get activityLogsSubjectUser => '사용자';
+
+  @override
+  String get activityLogsSubjectSession => '세션';
+
+  @override
+  String get activityLogActionUserCreated => '사용자 생성';
+
+  @override
+  String get activityLogActionUserUpdated => '사용자 수정';
+
+  @override
+  String get activityLogActionUserImported => '사용자 가져오기';
+
+  @override
+  String get activityLogActionUserApproved => '사용자 승인';
+
+  @override
+  String get activityLogActionUserReactivated => '사용자 재활성화';
+
+  @override
+  String get activityLogActionUserDeactivated => '사용자 비활성화';
+
+  @override
+  String get activityLogActionUserDeleted => '사용자 삭제';
+
+  @override
+  String get activityLogActionUserPasswordReset => '사용자 비밀번호 재설정';
+
+  @override
+  String get activityLogActionSessionCreated => '세션 생성';
+
+  @override
+  String get activityLogActionSessionUpdated => '세션 수정';
+
+  @override
+  String get activityLogActionSessionStarted => '세션 시작';
+
+  @override
+  String get activityLogActionSessionClosed => '세션 종료';
+
+  @override
+  String get activityLogActionSessionDeleted => '세션 삭제';
 
   @override
   String get usersTitle => '사용자';
@@ -984,7 +1191,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get usersLoading => '사용자를 불러오는 중...';
 
   @override
-  String get usersLoadingHint => '서버에서 사용자를 불러오는 중입니다.';
+  String get usersLoadingHint => '사용자를 불러오는 중입니다.';
 
   @override
   String get usersLoadFailed => '사용자를 불러오지 못했습니다.';
@@ -1126,6 +1333,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionsPartTypeLabel => '부품 유형';
 
   @override
+  String get sessionsDetailPartTypes => '파트 유형 목록';
+
+  @override
   String get sessionsSelectPartType => '부품 유형 선택';
 
   @override
@@ -1133,6 +1343,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sessionsSampleRequired => '최소 하나의 샘플을 선택하세요.';
+
+  @override
+  String get sessionsPrimarySampleRequired => '주요 부품 유형의 샘플을 하나 이상 선택하세요.';
 
   @override
   String get sessionsNoActiveInspectors => '이 팀에 활성 검사원이 없습니다.';
@@ -1148,12 +1361,18 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get sessionsSampleOrderHint => '검사 순서는 샘플을 선택한 순서를 따릅니다.';
+
+  @override
+  String get sessionsPrimaryPartTypeBadge => '주요';
+
+  @override
   String sessionsParticipantsLabel(int count) {
     return '팀 내 활성 검사원 $count명';
   }
 
   @override
-  String get sessionsNoSamples => '해당 부품 유형의 샘플이 없습니다. 마스터 데이터에서 샘플을 추가하세요.';
+  String get sessionsNoSamples => '사용 가능한 샘플이 없습니다. 마스터 데이터에서 샘플을 추가하세요.';
 
   @override
   String get sessionsCreating => '세션을 생성 중입니다...';
@@ -1168,4 +1387,414 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get sessionsCreateDescription =>
       '검사 세션을 생성할 수 있습니다. 먼저 마스터 데이터를 채워주세요 (팀, 부품 유형, 샘플, 검사원).';
+
+  @override
+  String get sessionsEditTitle => '세션 초안 수정';
+
+  @override
+  String get sessionsImmutableHint =>
+      '팀과 주요 부품 유형은 변경할 수 없습니다. 추가 부품 유형은 선택한 샘플을 따릅니다.';
+
+  @override
+  String get sessionsDetailEditAction => '세션 수정';
+
+  @override
+  String get sessionsDetailEditSuccess => '세션 초안이 업데이트되었습니다.';
+
+  @override
+  String get sessionsDetailTitle => '세션 상세';
+
+  @override
+  String get sessionsDetailDate => '날짜';
+
+  @override
+  String get sessionsDetailTimeLimit => '시간 제한';
+
+  @override
+  String sessionsDetailSeconds(int seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String sessionsDetailSamples(int count) {
+    return '샘플 $count개';
+  }
+
+  @override
+  String sessionsDetailParticipants(int count) {
+    return '참가자 $count명';
+  }
+
+  @override
+  String get sessionsDetailAnswerKey => '정답';
+
+  @override
+  String get sessionsDetailComplete => '완료';
+
+  @override
+  String get sessionsDetailInProgress => '진행 중';
+
+  @override
+  String get sessionsDetailNoSamples => '아직 샘플이 없습니다.';
+
+  @override
+  String get sessionsDetailNoParticipants => '아직 참가자가 없습니다.';
+
+  @override
+  String get sessionsDetailNotFound => '세션을 찾을 수 없습니다.';
+
+  @override
+  String get sessionsDetailStartAction => '세션 시작';
+
+  @override
+  String get sessionsDetailStartTitle => '이 세션을 시작할까요?';
+
+  @override
+  String get sessionsDetailStartMessage => '시작하면 샘플, 참가자, 시간 제한을 변경할 수 없습니다.';
+
+  @override
+  String get sessionsDetailStartSuccess => '세션이 시작되었습니다.';
+
+  @override
+  String get sessionsDetailDeleteAction => '세션 삭제';
+
+  @override
+  String get sessionsDetailDeleteTitle => '이 세션을 삭제할까요?';
+
+  @override
+  String get sessionsDetailDeleteMessage => '임시 세션이 영구적으로 삭제됩니다.';
+
+  @override
+  String get outcomeAnswered => '응답함';
+
+  @override
+  String get outcomeTimedOut => '시간 초과';
+
+  @override
+  String get outcomeUnknown => '알 수 없는 결과';
+
+  @override
+  String get resultsPageTitle => '검사 결과';
+
+  @override
+  String get resultsOpenAction => '결과 보기';
+
+  @override
+  String get resultsEmpty => '저장된 결과가 없습니다. 초안이거나 아직 시작하지 않은 세션에는 결과가 없습니다.';
+
+  @override
+  String get resultsNoResults => '이 검사원은 아직 결과를 저장하지 않았습니다.';
+
+  @override
+  String resultsStoredCount(int count) {
+    return '저장된 결과 $count개';
+  }
+
+  @override
+  String resultsTimedOutCount(int count) {
+    return '시간 초과 $count개';
+  }
+
+  @override
+  String get resultsVerdict => '판정';
+
+  @override
+  String get resultsResponseTime => '응답 시간';
+
+  @override
+  String get resultsAnsweredAt => '응답 시각';
+
+  @override
+  String resultsResponseTimeValue(String seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String get inspectionRunTitle => '검사';
+
+  @override
+  String get inspectionRunPreparing => '검사를 준비하는 중...';
+
+  @override
+  String get inspectionRunLoadFailed => '검사를 불러올 수 없습니다';
+
+  @override
+  String inspectionRunProgress(int answered, int total) {
+    return '$total개 샘플 중 $answered개 응답함';
+  }
+
+  @override
+  String inspectionRunSamplePosition(int position, int total) {
+    return '$total개 중 $position번째 샘플';
+  }
+
+  @override
+  String inspectionRunSamplePositionOnly(int position) {
+    return '$position번째 샘플';
+  }
+
+  @override
+  String inspectionRunElapsed(String seconds) {
+    return '응답 시간 $seconds초';
+  }
+
+  @override
+  String inspectionRunRemaining(String seconds) {
+    return '남은 시간 $seconds초';
+  }
+
+  @override
+  String get inspectionRunAnswerPrompt => '이 샘플의 검사 결과를 선택하세요.';
+
+  @override
+  String get inspectionRunTimeLimitNote => '시간 제한에 도달하면 샘플이 자동으로 시간 초과로 기록됩니다.';
+
+  @override
+  String get inspectionRunSaving => '답변을 저장하는 중...';
+
+  @override
+  String get inspectionRunSubmitFailed =>
+      '답변이 저장되지 않았습니다. 같은 답변을 다시 보내거나 샘플을 새로 고치세요.';
+
+  @override
+  String get inspectionRunRetrySubmit => '다시 보내기';
+
+  @override
+  String get inspectionRunReload => '샘플 새로 고침';
+
+  @override
+  String get inspectionRunFinishedTitle => '검사 완료';
+
+  @override
+  String get inspectionRunFinishedMessage => '모든 샘플에 응답했고 저장되었습니다.';
+
+  @override
+  String get inspectionRunClosedTitle => '다음 샘플이 없습니다';
+
+  @override
+  String get inspectionRunClosedMessage =>
+      '세션이 종료되었거나 닫혔습니다. 새 샘플에 응답할 수 없습니다.';
+
+  @override
+  String get inspectionRunOpenResults => '내 결과 보기';
+
+  @override
+  String get inspectionRunStartAction => '검사 시작';
+
+  @override
+  String get sessionsDetailDeleteSuccess => '세션이 삭제되었습니다.';
+
+  @override
+  String get usersImportAction => '사용자 가져오기';
+
+  @override
+  String get usersImportTitle => '사용자 가져오기';
+
+  @override
+  String get usersImportSubtitle => 'CSV 또는 XLSX 파일을 선택해 변경 내용을 확인한 후 적용하세요.';
+
+  @override
+  String get usersImportTemplateTitle => '템플릿 다운로드';
+
+  @override
+  String get usersImportTemplateSubtitle => '빈 템플릿을 다운로드한 다음 사용자 데이터를 입력하세요.';
+
+  @override
+  String get usersImportTemplateFormatXlsx => 'Excel (.xlsx)';
+
+  @override
+  String get usersImportTemplateFormatCsv => 'CSV (.csv)';
+
+  @override
+  String get usersImportTemplateDownload => '템플릿 다운로드';
+
+  @override
+  String get usersImportTemplateLoading => '템플릿 다운로드 중...';
+
+  @override
+  String usersImportTemplateOpened(String fileName) {
+    return '템플릿 열림: $fileName';
+  }
+
+  @override
+  String get usersImportPickFile => '파일 선택';
+
+  @override
+  String usersImportSelectedFile(String fileName) {
+    return '파일: $fileName';
+  }
+
+  @override
+  String get usersImportPreviewAction => '검토';
+
+  @override
+  String get usersImportPreviewLoading => '검토 준비 중...';
+
+  @override
+  String get usersImportPreviewTitle => '가져오기 검토';
+
+  @override
+  String usersImportExpiresAt(String time) {
+    return '$time까지 유효';
+  }
+
+  @override
+  String usersImportCounts(int create, int update, int skip) {
+    return '생성 $create, 수정 $update, 건너뛰기 $skip';
+  }
+
+  @override
+  String usersImportRow(int row) {
+    return '$row행';
+  }
+
+  @override
+  String get usersImportActionCreate => '생성';
+
+  @override
+  String get usersImportActionUpdate => '수정';
+
+  @override
+  String get usersImportActionSkip => '건너뛰기';
+
+  @override
+  String get usersImportActionCreated => '생성됨';
+
+  @override
+  String get usersImportActionUpdated => '수정됨';
+
+  @override
+  String get usersImportActionReset => '비밀번호 재설정';
+
+  @override
+  String get usersImportActionSkipped => '건너뜀';
+
+  @override
+  String get usersImportConfirm => '가져오기 적용';
+
+  @override
+  String get usersImportConfirming => '적용 중...';
+
+  @override
+  String get usersImportConfirmTitle => '가져오기 결과';
+
+  @override
+  String usersImportConfirmCounts(
+    int created,
+    int updated,
+    int reset,
+    int skipped,
+  ) {
+    return '생성 $created, 수정 $updated, 재설정 $reset, 건너뜀 $skipped';
+  }
+
+  @override
+  String usersImportTemporaryPassword(String password) {
+    return '임시 비밀번호: $password';
+  }
+
+  @override
+  String get usersImportCopyPassword => '비밀번호 복사';
+
+  @override
+  String get usersImportPasswordNotice => '임시 비밀번호는 한 번만 표시됩니다. 지금 복사하세요.';
+
+  @override
+  String get usersImportClose => '닫기';
+
+  @override
+  String get usersImportInvalidFile => 'CSV 또는 XLSX 파일을 선택하세요.';
+
+  @override
+  String get usersImportSuccess => '가져오기가 적용되었습니다.';
+
+  @override
+  String get usersImportIssueEmployeeCodeRequired => '사원 코드를 입력해야 합니다.';
+
+  @override
+  String get usersImportIssueEmployeeCodeTooLong => '사원 코드가 너무 깁니다.';
+
+  @override
+  String get usersImportIssueNameRequired => '이름을 입력해야 합니다.';
+
+  @override
+  String get usersImportIssueNameTooLong => '이름이 너무 깁니다.';
+
+  @override
+  String get usersImportIssueResetPasswordInvalid => '비밀번호 재설정 값이 올바르지 않습니다.';
+
+  @override
+  String get usersImportIssueTeamNotFound => '팀을 찾을 수 없습니다.';
+
+  @override
+  String get usersImportIssueTeamNameAmbiguous => '팀 이름이 고유하지 않습니다.';
+
+  @override
+  String get usersImportIssueDuplicateInFile => '파일에 사원 코드가 중복되었습니다.';
+
+  @override
+  String get usersImportIssueEmployeeCodeDeleted => '이 사원 코드는 다시 사용할 수 없습니다.';
+
+  @override
+  String get reportExportAction => '평가 내보내기';
+
+  @override
+  String get reportExportTitle => '평가 내보내기';
+
+  @override
+  String get reportExportFormatLabel => '형식';
+
+  @override
+  String get reportExportFormatXlsx => 'XLSX';
+
+  @override
+  String get reportExportFormatCsv => 'CSV';
+
+  @override
+  String get reportExportQueue => '파일 만들기';
+
+  @override
+  String get reportExportQueueing => '파일을 만드는 중...';
+
+  @override
+  String get reportExportQueued => '파일을 만들고 있습니다.';
+
+  @override
+  String get reportExportStatusPending => '대기 중';
+
+  @override
+  String get reportExportStatusProcessing => '처리 중';
+
+  @override
+  String get reportExportStatusCompleted => '완료';
+
+  @override
+  String get reportExportStatusFailed => '실패';
+
+  @override
+  String reportExportFileName(String fileName) {
+    return '파일 이름: $fileName';
+  }
+
+  @override
+  String get reportExportOpen => '파일 열기';
+
+  @override
+  String get reportExportRefresh => '상태 새로 고침';
+
+  @override
+  String get reportExportUnavailable => '아직 파일을 사용할 수 없습니다.';
+
+  @override
+  String get reportExportFailed => '내보내기에 실패했습니다. 다시 시도하세요.';
+
+  @override
+  String get reportExportUnknownStatus => '알 수 없는 상태';
+
+  @override
+  String get reportExportPollingStopped =>
+      '폴링 횟수 제한으로 상태 확인이 중지되었습니다. \"상태 새로 고침\"을 눌러 다시 시도하세요.';
+
+  @override
+  String get agreementJudgement => '판정';
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -18,6 +20,7 @@ class ApiRequestClient {
     required AppConfig config,
     required this.readAuthToken,
     this.onUnauthorized,
+    this.onPasswordChangeRequired,
     Dio? dio,
   }) : _dio = dio ?? Dio() {
     _configure(config);
@@ -31,6 +34,9 @@ class ApiRequestClient {
   /// Invoked when the backend rejects the current token with the
   /// `unauthenticated` error code.
   final VoidCallback? onUnauthorized;
+
+  /// Invoked when the backend reports `password_change_required`.
+  final VoidCallback? onPasswordChangeRequired;
 
   /// Shared Dio instance used by API classes.
   Dio get dio => _dio;
@@ -58,13 +64,16 @@ class ApiRequestClient {
           handler.next(options);
         },
         onError: (error, handler) {
+          final code = _readErrorCode(error.response?.data);
           // Only `unauthenticated` means the stored token is no longer valid.
           // `invalid_credentials` is a login failure and must not clear a
           // session.
           if (error.response?.statusCode == 401 &&
-              _readErrorCode(error.response?.data) !=
-                  ErrorCode.invalidCredentials) {
+              code != ErrorCode.invalidCredentials) {
             onUnauthorized?.call();
+          }
+          if (code == ErrorCode.passwordChangeRequired) {
+            onPasswordChangeRequired?.call();
           }
           handler.next(error);
         },
@@ -119,7 +128,7 @@ AppException toAppException(DioException error) {
 
 AppException _fromResponse(Response<dynamic>? response) {
   final statusCode = response?.statusCode ?? 0;
-  final data = response?.data;
+  final data = _decodeByteBody(response?.data);
   final detail = _readMessage(data);
   final code = _readErrorCode(data);
 
@@ -129,7 +138,23 @@ AppException _fromResponse(Response<dynamic>? response) {
     statusCode: statusCode,
     fieldErrors: _readFieldErrors(data),
     detail: detail,
+    retryAfterSeconds: _readRetryAfterSeconds(response),
   );
+}
+
+/// Reads the backend `Retry-After` delta-seconds header.
+///
+/// Laravel sends an integer number of seconds when throttling. Non-numeric
+/// values (for example an HTTP-date) are ignored rather than shown raw.
+int? _readRetryAfterSeconds(Response<dynamic>? response) {
+  if (response == null || response.statusCode != 429) {
+    return null;
+  }
+  final values = response.headers.map['retry-after'];
+  if (values == null || values.isEmpty) {
+    return null;
+  }
+  return int.tryParse(values.first.trim());
 }
 
 AppExceptionKind _kindFor(int statusCode, ErrorCode? code) {
@@ -171,16 +196,43 @@ AppExceptionKind _kindFor(int statusCode, ErrorCode? code) {
   };
 }
 
+/// Decodes a byte body so binary endpoints still report backend error codes.
+///
+/// Successful file downloads keep their bytes; only error responses are JSON,
+/// and Dio returns them as bytes when the request uses [ResponseType.bytes].
+Object? _decodeByteBody(Object? data) {
+  final Uint8List bytes;
+  if (data is Uint8List) {
+    bytes = data;
+  } else if (data is List<int>) {
+    bytes = Uint8List.fromList(data);
+  } else {
+    return data;
+  }
+  try {
+    final text = utf8.decode(bytes, allowMalformed: true).trim();
+    if (text.isEmpty) {
+      return null;
+    }
+    final decoded = jsonDecode(text);
+    return decoded is Map ? decoded : null;
+  } on FormatException {
+    return null;
+  }
+}
+
 ErrorCode? _readErrorCode(Object? data) {
-  if (data is Map) {
-    return ErrorCode.tryParse(data['code']);
+  final body = _decodeByteBody(data);
+  if (body is Map) {
+    return ErrorCode.tryParse(body['code']);
   }
   return null;
 }
 
 String? _readMessage(Object? data) {
-  if (data is Map) {
-    final message = data['message'];
+  final body = _decodeByteBody(data);
+  if (body is Map) {
+    final message = body['message'];
     if (message is String && message.trim().isNotEmpty) {
       return message.trim();
     }
@@ -189,10 +241,11 @@ String? _readMessage(Object? data) {
 }
 
 Map<String, String> _readFieldErrors(Object? data) {
-  if (data is! Map) {
+  final body = _decodeByteBody(data);
+  if (body is! Map) {
     return const <String, String>{};
   }
-  final errors = data['errors'];
+  final errors = body['errors'];
   if (errors is! Map) {
     return const <String, String>{};
   }

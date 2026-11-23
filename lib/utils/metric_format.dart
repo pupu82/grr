@@ -36,3 +36,14 @@ String formatDate(BuildContext context, DateTime? value) {
   final locale = Localizations.localeOf(context).toLanguageTag();
   return DateFormat.yMMMd(locale).format(value.toLocal());
 }
+
+/// Formats a backend timestamp with date and time in the current locale.
+///
+/// Timestamps are converted to local time for display only.
+String formatDateTime(BuildContext context, DateTime? value) {
+  if (value == null) {
+    return AppLocalizations.of(context).unknownValue;
+  }
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  return DateFormat.yMMMd(locale).add_Hm().format(value.toLocal());
+}

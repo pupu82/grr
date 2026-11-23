@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../components/dashboard/dashboard_status_chip.dart';
 import '../../components/forms/app_form_sheet.dart';
 import '../../components/forms/app_text_field.dart';
 import '../../components/forms/selection_picker.dart';
@@ -9,7 +10,9 @@ import '../../generated/localization/app_localizations.dart';
 import '../../model/master_data/part_type.dart';
 import '../../model/master_data/sample.dart';
 import '../../model/master_data/team.dart';
+import '../../model/session/session_detail.dart';
 import '../../model/session/session_requests.dart';
+import '../../model/user/user.dart';
 import '../../store/master_data/master_data_store.dart';
 import '../../store/sessions/session_detail_store.dart';
 import '../../store/users/users_store.dart';
@@ -26,18 +29,39 @@ Future<String?> showCreateSessionSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => const _CreateSessionSheet(),
+    builder: (_) => const _SessionFormSheet(),
   );
 }
 
-class _CreateSessionSheet extends StatefulWidget {
-  const _CreateSessionSheet();
-
-  @override
-  State<_CreateSessionSheet> createState() => _CreateSessionSheetState();
+/// Opens the edit sheet for a `draft` session. Returns `true` after a save.
+///
+/// Team and the primary part type are immutable in the contract, so the sheet
+/// only edits the date, time limit, samples and participants of the draft.
+/// Adding or removing additional part types happens through `sample_ids`.
+Future<bool> showEditSessionSheet(
+  BuildContext context, {
+  required SessionDetail session,
+}) async {
+  final saved = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => _SessionFormSheet(session: session),
+  );
+  return saved ?? false;
 }
 
-class _CreateSessionSheetState extends State<_CreateSessionSheet> {
+class _SessionFormSheet extends StatefulWidget {
+  const _SessionFormSheet({this.session});
+
+  /// Non-null when editing an existing draft.
+  final SessionDetail? session;
+
+  @override
+  State<_SessionFormSheet> createState() => _SessionFormSheetState();
+}
+
+class _SessionFormSheetState extends State<_SessionFormSheet> {
   /// Backend contract range: 5000-600000 ms.
   static const int _minResponseTimeMs = 5000;
   static const int _maxResponseTimeMs = 600000;
@@ -45,10 +69,24 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
 
   late final TextEditingController _dateController;
 
+  bool get _isEditing => widget.session != null;
+
   Team? _team;
   PartType? _partType;
+
+  /// Immutable relation ids of an existing draft, used to scope the choices.
+  int? _teamId;
+  int? _partTypeId;
+
   int _responseTimeMs = 90000;
   List<int> _selectedSampleIds = const <int>[];
+  List<String> _selectedParticipantIds = const <String>[];
+
+  /// Original draft values, kept so a PATCH only sends what actually changed.
+  String? _originalSessionDate;
+  int? _originalResponseTimeMs;
+  List<int> _originalSampleIds = const <int>[];
+  List<String> _originalParticipantIds = const <String>[];
 
   bool _loadingReference = false;
   bool _referenceError = false;
@@ -64,14 +102,48 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _dateController = TextEditingController(
-      text:
-          '${now.year.toString().padLeft(4, '0')}-'
-          '${now.month.toString().padLeft(2, '0')}-'
-          '${now.day.toString().padLeft(2, '0')}',
-    );
+    final editing = widget.session;
+    if (editing == null) {
+      _dateController = TextEditingController(
+        text: _formatDate(DateTime.now()),
+      );
+    } else {
+      _teamId = editing.teamId ?? editing.team?.id;
+      _partTypeId = editing.partTypeId ?? editing.partType?.id;
+      _selectedSampleIds = editing.sessionSamples
+          .map((sample) => sample.sampleId)
+          .toList(growable: false);
+      _selectedParticipantIds = editing.participants
+          .map((participant) => participant.user?.uuid)
+          .whereType<String>()
+          .toList(growable: false);
+      _responseTimeMs = editing.responseTimeLimitMs ?? _responseTimeMs;
+      _originalSessionDate = _formatDate(editing.sessionDate ?? DateTime.now());
+      _originalResponseTimeMs = _responseTimeMs;
+      _originalSampleIds = _selectedSampleIds;
+      _originalParticipantIds = _selectedParticipantIds;
+      _dateController = TextEditingController(text: _originalSessionDate);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadReference());
+  }
+
+  static String _formatDate(DateTime date) {
+    return '${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
+  }
+
+  /// Sample order is semantic, so equality is order-sensitive.
+  static bool _sameIds<T>(List<T> current, List<T> original) {
+    if (current.length != original.length) {
+      return false;
+    }
+    for (var index = 0; index < current.length; index++) {
+      if (current[index] != original[index]) {
+        return false;
+      }
+    }
+    return true;
   }
 
   @override
@@ -93,7 +165,8 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
     final results = await Future.wait<Object?>(<Future<Object?>>[
       masterData.ensureSectionLoaded(MasterDataSection.teams),
       masterData.ensureSectionLoaded(MasterDataSection.partTypes),
-      _ensureUsersLoaded(users),
+      masterData.ensureSectionLoaded(MasterDataSection.samples),
+      _ensureInspectorsLoaded(users),
     ], eagerError: false);
 
     if (!mounted) {
@@ -106,45 +179,128 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
     });
   }
 
-  Future<Object?> _ensureUsersLoaded(UsersStore store) async {
+  Future<Object?> _ensureInspectorsLoaded(UsersStore store) async {
     try {
-      await store.ensureLoaded();
+      await store.ensureInspectorsLoaded();
       return null;
     } on AppException catch (error) {
       return error;
     }
   }
 
-  /// Samples that belong to the selected part type, in backend order.
-  List<Sample> _samplesForSelectedPartType() {
-    final partTypeId = _partType?.id;
-    if (partTypeId == null) {
-      return const <Sample>[];
-    }
-    return context
-        .read<MasterDataStore>()
-        .samples
-        .where((sample) => sample.partTypeId == partTypeId)
-        .toList(growable: false);
+  int? get _effectiveTeamId => _isEditing ? _teamId : _team?.id;
+
+  int? get _effectivePartTypeId => _isEditing ? _partTypeId : _partType?.id;
+
+  /// `ensureSectionLoaded` supplies every sample, including other part types.
+  List<Sample> _availableSamples() {
+    return context.read<MasterDataStore>().samples;
   }
 
-  /// Active inspectors of the selected team, as the contract requires.
-  List<String> _participantsForSelectedTeam() {
-    final team = _team;
-    if (team == null) {
-      return const <String>[];
+  /// Current part type of each sample, with the session snapshot as a fallback
+  /// for a stored sample that is no longer in the master-data list.
+  Map<int, int> _partTypeIdsBySampleId() {
+    final ids = <int, int>{
+      for (final sample in _availableSamples()) sample.id: sample.partTypeId,
+    };
+    final editing = widget.session;
+    if (editing != null) {
+      for (final sample in editing.sessionSamples) {
+        final partTypeId = sample.partTypeId;
+        if (partTypeId != null) {
+          ids.putIfAbsent(sample.sampleId, () => partTypeId);
+        }
+      }
+    }
+    return ids;
+  }
+
+  /// The contract requires at least one sample of the immutable primary type.
+  bool _hasPrimarySample() {
+    final primaryId = _effectivePartTypeId;
+    if (primaryId == null) {
+      return false;
+    }
+    final partTypeIds = _partTypeIdsBySampleId();
+    return _selectedSampleIds.any((id) => partTypeIds[id] == primaryId);
+  }
+
+  /// Active inspectors of the session's team, as the contract requires.
+  List<User> _availableParticipants() {
+    final teamId = _effectiveTeamId;
+    if (teamId == null) {
+      return const <User>[];
     }
     return context
         .read<UsersStore>()
-        .users
+        .activeInspectors
         .where(
           (user) =>
               user.status == AccountStatus.active &&
               user.role == UserRole.inspector &&
-              user.team?.id == team.id,
+              user.team?.id == teamId,
         )
-        .map((user) => user.uuid)
         .toList(growable: false);
+  }
+
+  /// Create sends every eligible inspector; edit keeps the user's selection.
+  List<String> _participantIdsForRequest() {
+    if (_isEditing) {
+      return _selectedParticipantIds;
+    }
+    return _availableParticipants().map((user) => user.uuid).toList();
+  }
+
+  /// Choice list for the edit sheet. Participants already stored in the draft
+  /// stay visible even when they are no longer active, so their UUID is not
+  /// silently dropped from the update payload.
+  List<User> _participantChoices() {
+    final choices = <String, User>{
+      for (final user in _availableParticipants()) user.uuid: user,
+    };
+    if (_isEditing) {
+      for (final participant in widget.session!.participants) {
+        final user = participant.user;
+        if (user != null && user.uuid.isNotEmpty) {
+          choices.putIfAbsent(user.uuid, () => user);
+        }
+      }
+    }
+    return choices.values.toList(growable: false);
+  }
+
+  String? _teamValueLabel(List<Team> teams) {
+    final picked = _team;
+    if (picked != null) {
+      return picked.name;
+    }
+    final id = _effectiveTeamId;
+    if (id == null) {
+      return null;
+    }
+    for (final team in teams) {
+      if (team.id == id) {
+        return team.name;
+      }
+    }
+    return widget.session?.team?.name;
+  }
+
+  String? _partTypeValueLabel(List<PartType> partTypes) {
+    final picked = _partType;
+    if (picked != null) {
+      return picked.name;
+    }
+    final id = _effectivePartTypeId;
+    if (id == null) {
+      return null;
+    }
+    for (final partType in partTypes) {
+      if (partType.id == id) {
+        return partType.name;
+      }
+    }
+    return widget.session?.partType?.name;
   }
 
   Future<void> _pickTeam() async {
@@ -202,12 +358,16 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
   bool _validate(AppLocalizations l10n) {
     final dateText = _dateController.text.trim();
     final dateError = _isDateValid(dateText) ? null : l10n.sessionsDateRequired;
-    final teamError = _team == null ? l10n.sessionsTeamRequired : null;
-    final partTypeError = _partType == null
+    final teamError = !_isEditing && _team == null
+        ? l10n.sessionsTeamRequired
+        : null;
+    final partTypeError = !_isEditing && _partType == null
         ? l10n.sessionsPartTypeRequired
         : null;
     final sampleError = _selectedSampleIds.isEmpty
         ? l10n.sessionsSampleRequired
+        : !_hasPrimarySample()
+        ? l10n.sessionsPrimarySampleRequired
         : null;
 
     setState(() {
@@ -248,7 +408,7 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
       return;
     }
 
-    final participantIds = _participantsForSelectedTeam();
+    final participantIds = _participantIdsForRequest();
     if (participantIds.isEmpty) {
       setState(() => _participantError = l10n.sessionsNoActiveInspectors);
       return;
@@ -261,7 +421,50 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
     });
 
     try {
-      final created = await context.read<SessionDetailStore>().createSession(
+      final store = context.read<SessionDetailStore>();
+      if (_isEditing) {
+        final date = _dateController.text.trim();
+        final changedDate = date == _originalSessionDate ? null : date;
+        final changedResponseTime = _responseTimeMs == _originalResponseTimeMs
+            ? null
+            : _responseTimeMs;
+        final changedSamples = _sameIds(_selectedSampleIds, _originalSampleIds)
+            ? null
+            : _selectedSampleIds;
+        final changedParticipants =
+            _sameIds(participantIds, _originalParticipantIds)
+            ? null
+            : participantIds;
+
+        // The contract requires at least one field. Re-sending unchanged
+        // participants could resurrect an account that became inactive after
+        // the draft was created, so the sheet sends a minimal payload.
+        if (changedDate == null &&
+            changedResponseTime == null &&
+            changedSamples == null &&
+            changedParticipants == null) {
+          if (mounted) {
+            Navigator.of(context).pop(false);
+          }
+          return;
+        }
+
+        await store.updateSession(
+          widget.session!.id,
+          UpdateSessionRequest(
+            sessionDate: changedDate,
+            responseTimeLimitMs: changedResponseTime,
+            sampleIds: changedSamples,
+            participantIds: changedParticipants,
+          ),
+        );
+        if (mounted) {
+          Navigator.of(context).pop(true);
+        }
+        return;
+      }
+
+      final created = await store.createSession(
         CreateSessionRequest(
           teamId: _team!.id,
           partTypeId: _partType!.id,
@@ -288,13 +491,17 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final teams = context.watch<MasterDataStore>().teams;
-    final partTypes = context.watch<MasterDataStore>().partTypes;
-    final samples = _samplesForSelectedPartType();
-    final participantCount = _participantsForSelectedTeam().length;
+    final masterData = context.watch<MasterDataStore>();
+    final teams = masterData.teams;
+    final partTypes = masterData.partTypes;
+    final samples = masterData.samples;
+    final participantChoices = _participantChoices();
+    final participantCount = _isEditing
+        ? _selectedParticipantIds.length
+        : participantChoices.length;
 
     return AppFormSheet(
-      title: l10n.sessionsCreateTitle,
+      title: _isEditing ? l10n.sessionsEditTitle : l10n.sessionsCreateTitle,
       isSaving: _isSaving,
       onSubmit: _submit,
       submitLabel: l10n.actionSave,
@@ -316,6 +523,19 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
             label: Text(l10n.actionRetry),
           ),
         ] else ...[
+          if (teams.isEmpty || partTypes.isEmpty) ...[
+            AppFormErrorBanner(message: l10n.sessionsNoReferenceData),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (_isEditing) ...[
+            Text(
+              l10n.sessionsImmutableHint,
+              style: AppTextStyles.caption.copyWith(
+                color: AppPalette.of(context).textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           AppTextField(
             controller: _dateController,
             label: l10n.sessionsDateLabel,
@@ -329,25 +549,27 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
           const SizedBox(height: AppSpacing.md),
           AppPickerField(
             label: l10n.sessionsTeamLabel,
-            valueLabel: _team?.name,
+            valueLabel: _teamValueLabel(teams),
             icon: Icons.groups_outlined,
-            errorText: _teamError,
-            enabled: !_isSaving && teams.isNotEmpty,
-            onTap: _pickTeam,
+            errorText: _isEditing ? null : _teamError,
+            enabled: !_isSaving && !_isEditing && teams.isNotEmpty,
+            onTap: _isEditing ? () {} : _pickTeam,
           ),
           const SizedBox(height: AppSpacing.md),
           AppPickerField(
             label: l10n.sessionsPartTypeLabel,
-            valueLabel: _partType?.name,
+            valueLabel: _partTypeValueLabel(partTypes),
             icon: Icons.category_outlined,
-            errorText: _partTypeError,
-            enabled: !_isSaving && partTypes.isNotEmpty,
-            onTap: _pickPartType,
+            errorText: _isEditing ? null : _partTypeError,
+            enabled: !_isSaving && !_isEditing && partTypes.isNotEmpty,
+            onTap: _isEditing ? () {} : _pickPartType,
           ),
-          if (_partType != null) ...[
+          if (_effectivePartTypeId != null) ...[
             const SizedBox(height: AppSpacing.lg),
             _SampleSelectionList(
               samples: samples,
+              partTypes: partTypes,
+              primaryPartTypeId: _effectivePartTypeId,
               selectedIds: _selectedSampleIds,
               errorText: _sampleError,
               enabled: !_isSaving,
@@ -373,6 +595,18 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
               style: AppTextStyles.caption.copyWith(
                 color: AppPalette.of(context).danger,
               ),
+            ),
+          ],
+          if (_isEditing) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _ParticipantSelectionList(
+              participants: participantChoices,
+              selectedIds: _selectedParticipantIds,
+              enabled: !_isSaving,
+              onChanged: (ids) => setState(() {
+                _selectedParticipantIds = ids;
+                _participantError = null;
+              }),
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
@@ -402,10 +636,12 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
   }
 }
 
-/// Filter chips that pick the samples, in selection order.
+/// Filter chips that pick samples from every part type, in selection order.
 class _SampleSelectionList extends StatelessWidget {
   const _SampleSelectionList({
     required this.samples,
+    required this.partTypes,
+    required this.primaryPartTypeId,
     required this.selectedIds,
     required this.errorText,
     required this.enabled,
@@ -413,65 +649,180 @@ class _SampleSelectionList extends StatelessWidget {
   });
 
   final List<Sample> samples;
+  final List<PartType> partTypes;
+  final int? primaryPartTypeId;
   final List<int> selectedIds;
   final String? errorText;
   final bool enabled;
   final ValueChanged<List<int>> onChanged;
 
+  /// Primary part type first, then master-data order, then any unknown id.
+  List<int> _orderedPartTypeIds(Set<int> present) {
+    final ordered = <int>[];
+    final primary = primaryPartTypeId;
+    if (primary != null && present.contains(primary)) {
+      ordered.add(primary);
+    }
+    for (final partType in partTypes) {
+      if (present.contains(partType.id) &&
+          partType.id != primary &&
+          !ordered.contains(partType.id)) {
+        ordered.add(partType.id);
+      }
+    }
+    final remaining = present.where((id) => !ordered.contains(id)).toList()
+      ..sort();
+    return <int>[...ordered, ...remaining];
+  }
+
+  String _partTypeName(BuildContext context, int id) {
+    for (final partType in partTypes) {
+      if (partType.id == id) {
+        return partType.name;
+      }
+    }
+    return AppLocalizations.of(context).unknownValue;
+  }
+
+  Widget _chips(Iterable<Sample> options) {
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final sample in options)
+          FilterChip(
+            label: Text(sample.code),
+            selected: selectedIds.contains(sample.id),
+            onSelected: enabled
+                ? (selected) {
+                    final ids = List<int>.of(selectedIds);
+                    if (selected) {
+                      ids.add(sample.id);
+                    } else {
+                      ids.remove(sample.id);
+                    }
+                    onChanged(ids);
+                  }
+                : null,
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = AppPalette.of(context);
 
     if (samples.isEmpty) {
       return Text(
         l10n.sessionsNoSamples,
-        style: AppTextStyles.caption.copyWith(
-          color: AppPalette.of(context).textSecondary,
-        ),
+        style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
       );
     }
+
+    final partTypeIds = _orderedPartTypeIds(
+      samples.map((sample) => sample.partTypeId).toSet(),
+    );
+    final grouped = partTypeIds.length > 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l10n.sessionsSampleCount(samples.length),
-          style: AppTextStyles.caption.copyWith(
-            color: AppPalette.of(context).textSecondary,
+          style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+        ),
+        if (grouped) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.sessionsSampleOrderHint,
+            style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
           ),
-        ),
+        ],
         const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final sample in samples)
-              FilterChip(
-                label: Text(sample.code),
-                selected: selectedIds.contains(sample.id),
-                onSelected: enabled
-                    ? (selected) {
-                        final ids = List<int>.of(selectedIds);
-                        if (selected) {
-                          ids.add(sample.id);
-                        } else {
-                          ids.remove(sample.id);
-                        }
-                        onChanged(ids);
-                      }
-                    : null,
-              ),
-          ],
-        ),
+        if (grouped)
+          for (final id in partTypeIds) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _partTypeName(context, id),
+                    style: AppTextStyles.label.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ),
+                if (id == primaryPartTypeId) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  DashboardStatusChip(
+                    label: l10n.sessionsPrimaryPartTypeBadge,
+                    color: palette.accent,
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            _chips(samples.where((sample) => sample.partTypeId == id)),
+            const SizedBox(height: AppSpacing.md),
+          ]
+        else
+          _chips(samples),
         if (errorText != null) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(
             errorText!,
-            style: AppTextStyles.caption.copyWith(
-              color: AppPalette.of(context).danger,
-            ),
+            style: AppTextStyles.caption.copyWith(color: palette.danger),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Filter chips that pick the inspectors of an existing draft.
+///
+/// Creation sends every eligible inspector automatically, so this list is only
+/// rendered by the edit sheet.
+class _ParticipantSelectionList extends StatelessWidget {
+  const _ParticipantSelectionList({
+    required this.participants,
+    required this.selectedIds,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final List<User> participants;
+  final List<String> selectedIds;
+  final bool enabled;
+  final ValueChanged<List<String>> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    if (participants.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final participant in participants)
+          FilterChip(
+            label: Text(participant.name),
+            selected: selectedIds.contains(participant.uuid),
+            onSelected: enabled
+                ? (selected) {
+                    final ids = List<String>.of(selectedIds);
+                    if (selected) {
+                      ids.add(participant.uuid);
+                    } else {
+                      ids.remove(participant.uuid);
+                    }
+                    onChanged(ids);
+                  }
+                : null,
+          ),
       ],
     );
   }

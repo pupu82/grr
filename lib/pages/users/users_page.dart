@@ -22,6 +22,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/app_exception.dart';
 import '../../utils/error_message.dart';
 import '../../utils/localized_labels.dart';
+import 'user_import_sheet.dart';
 import 'users_form_sheet.dart';
 import 'users_item_card.dart';
 
@@ -96,11 +97,23 @@ class _UsersPageState extends State<UsersPage> {
                       DashboardSectionHeader(
                         title: l10n.usersTitle,
                         subtitle: l10n.usersRecordCount(store.totalCount),
-                        trailing: AppButton(
-                          label: l10n.usersAddAction,
-                          icon: Icons.person_add_alt_1_outlined,
-                          expand: false,
-                          onPressed: _createUser,
+                        trailing: Wrap(
+                          spacing: AppSpacing.sm,
+                          children: [
+                            AppButton(
+                              label: l10n.usersImportAction,
+                              icon: Icons.file_upload_outlined,
+                              variant: AppButtonVariant.outline,
+                              expand: false,
+                              onPressed: _importUsers,
+                            ),
+                            AppButton(
+                              label: l10n.usersAddAction,
+                              icon: Icons.person_add_alt_1_outlined,
+                              expand: false,
+                              onPressed: _createUser,
+                            ),
+                          ],
                         ),
                       ),
                       if (store.status == UsersStatus.loading &&
@@ -192,7 +205,7 @@ class _UsersPageState extends State<UsersPage> {
       isSelf: isSelf,
       isBusy: store.isBusy(user.uuid),
       onEdit: () => _editUser(user, isSelf: isSelf),
-      onApprove: user.status == AccountStatus.pending
+      onApprove: !isSelf && user.status == AccountStatus.pending
           ? () => _approveUser(user)
           : null,
       onResetPassword: isSelf ? null : () => _resetPassword(user),
@@ -242,6 +255,14 @@ class _UsersPageState extends State<UsersPage> {
       return;
     }
     await store.setRoleFilter(selection.value);
+  }
+
+  Future<void> _importUsers() async {
+    await showUserImportSheet(context);
+    // A confirmed import may create or update accounts, so refresh the list.
+    if (mounted) {
+      await context.read<UsersStore>().refresh();
+    }
   }
 
   Future<void> _createUser() async {

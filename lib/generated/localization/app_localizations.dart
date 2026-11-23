@@ -379,7 +379,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardSummaryBody.
   ///
   /// In id, this message translates to:
-  /// **'Metrik evaluasi, sesi inspeksi, dan laporan akan ditampilkan di sini setelah kontrak API-nya tersedia. Semua perhitungan tetap dilakukan oleh backend Laravel.'**
+  /// **'Ringkasan evaluasi, sesi inspeksi, dan laporan akan ditampilkan di sini bila tersedia untuk akun ini.'**
   String get dashboardSummaryBody;
 
   /// No description provided for @unknownUser.
@@ -465,6 +465,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pilih bahasa antarmuka aplikasi.'**
   String get settingsLanguageDescription;
+
+  /// No description provided for @settingsThemeSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilan'**
+  String get settingsThemeSection;
+
+  /// No description provided for @settingsThemeDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih tema antarmuka aplikasi.'**
+  String get settingsThemeDescription;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti sistem'**
+  String get themeModeSystem;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In id, this message translates to:
+  /// **'Terang'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In id, this message translates to:
+  /// **'Gelap'**
+  String get themeModeDark;
+
+  /// No description provided for @themeToggleToLight.
+  ///
+  /// In id, this message translates to:
+  /// **'Alihkan ke tema terang'**
+  String get themeToggleToLight;
+
+  /// No description provided for @themeToggleToDark.
+  ///
+  /// In id, this message translates to:
+  /// **'Alihkan ke tema gelap'**
+  String get themeToggleToDark;
 
   /// No description provided for @settingsSecuritySection.
   ///
@@ -571,7 +613,7 @@ abstract class AppLocalizations {
   /// No description provided for @componentsHelperText.
   ///
   /// In id, this message translates to:
-  /// **'Hanya untuk contoh, tidak dikirim ke API.'**
+  /// **'Hanya untuk contoh; tidak ada data yang dikirim.'**
   String get componentsHelperText;
 
   /// No description provided for @componentsErrorFieldLabel.
@@ -589,7 +631,7 @@ abstract class AppLocalizations {
   /// No description provided for @componentsErrorFieldMessage.
   ///
   /// In id, this message translates to:
-  /// **'Contoh pesan validasi dari backend.'**
+  /// **'Contoh pesan validasi untuk kolom ini.'**
   String get componentsErrorFieldMessage;
 
   /// No description provided for @componentsPasswordFieldLabel.
@@ -643,13 +685,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorNetwork.
   ///
   /// In id, this message translates to:
-  /// **'Tidak dapat terhubung ke server. Periksa koneksi Anda.'**
+  /// **'Tidak dapat terhubung. Periksa koneksi Anda.'**
   String get errorNetwork;
 
   /// No description provided for @errorTimeout.
   ///
   /// In id, this message translates to:
-  /// **'Koneksi ke server melebihi batas waktu. Silakan coba lagi.'**
+  /// **'Permintaan memakan waktu terlalu lama. Silakan coba lagi.'**
   String get errorTimeout;
 
   /// No description provided for @errorUnauthorized.
@@ -685,13 +727,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorServer.
   ///
   /// In id, this message translates to:
-  /// **'Server sedang bermasalah. Silakan coba lagi nanti.'**
+  /// **'Terjadi kendala. Silakan coba lagi nanti.'**
   String get errorServer;
 
   /// No description provided for @errorInvalidResponse.
   ///
   /// In id, this message translates to:
-  /// **'Respons server tidak dikenali. Hubungi administrator bila masalah berlanjut.'**
+  /// **'Hasil yang diterima tidak dikenali. Hubungi administrator bila masalah berlanjut.'**
   String get errorInvalidResponse;
 
   /// No description provided for @errorCancelled.
@@ -765,6 +807,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'**
   String get errorTooManyRequests;
+
+  /// No description provided for @errorTooManyRequestsRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak percobaan. Tunggu {seconds} detik lalu coba lagi.'**
+  String errorTooManyRequestsRetry(int seconds);
 
   /// No description provided for @errorHttpError.
   ///
@@ -969,6 +1017,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Status'**
   String get evaluationStatusHint;
+
+  /// No description provided for @evaluationPartTypesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Evaluasi per tipe part'**
+  String get evaluationPartTypesTitle;
+
+  /// No description provided for @evaluationPartTypePrimary.
+  ///
+  /// In id, this message translates to:
+  /// **'Utama'**
+  String get evaluationPartTypePrimary;
 
   /// No description provided for @statusIncomplete.
   ///
@@ -1177,7 +1237,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardLoadingSessionsHint.
   ///
   /// In id, this message translates to:
-  /// **'Mengambil sesi inspeksi terbaru dari server.'**
+  /// **'Mengambil sesi inspeksi terbaru.'**
   String get dashboardLoadingSessionsHint;
 
   /// No description provided for @dashboardLoadingEvaluation.
@@ -1189,7 +1249,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardLoadingEvaluationHint.
   ///
   /// In id, this message translates to:
-  /// **'Backend sedang menghitung kesesuaian sesi terbaru.'**
+  /// **'Sedang menyiapkan kesesuaian sesi terbaru.'**
   String get dashboardLoadingEvaluationHint;
 
   /// No description provided for @dashboardLatestEvaluation.
@@ -1201,7 +1261,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardLatestEvaluationHint.
   ///
   /// In id, this message translates to:
-  /// **'Nilai diambil dari backend untuk sesi selesai terbaru.'**
+  /// **'Menampilkan nilai untuk sesi selesai terbaru.'**
   String get dashboardLatestEvaluationHint;
 
   /// No description provided for @dashboardOpenEvaluation.
@@ -1288,6 +1348,30 @@ abstract class AppLocalizations {
   /// **'Semua'**
   String get sessionsFilterAll;
 
+  /// No description provided for @sessionsFilterTeam.
+  ///
+  /// In id, this message translates to:
+  /// **'Tim'**
+  String get sessionsFilterTeam;
+
+  /// No description provided for @sessionsFilterPartType.
+  ///
+  /// In id, this message translates to:
+  /// **'Tipe part'**
+  String get sessionsFilterPartType;
+
+  /// No description provided for @sessionsAllTeams.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua tim'**
+  String get sessionsAllTeams;
+
+  /// No description provided for @sessionsAllPartTypes.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua tipe part'**
+  String get sessionsAllPartTypes;
+
   /// No description provided for @sessionsEmptyFilterTitle.
   ///
   /// In id, this message translates to:
@@ -1333,7 +1417,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardSessionCompositionHint.
   ///
   /// In id, this message translates to:
-  /// **'Dihitung dari daftar sesi yang dikembalikan backend.'**
+  /// **'Dihitung dari daftar sesi saat ini.'**
   String get dashboardSessionCompositionHint;
 
   /// No description provided for @dashboardSessionTotal.
@@ -1582,6 +1666,54 @@ abstract class AppLocalizations {
   /// **'Semua tipe part'**
   String get masterDataAllPartTypes;
 
+  /// No description provided for @masterDataFilterLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Filter'**
+  String get masterDataFilterLabel;
+
+  /// No description provided for @masterDataFilterAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get masterDataFilterAll;
+
+  /// No description provided for @masterDataActiveFilterCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} filter aktif'**
+  String masterDataActiveFilterCount(int count);
+
+  /// No description provided for @masterDataClearFilter.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus filter'**
+  String get masterDataClearFilter;
+
+  /// No description provided for @masterDataPlantCodeFilterHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode plant'**
+  String get masterDataPlantCodeFilterHint;
+
+  /// No description provided for @masterDataPartTypeNameFilterHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama tipe part'**
+  String get masterDataPartTypeNameFilterHint;
+
+  /// No description provided for @masterDataTeamNameFilterHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama tim'**
+  String get masterDataTeamNameFilterHint;
+
+  /// No description provided for @masterDataSampleCodeFilterHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode sampel'**
+  String get masterDataSampleCodeFilterHint;
+
   /// No description provided for @masterDataSelectPlant.
   ///
   /// In id, this message translates to:
@@ -1657,7 +1789,7 @@ abstract class AppLocalizations {
   /// No description provided for @masterDataLoadingHint.
   ///
   /// In id, this message translates to:
-  /// **'Mengambil data terbaru dari server.'**
+  /// **'Mengambil data terbaru.'**
   String get masterDataLoadingHint;
 
   /// No description provided for @masterDataLoadFailed.
@@ -1771,7 +1903,7 @@ abstract class AppLocalizations {
   /// No description provided for @masterDataLoadingHistoryHint.
   ///
   /// In id, this message translates to:
-  /// **'Mengambil riwayat perubahan kunci jawaban dari server.'**
+  /// **'Mengambil riwayat perubahan kunci jawaban.'**
   String get masterDataLoadingHistoryHint;
 
   /// No description provided for @masterDataKeyHistoryEmptyTitle.
@@ -1827,6 +1959,276 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pengguna'**
   String get sidebarUsers;
+
+  /// No description provided for @sidebarActivityLogs.
+  ///
+  /// In id, this message translates to:
+  /// **'Log aktivitas'**
+  String get sidebarActivityLogs;
+
+  /// No description provided for @activityLogsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Log aktivitas'**
+  String get activityLogsTitle;
+
+  /// No description provided for @activityLogsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan administratif hanya-baca.'**
+  String get activityLogsSubtitle;
+
+  /// No description provided for @activityLogsRecordCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} catatan'**
+  String activityLogsRecordCount(int count);
+
+  /// No description provided for @activityLogsLoading.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat log aktivitas'**
+  String get activityLogsLoading;
+
+  /// No description provided for @activityLogsLoadingHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyiapkan catatan terbaru.'**
+  String get activityLogsLoadingHint;
+
+  /// No description provided for @activityLogsLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Log aktivitas gagal dimuat'**
+  String get activityLogsLoadFailed;
+
+  /// No description provided for @activityLogsEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada aktivitas'**
+  String get activityLogsEmptyTitle;
+
+  /// No description provided for @activityLogsEmptyMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada catatan yang cocok dengan filter saat ini.'**
+  String get activityLogsEmptyMessage;
+
+  /// No description provided for @activityLogsLoadMore.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat lebih banyak'**
+  String get activityLogsLoadMore;
+
+  /// No description provided for @activityLogsFilter.
+  ///
+  /// In id, this message translates to:
+  /// **'Filter'**
+  String get activityLogsFilter;
+
+  /// No description provided for @activityLogsAllActions.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua aksi'**
+  String get activityLogsAllActions;
+
+  /// No description provided for @activityLogsFilterAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi'**
+  String get activityLogsFilterAction;
+
+  /// No description provided for @activityLogsFilterActor.
+  ///
+  /// In id, this message translates to:
+  /// **'ID pelaku'**
+  String get activityLogsFilterActor;
+
+  /// No description provided for @activityLogsFilterActorHint.
+  ///
+  /// In id, this message translates to:
+  /// **'UUID pengguna, dipisah koma untuk beberapa'**
+  String get activityLogsFilterActorHint;
+
+  /// No description provided for @activityLogsFilterSubjectType.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis subjek'**
+  String get activityLogsFilterSubjectType;
+
+  /// No description provided for @activityLogsAllSubjectTypes.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua jenis'**
+  String get activityLogsAllSubjectTypes;
+
+  /// No description provided for @activityLogsFilterSubject.
+  ///
+  /// In id, this message translates to:
+  /// **'ID subjek'**
+  String get activityLogsFilterSubject;
+
+  /// No description provided for @activityLogsFilterSubjectHint.
+  ///
+  /// In id, this message translates to:
+  /// **'UUID pengguna atau sesi, dipisah koma'**
+  String get activityLogsFilterSubjectHint;
+
+  /// No description provided for @activityLogsFilterDateFrom.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal mulai'**
+  String get activityLogsFilterDateFrom;
+
+  /// No description provided for @activityLogsFilterDateTo.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal akhir'**
+  String get activityLogsFilterDateTo;
+
+  /// No description provided for @activityLogsDateHint.
+  ///
+  /// In id, this message translates to:
+  /// **'YYYY-MM-DD'**
+  String get activityLogsDateHint;
+
+  /// No description provided for @activityLogsClearFilters.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus filter'**
+  String get activityLogsClearFilters;
+
+  /// No description provided for @activityLogsApplyFilters.
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan filter'**
+  String get activityLogsApplyFilters;
+
+  /// No description provided for @activityLogsActionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi'**
+  String get activityLogsActionLabel;
+
+  /// No description provided for @activityLogsActorLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pelaku'**
+  String get activityLogsActorLabel;
+
+  /// No description provided for @activityLogsSubjectLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Subjek'**
+  String get activityLogsSubjectLabel;
+
+  /// No description provided for @activityLogsTimeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu'**
+  String get activityLogsTimeLabel;
+
+  /// No description provided for @activityLogsSystemActor.
+  ///
+  /// In id, this message translates to:
+  /// **'Sistem'**
+  String get activityLogsSystemActor;
+
+  /// No description provided for @activityLogsUnknownSubject.
+  ///
+  /// In id, this message translates to:
+  /// **'Subjek tidak diketahui'**
+  String get activityLogsUnknownSubject;
+
+  /// No description provided for @activityLogsSubjectUser.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna'**
+  String get activityLogsSubjectUser;
+
+  /// No description provided for @activityLogsSubjectSession.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi'**
+  String get activityLogsSubjectSession;
+
+  /// No description provided for @activityLogActionUserCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna dibuat'**
+  String get activityLogActionUserCreated;
+
+  /// No description provided for @activityLogActionUserUpdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna diperbarui'**
+  String get activityLogActionUserUpdated;
+
+  /// No description provided for @activityLogActionUserImported.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna diimpor'**
+  String get activityLogActionUserImported;
+
+  /// No description provided for @activityLogActionUserApproved.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna disetujui'**
+  String get activityLogActionUserApproved;
+
+  /// No description provided for @activityLogActionUserReactivated.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna diaktifkan kembali'**
+  String get activityLogActionUserReactivated;
+
+  /// No description provided for @activityLogActionUserDeactivated.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna dinonaktifkan'**
+  String get activityLogActionUserDeactivated;
+
+  /// No description provided for @activityLogActionUserDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna dihapus'**
+  String get activityLogActionUserDeleted;
+
+  /// No description provided for @activityLogActionUserPasswordReset.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi pengguna diatur ulang'**
+  String get activityLogActionUserPasswordReset;
+
+  /// No description provided for @activityLogActionSessionCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi dibuat'**
+  String get activityLogActionSessionCreated;
+
+  /// No description provided for @activityLogActionSessionUpdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi diperbarui'**
+  String get activityLogActionSessionUpdated;
+
+  /// No description provided for @activityLogActionSessionStarted.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi dimulai'**
+  String get activityLogActionSessionStarted;
+
+  /// No description provided for @activityLogActionSessionClosed.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi ditutup'**
+  String get activityLogActionSessionClosed;
+
+  /// No description provided for @activityLogActionSessionDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi dihapus'**
+  String get activityLogActionSessionDeleted;
 
   /// No description provided for @usersTitle.
   ///
@@ -1981,7 +2383,7 @@ abstract class AppLocalizations {
   /// No description provided for @usersLoadingHint.
   ///
   /// In id, this message translates to:
-  /// **'Mengambil data pengguna dari server.'**
+  /// **'Mengambil data pengguna.'**
   String get usersLoadingHint;
 
   /// No description provided for @usersLoadFailed.
@@ -2230,6 +2632,12 @@ abstract class AppLocalizations {
   /// **'Tipe Part'**
   String get sessionsPartTypeLabel;
 
+  /// No description provided for @sessionsDetailPartTypes.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar tipe part'**
+  String get sessionsDetailPartTypes;
+
   /// No description provided for @sessionsSelectPartType.
   ///
   /// In id, this message translates to:
@@ -2248,6 +2656,12 @@ abstract class AppLocalizations {
   /// **'Minimal satu sampel wajib dipilih.'**
   String get sessionsSampleRequired;
 
+  /// No description provided for @sessionsPrimarySampleRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih minimal satu sampel dari tipe part utama.'**
+  String get sessionsPrimarySampleRequired;
+
   /// No description provided for @sessionsNoActiveInspectors.
   ///
   /// In id, this message translates to:
@@ -2257,25 +2671,37 @@ abstract class AppLocalizations {
   /// No description provided for @sessionsResponseTimeLabel.
   ///
   /// In id, this message translates to:
-  /// **'Response Time Limit ({seconds}s)'**
+  /// **'Batas waktu respons ({seconds} detik)'**
   String sessionsResponseTimeLabel(int seconds);
 
   /// No description provided for @sessionsSampleCount.
   ///
   /// In id, this message translates to:
-  /// **'{count} samples available'**
+  /// **'{count} sampel tersedia'**
   String sessionsSampleCount(int count);
+
+  /// No description provided for @sessionsSampleOrderHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Urutan inspeksi mengikuti urutan pemilihan sampel.'**
+  String get sessionsSampleOrderHint;
+
+  /// No description provided for @sessionsPrimaryPartTypeBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Utama'**
+  String get sessionsPrimaryPartTypeBadge;
 
   /// No description provided for @sessionsParticipantsLabel.
   ///
   /// In id, this message translates to:
-  /// **'{count} active inspectors in team'**
+  /// **'{count} inspektur aktif di tim'**
   String sessionsParticipantsLabel(int count);
 
   /// No description provided for @sessionsNoSamples.
   ///
   /// In id, this message translates to:
-  /// **'No samples found for this part type. Add samples in Master Data first.'**
+  /// **'Tidak ada sampel tersedia. Tambahkan sampel di Master Data terlebih dahulu.'**
   String get sessionsNoSamples;
 
   /// No description provided for @sessionsCreating.
@@ -2301,6 +2727,737 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Siap membuat sesi inspeksi. Isi master data terlebih dahulu (tim, part type, sampel, dan inspektur).'**
   String get sessionsCreateDescription;
+
+  /// No description provided for @sessionsEditTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah draf sesi'**
+  String get sessionsEditTitle;
+
+  /// No description provided for @sessionsImmutableHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tim dan tipe part utama tidak dapat diubah. Tipe part tambahan mengikuti sampel yang dipilih.'**
+  String get sessionsImmutableHint;
+
+  /// No description provided for @sessionsDetailEditAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah sesi'**
+  String get sessionsDetailEditAction;
+
+  /// No description provided for @sessionsDetailEditSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Draf sesi diperbarui.'**
+  String get sessionsDetailEditSuccess;
+
+  /// No description provided for @sessionsDetailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail sesi'**
+  String get sessionsDetailTitle;
+
+  /// No description provided for @sessionsDetailDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal'**
+  String get sessionsDetailDate;
+
+  /// No description provided for @sessionsDetailTimeLimit.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas waktu'**
+  String get sessionsDetailTimeLimit;
+
+  /// No description provided for @sessionsDetailSeconds.
+  ///
+  /// In id, this message translates to:
+  /// **'{seconds} detik'**
+  String sessionsDetailSeconds(int seconds);
+
+  /// No description provided for @sessionsDetailSamples.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} sampel'**
+  String sessionsDetailSamples(int count);
+
+  /// No description provided for @sessionsDetailParticipants.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} peserta'**
+  String sessionsDetailParticipants(int count);
+
+  /// No description provided for @sessionsDetailAnswerKey.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci jawaban'**
+  String get sessionsDetailAnswerKey;
+
+  /// No description provided for @sessionsDetailComplete.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get sessionsDetailComplete;
+
+  /// No description provided for @sessionsDetailInProgress.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang berjalan'**
+  String get sessionsDetailInProgress;
+
+  /// No description provided for @sessionsDetailNoSamples.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada sampel.'**
+  String get sessionsDetailNoSamples;
+
+  /// No description provided for @sessionsDetailNoParticipants.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada peserta.'**
+  String get sessionsDetailNoParticipants;
+
+  /// No description provided for @sessionsDetailNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi tidak ditemukan.'**
+  String get sessionsDetailNotFound;
+
+  /// No description provided for @sessionsDetailStartAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai sesi'**
+  String get sessionsDetailStartAction;
+
+  /// No description provided for @sessionsDetailStartTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai sesi ini?'**
+  String get sessionsDetailStartTitle;
+
+  /// No description provided for @sessionsDetailStartMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Setelah dimulai, sampel, peserta, dan batas waktu tidak dapat diubah.'**
+  String get sessionsDetailStartMessage;
+
+  /// No description provided for @sessionsDetailStartSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi dimulai.'**
+  String get sessionsDetailStartSuccess;
+
+  /// No description provided for @sessionsDetailDeleteAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus sesi'**
+  String get sessionsDetailDeleteAction;
+
+  /// No description provided for @sessionsDetailDeleteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus sesi ini?'**
+  String get sessionsDetailDeleteTitle;
+
+  /// No description provided for @sessionsDetailDeleteMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Draf sesi akan dihapus permanen.'**
+  String get sessionsDetailDeleteMessage;
+
+  /// No description provided for @outcomeAnswered.
+  ///
+  /// In id, this message translates to:
+  /// **'Dijawab'**
+  String get outcomeAnswered;
+
+  /// No description provided for @outcomeTimedOut.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu habis'**
+  String get outcomeTimedOut;
+
+  /// No description provided for @outcomeUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil belum dikenali'**
+  String get outcomeUnknown;
+
+  /// No description provided for @resultsPageTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil inspeksi'**
+  String get resultsPageTitle;
+
+  /// No description provided for @resultsOpenAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat hasil'**
+  String get resultsOpenAction;
+
+  /// No description provided for @resultsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada hasil tersimpan. Sesi draf atau sesi yang belum dimulai tidak memiliki hasil.'**
+  String get resultsEmpty;
+
+  /// No description provided for @resultsNoResults.
+  ///
+  /// In id, this message translates to:
+  /// **'Peserta ini belum menyimpan hasil.'**
+  String get resultsNoResults;
+
+  /// No description provided for @resultsStoredCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} hasil tersimpan'**
+  String resultsStoredCount(int count);
+
+  /// No description provided for @resultsTimedOutCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} waktu habis'**
+  String resultsTimedOutCount(int count);
+
+  /// No description provided for @resultsVerdict.
+  ///
+  /// In id, this message translates to:
+  /// **'Keputusan'**
+  String get resultsVerdict;
+
+  /// No description provided for @resultsResponseTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu respons'**
+  String get resultsResponseTime;
+
+  /// No description provided for @resultsAnsweredAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu jawab'**
+  String get resultsAnsweredAt;
+
+  /// No description provided for @resultsResponseTimeValue.
+  ///
+  /// In id, this message translates to:
+  /// **'{seconds} detik'**
+  String resultsResponseTimeValue(String seconds);
+
+  /// No description provided for @inspectionRunTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Inspeksi'**
+  String get inspectionRunTitle;
+
+  /// No description provided for @inspectionRunPreparing.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyiapkan inspeksi...'**
+  String get inspectionRunPreparing;
+
+  /// No description provided for @inspectionRunLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Inspeksi tidak dapat dimuat'**
+  String get inspectionRunLoadFailed;
+
+  /// No description provided for @inspectionRunProgress.
+  ///
+  /// In id, this message translates to:
+  /// **'{answered} dari {total} sampel dijawab'**
+  String inspectionRunProgress(int answered, int total);
+
+  /// No description provided for @inspectionRunSamplePosition.
+  ///
+  /// In id, this message translates to:
+  /// **'Sampel {position} dari {total}'**
+  String inspectionRunSamplePosition(int position, int total);
+
+  /// No description provided for @inspectionRunSamplePositionOnly.
+  ///
+  /// In id, this message translates to:
+  /// **'Sampel {position}'**
+  String inspectionRunSamplePositionOnly(int position);
+
+  /// No description provided for @inspectionRunElapsed.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu respons {seconds} detik'**
+  String inspectionRunElapsed(String seconds);
+
+  /// No description provided for @inspectionRunRemaining.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa waktu {seconds} detik'**
+  String inspectionRunRemaining(String seconds);
+
+  /// No description provided for @inspectionRunAnswerPrompt.
+  ///
+  /// In id, this message translates to:
+  /// **'Tentukan hasil inspeksi sampel ini.'**
+  String get inspectionRunAnswerPrompt;
+
+  /// No description provided for @inspectionRunTimeLimitNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Saat batas waktu tercapai, sampel otomatis dicatat sebagai waktu habis.'**
+  String get inspectionRunTimeLimitNote;
+
+  /// No description provided for @inspectionRunSaving.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyimpan jawaban...'**
+  String get inspectionRunSaving;
+
+  /// No description provided for @inspectionRunSubmitFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Jawaban belum tersimpan. Kirim ulang jawaban yang sama atau muat ulang sampel.'**
+  String get inspectionRunSubmitFailed;
+
+  /// No description provided for @inspectionRunRetrySubmit.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang'**
+  String get inspectionRunRetrySubmit;
+
+  /// No description provided for @inspectionRunReload.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat ulang sampel'**
+  String get inspectionRunReload;
+
+  /// No description provided for @inspectionRunFinishedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Inspeksi selesai'**
+  String get inspectionRunFinishedTitle;
+
+  /// No description provided for @inspectionRunFinishedMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua sampel sudah dijawab dan tersimpan.'**
+  String get inspectionRunFinishedMessage;
+
+  /// No description provided for @inspectionRunClosedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada sampel berikutnya'**
+  String get inspectionRunClosedTitle;
+
+  /// No description provided for @inspectionRunClosedMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi sudah selesai atau ditutup. Sampel baru tidak dapat dijawab.'**
+  String get inspectionRunClosedMessage;
+
+  /// No description provided for @inspectionRunOpenResults.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat hasil saya'**
+  String get inspectionRunOpenResults;
+
+  /// No description provided for @inspectionRunStartAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai inspeksi'**
+  String get inspectionRunStartAction;
+
+  /// No description provided for @sessionsDetailDeleteSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi dihapus.'**
+  String get sessionsDetailDeleteSuccess;
+
+  /// No description provided for @usersImportAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor pengguna'**
+  String get usersImportAction;
+
+  /// No description provided for @usersImportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor pengguna'**
+  String get usersImportTitle;
+
+  /// No description provided for @usersImportSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih berkas CSV atau XLSX untuk meninjau perubahan sebelum diterapkan.'**
+  String get usersImportSubtitle;
+
+  /// No description provided for @usersImportTemplateTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh templat'**
+  String get usersImportTemplateTitle;
+
+  /// No description provided for @usersImportTemplateSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh templat kosong, lalu isi dengan data pengguna.'**
+  String get usersImportTemplateSubtitle;
+
+  /// No description provided for @usersImportTemplateFormatXlsx.
+  ///
+  /// In id, this message translates to:
+  /// **'Excel (.xlsx)'**
+  String get usersImportTemplateFormatXlsx;
+
+  /// No description provided for @usersImportTemplateFormatCsv.
+  ///
+  /// In id, this message translates to:
+  /// **'CSV (.csv)'**
+  String get usersImportTemplateFormatCsv;
+
+  /// No description provided for @usersImportTemplateDownload.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh templat'**
+  String get usersImportTemplateDownload;
+
+  /// No description provided for @usersImportTemplateLoading.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengunduh templat...'**
+  String get usersImportTemplateLoading;
+
+  /// No description provided for @usersImportTemplateOpened.
+  ///
+  /// In id, this message translates to:
+  /// **'Templat dibuka: {fileName}'**
+  String usersImportTemplateOpened(String fileName);
+
+  /// No description provided for @usersImportPickFile.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih berkas'**
+  String get usersImportPickFile;
+
+  /// No description provided for @usersImportSelectedFile.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas: {fileName}'**
+  String usersImportSelectedFile(String fileName);
+
+  /// No description provided for @usersImportPreviewAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinjau'**
+  String get usersImportPreviewAction;
+
+  /// No description provided for @usersImportPreviewLoading.
+  ///
+  /// In id, this message translates to:
+  /// **'Membuat tinjauan...'**
+  String get usersImportPreviewLoading;
+
+  /// No description provided for @usersImportPreviewTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinjauan impor'**
+  String get usersImportPreviewTitle;
+
+  /// No description provided for @usersImportExpiresAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Berlaku sampai {time}'**
+  String usersImportExpiresAt(String time);
+
+  /// No description provided for @usersImportCounts.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat {create}, perbarui {update}, lewati {skip}'**
+  String usersImportCounts(int create, int update, int skip);
+
+  /// No description provided for @usersImportRow.
+  ///
+  /// In id, this message translates to:
+  /// **'Baris {row}'**
+  String usersImportRow(int row);
+
+  /// No description provided for @usersImportActionCreate.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat'**
+  String get usersImportActionCreate;
+
+  /// No description provided for @usersImportActionUpdate.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbarui'**
+  String get usersImportActionUpdate;
+
+  /// No description provided for @usersImportActionSkip.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati'**
+  String get usersImportActionSkip;
+
+  /// No description provided for @usersImportActionCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibuat'**
+  String get usersImportActionCreated;
+
+  /// No description provided for @usersImportActionUpdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Diperbarui'**
+  String get usersImportActionUpdated;
+
+  /// No description provided for @usersImportActionReset.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi diatur ulang'**
+  String get usersImportActionReset;
+
+  /// No description provided for @usersImportActionSkipped.
+  ///
+  /// In id, this message translates to:
+  /// **'Dilewati'**
+  String get usersImportActionSkipped;
+
+  /// No description provided for @usersImportConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan impor'**
+  String get usersImportConfirm;
+
+  /// No description provided for @usersImportConfirming.
+  ///
+  /// In id, this message translates to:
+  /// **'Menerapkan impor...'**
+  String get usersImportConfirming;
+
+  /// No description provided for @usersImportConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil impor'**
+  String get usersImportConfirmTitle;
+
+  /// No description provided for @usersImportConfirmCounts.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibuat {created}, diperbarui {updated}, diatur ulang {reset}, dilewati {skipped}'**
+  String usersImportConfirmCounts(
+    int created,
+    int updated,
+    int reset,
+    int skipped,
+  );
+
+  /// No description provided for @usersImportTemporaryPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi sementara: {password}'**
+  String usersImportTemporaryPassword(String password);
+
+  /// No description provided for @usersImportCopyPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin kata sandi'**
+  String get usersImportCopyPassword;
+
+  /// No description provided for @usersImportPasswordNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi sementara hanya ditampilkan sekali. Salin sekarang.'**
+  String get usersImportPasswordNotice;
+
+  /// No description provided for @usersImportClose.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get usersImportClose;
+
+  /// No description provided for @usersImportInvalidFile.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih berkas CSV atau XLSX.'**
+  String get usersImportInvalidFile;
+
+  /// No description provided for @usersImportSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor diterapkan.'**
+  String get usersImportSuccess;
+
+  /// No description provided for @usersImportIssueEmployeeCodeRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode karyawan wajib diisi.'**
+  String get usersImportIssueEmployeeCodeRequired;
+
+  /// No description provided for @usersImportIssueEmployeeCodeTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode karyawan terlalu panjang.'**
+  String get usersImportIssueEmployeeCodeTooLong;
+
+  /// No description provided for @usersImportIssueNameRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama wajib diisi.'**
+  String get usersImportIssueNameRequired;
+
+  /// No description provided for @usersImportIssueNameTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama terlalu panjang.'**
+  String get usersImportIssueNameTooLong;
+
+  /// No description provided for @usersImportIssueResetPasswordInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai atur ulang kata sandi tidak valid.'**
+  String get usersImportIssueResetPasswordInvalid;
+
+  /// No description provided for @usersImportIssueTeamNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Tim tidak ditemukan.'**
+  String get usersImportIssueTeamNotFound;
+
+  /// No description provided for @usersImportIssueTeamNameAmbiguous.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama tim tidak unik.'**
+  String get usersImportIssueTeamNameAmbiguous;
+
+  /// No description provided for @usersImportIssueDuplicateInFile.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode karyawan duplikat dalam berkas.'**
+  String get usersImportIssueDuplicateInFile;
+
+  /// No description provided for @usersImportIssueEmployeeCodeDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode karyawan tidak dapat dipakai kembali.'**
+  String get usersImportIssueEmployeeCodeDeleted;
+
+  /// No description provided for @reportExportAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor evaluasi'**
+  String get reportExportAction;
+
+  /// No description provided for @reportExportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor evaluasi'**
+  String get reportExportTitle;
+
+  /// No description provided for @reportExportFormatLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Format'**
+  String get reportExportFormatLabel;
+
+  /// No description provided for @reportExportFormatXlsx.
+  ///
+  /// In id, this message translates to:
+  /// **'XLSX'**
+  String get reportExportFormatXlsx;
+
+  /// No description provided for @reportExportFormatCsv.
+  ///
+  /// In id, this message translates to:
+  /// **'CSV'**
+  String get reportExportFormatCsv;
+
+  /// No description provided for @reportExportQueue.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat berkas'**
+  String get reportExportQueue;
+
+  /// No description provided for @reportExportQueueing.
+  ///
+  /// In id, this message translates to:
+  /// **'Membuat berkas...'**
+  String get reportExportQueueing;
+
+  /// No description provided for @reportExportQueued.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas sedang dibuat.'**
+  String get reportExportQueued;
+
+  /// No description provided for @reportExportStatusPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu'**
+  String get reportExportStatusPending;
+
+  /// No description provided for @reportExportStatusProcessing.
+  ///
+  /// In id, this message translates to:
+  /// **'Memproses'**
+  String get reportExportStatusProcessing;
+
+  /// No description provided for @reportExportStatusCompleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get reportExportStatusCompleted;
+
+  /// No description provided for @reportExportStatusFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal'**
+  String get reportExportStatusFailed;
+
+  /// No description provided for @reportExportFileName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama berkas: {fileName}'**
+  String reportExportFileName(String fileName);
+
+  /// No description provided for @reportExportOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka berkas'**
+  String get reportExportOpen;
+
+  /// No description provided for @reportExportRefresh.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbarui status'**
+  String get reportExportRefresh;
+
+  /// No description provided for @reportExportUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas belum tersedia.'**
+  String get reportExportUnavailable;
+
+  /// No description provided for @reportExportFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor gagal. Coba lagi.'**
+  String get reportExportFailed;
+
+  /// No description provided for @reportExportUnknownStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status tidak diketahui'**
+  String get reportExportUnknownStatus;
+
+  /// No description provided for @reportExportPollingStopped.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemeriksaan status dihentikan setelah batas polling. Gunakan \"Perbarui status\" untuk mencoba lagi.'**
+  String get reportExportPollingStopped;
+
+  /// No description provided for @agreementJudgement.
+  ///
+  /// In id, this message translates to:
+  /// **'Penilaian'**
+  String get agreementJudgement;
 }
 
 class _AppLocalizationsDelegate

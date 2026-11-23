@@ -41,6 +41,56 @@ String localizeSessionStatus(AppLocalizations l10n, SessionStatus? status) {
   };
 }
 
+/// Localized presentation of a stored inspection outcome.
+///
+/// Only the label is translated; the API value stays `answered` or `timed_out`.
+String localizeOutcome(AppLocalizations l10n, SessionOutcome? outcome) {
+  return switch (outcome) {
+    SessionOutcome.answered => l10n.outcomeAnswered,
+    SessionOutcome.timedOut => l10n.outcomeTimedOut,
+    null => l10n.outcomeUnknown,
+  };
+}
+
+/// Localized presentation of a backend activity log action.
+///
+/// Only the label is translated; the API value stays unchanged in requests and
+/// filters. An unknown value is shown as unknown instead of crashing.
+String localizeActivityLogAction(
+  AppLocalizations l10n,
+  ActivityLogAction? action,
+) {
+  return switch (action) {
+    ActivityLogAction.userCreated => l10n.activityLogActionUserCreated,
+    ActivityLogAction.userUpdated => l10n.activityLogActionUserUpdated,
+    ActivityLogAction.userImported => l10n.activityLogActionUserImported,
+    ActivityLogAction.userApproved => l10n.activityLogActionUserApproved,
+    ActivityLogAction.userReactivated => l10n.activityLogActionUserReactivated,
+    ActivityLogAction.userDeactivated => l10n.activityLogActionUserDeactivated,
+    ActivityLogAction.userDeleted => l10n.activityLogActionUserDeleted,
+    ActivityLogAction.userPasswordReset =>
+      l10n.activityLogActionUserPasswordReset,
+    ActivityLogAction.sessionCreated => l10n.activityLogActionSessionCreated,
+    ActivityLogAction.sessionUpdated => l10n.activityLogActionSessionUpdated,
+    ActivityLogAction.sessionStarted => l10n.activityLogActionSessionStarted,
+    ActivityLogAction.sessionClosed => l10n.activityLogActionSessionClosed,
+    ActivityLogAction.sessionDeleted => l10n.activityLogActionSessionDeleted,
+    null => l10n.unknownValue,
+  };
+}
+
+/// Localized presentation of an activity log subject type.
+String localizeActivityLogSubjectType(
+  AppLocalizations l10n,
+  ActivityLogSubjectType? type,
+) {
+  return switch (type) {
+    ActivityLogSubjectType.user => l10n.activityLogsSubjectUser,
+    ActivityLogSubjectType.session => l10n.activityLogsSubjectSession,
+    null => l10n.activityLogsUnknownSubject,
+  };
+}
+
 /// Localized presentation of a backend judgement value.
 ///
 /// Only the label is translated; the API value stays `acceptable`, `marginal`

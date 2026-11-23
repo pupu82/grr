@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Directory used for downloaded user-import templates. -->
+    <files-path
+        name="import_templates"
+        path="import_templates/" />
+    <!-- Directory used for downloaded evaluation report exports. -->
+    <files-path
+        name="report_exports"
+        path="report_exports/" />
+</paths>

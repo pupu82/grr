@@ -33,3 +33,20 @@ ResponseBody jsonResponse(Object? body, {int statusCode = 200}) {
     },
   );
 }
+
+ResponseBody bytesResponse(
+  List<int> bytes, {
+  int statusCode = 200,
+  Map<String, List<String>> headers = const <String, List<String>>{},
+}) {
+  return ResponseBody.fromBytes(
+    bytes,
+    statusCode,
+    headers: <String, List<String>>{
+      Headers.contentTypeHeader: const <String>[
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      ],
+      ...headers,
+    },
+  );
+}

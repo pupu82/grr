@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,12 +20,14 @@ ApiRequestClient _client({
   required StubHttpAdapter adapter,
   String? token,
   void Function()? onUnauthorized,
+  void Function()? onPasswordChangeRequired,
 }) {
   final dio = Dio()..httpClientAdapter = adapter;
   return ApiRequestClient(
     config: _testConfig,
     readAuthToken: () => token,
     onUnauthorized: onUnauthorized,
+    onPasswordChangeRequired: onPasswordChangeRequired,
     dio: dio,
   );
 }
@@ -145,6 +149,26 @@ void main() {
       );
     });
 
+    test('notifies the session owner on password_change_required', () async {
+      var calls = 0;
+      final client = _client(
+        onPasswordChangeRequired: () => calls++,
+        adapter: StubHttpAdapter(
+          (options) async => jsonResponse(<String, dynamic>{
+            'code': 'password_change_required',
+            'message': 'Password change required.',
+          }, statusCode: 403),
+        ),
+      );
+
+      await expectLater(
+        client.dio.get<Object?>('/sessions'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(calls, 1);
+    });
+
     test('maps 403 responses to forbidden errors', () async {
       final client = _client(
         adapter: StubHttpAdapter(
@@ -187,6 +211,33 @@ void main() {
                 'localized message',
                 isNot(contains('SQLSTATE')),
               ),
+        ),
+      );
+    });
+
+    test('parses the Retry-After header on a 429 response', () async {
+      final client = _client(
+        adapter: StubHttpAdapter((options) async {
+          return ResponseBody.fromString(
+            jsonEncode(<String, dynamic>{
+              'code': 'too_many_requests',
+              'message': 'Slow down.',
+            }),
+            429,
+            headers: <String, List<String>>{
+              Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+              'retry-after': <String>['30'],
+            },
+          );
+        }),
+      );
+
+      await expectLater(
+        mapRequestErrors(() => client.dio.get<Object?>('/health')),
+        throwsA(
+          isA<AppException>()
+              .having((e) => e.kind, 'kind', AppExceptionKind.tooManyRequests)
+              .having((e) => e.retryAfterSeconds, 'retryAfterSeconds', 30),
         ),
       );
     });

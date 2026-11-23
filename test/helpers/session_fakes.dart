@@ -21,12 +21,20 @@ class FakeSessionApi extends SessionApi {
   AppException? listError;
 
   final List<String?> listStatusFilters = <String?>[];
+  final List<int?> listTeamIdFilters = <int?>[];
+  final List<int?> listPartTypeIdFilters = <int?>[];
   final List<String> closedSessionIds = <String>[];
   final List<String> evaluationSessionIds = <String>[];
 
   @override
-  Future<List<SessionSummary>> listSessions({String? status}) async {
+  Future<List<SessionSummary>> listSessions({
+    String? status,
+    int? teamId,
+    int? partTypeId,
+  }) async {
     listStatusFilters.add(status);
+    listTeamIdFilters.add(teamId);
+    listPartTypeIdFilters.add(partTypeId);
     if (listError != null) {
       throw listError!;
     }

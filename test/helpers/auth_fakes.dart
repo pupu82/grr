@@ -4,6 +4,7 @@ import 'package:grr/model/auth/auth_session.dart';
 import 'package:grr/model/auth/change_password_request.dart';
 import 'package:grr/model/auth/login_request.dart';
 import 'package:grr/model/auth/register_request.dart';
+import 'package:grr/model/user/user.dart';
 import 'package:grr/utils/app_exception.dart';
 import 'package:grr/utils/storage.dart';
 
@@ -40,6 +41,10 @@ class FakeAuthApi extends AuthApi {
   final List<ChangePasswordRequest> changePasswordCalls =
       <ChangePasswordRequest>[];
   int logoutCalls = 0;
+  int fetchCurrentUserCalls = 0;
+
+  User? currentUserResult;
+  AppException? currentUserError;
 
   AuthSession? loginResult;
   AppException? loginError;
@@ -68,6 +73,20 @@ class FakeAuthApi extends AuthApi {
     if (error != null) {
       throw error;
     }
+  }
+
+  @override
+  Future<User> fetchCurrentUser() async {
+    fetchCurrentUserCalls++;
+    final error = currentUserError;
+    if (error != null) {
+      throw error;
+    }
+    final result = currentUserResult;
+    if (result == null) {
+      throw StateError('FakeAuthApi.currentUserResult was not configured');
+    }
+    return result;
   }
 
   @override

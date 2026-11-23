@@ -26,6 +26,25 @@ Map<String, dynamic> _userJson() {
 }
 
 void main() {
+  group('AuthApi.fetchCurrentUser', () {
+    test('gets the current user from the wrapped data response', () async {
+      late RequestOptions captured;
+      final api = _api(
+        StubHttpAdapter((options) async {
+          captured = options;
+          return jsonResponse(<String, dynamic>{'data': _userJson()});
+        }),
+      );
+
+      final user = await api.fetchCurrentUser();
+
+      expect(captured.method, 'GET');
+      expect(captured.path, '/user');
+      expect(user.uuid, 'uuid-1');
+      expect(user.role, UserRole.inspector);
+    });
+  });
+
   group('AuthApi.login', () {
     test('posts employee credentials and parses the session', () async {
       late RequestOptions captured;

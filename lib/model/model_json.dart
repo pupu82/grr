@@ -51,6 +51,26 @@ int? readInt(Map<String, dynamic> json, String key) {
   return null;
 }
 
+/// Reads a list of integers, skipping values that are not integer-like.
+List<int> readIntList(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value is! List) {
+    return const <int>[];
+  }
+  return value
+      .map(
+        (entry) => entry is int
+            ? entry
+            : entry is num
+            ? entry.toInt()
+            : entry is String
+            ? int.tryParse(entry.trim())
+            : null,
+      )
+      .whereType<int>()
+      .toList(growable: false);
+}
+
 /// Reads a decimal metric.
 ///
 /// Laravel serializes `decimal:2` casts as strings; this accepts both strings

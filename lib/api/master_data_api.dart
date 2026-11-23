@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../constants/app_constants.dart';
+import '../constants/app_enums.dart';
 import '../model/master_data/master_data_requests.dart';
 import '../model/master_data/part_type.dart';
 import '../model/master_data/plant.dart';
@@ -11,6 +12,49 @@ import '../model/model_json.dart';
 import '../model/pagination.dart';
 import '../utils/app_exception.dart';
 import '../utils/request.dart';
+
+/// Filters of one master-data list request.
+///
+/// Contract revision 22 allows every filter to carry one value or several.
+/// One value is sent as a scalar query parameter; several values become
+/// `filter[]=a&filter[]=b` through Dio's `ListFormat.multiCompatible`.
+/// Laravel ORs values inside a filter and ANDs different filters.
+class MasterDataListFilters {
+  const MasterDataListFilters({
+    this.search,
+    this.code,
+    this.name,
+    this.isActive,
+    this.plantIds,
+    this.partTypeIds,
+    this.answerKey,
+    this.page = 1,
+  });
+
+  final List<String>? search;
+  final List<String>? code;
+  final List<String>? name;
+  final List<bool>? isActive;
+  final List<int>? plantIds;
+  final List<int>? partTypeIds;
+  final List<Verdict>? answerKey;
+
+  /// Page number only. The server fixes the page size; `per_page` is never sent.
+  final int page;
+
+  /// Whether a request needs the array form of at least one filter.
+  bool get hasArrays {
+    return <Object?>[
+      search,
+      code,
+      name,
+      isActive,
+      plantIds,
+      partTypeIds,
+      answerKey,
+    ].any((values) => values is List && values.length > 1);
+  }
+}
 
 /// Master-data endpoints exposed by the Laravel API.
 ///
@@ -24,10 +68,50 @@ class MasterDataApi {
   // Plants.
 
   /// Lists one page of plants. The server fixes the page size at 50.
-  Future<PagedList<Plant>> listPlants({String? search, int page = 1}) {
+  ///
+  /// Kept as the single-value entry point; [listPlantsWithFilters] accepts the
+  /// same filters with one or several values each.
+  Future<PagedList<Plant>> listPlants({
+    String? search,
+    String? code,
+    bool? isActive,
+    int page = 1,
+  }) {
+    return _listPlants(
+      MasterDataListFilters(
+        search: _one(search),
+        code: _one(code),
+        isActive: _one(isActive),
+        page: page,
+      ),
+    );
+  }
+
+  /// Lists one page of plants using typed, multi-value filters.
+  Future<PagedList<Plant>> listPlantsWithFilters(
+    MasterDataListFilters filters,
+  ) {
+    if (!filters.hasArrays) {
+      // Preserve the scalar entry point for existing single-value callers.
+      return listPlants(
+        search: _first(filters.search),
+        code: _first(filters.code),
+        isActive: _first(filters.isActive),
+        page: filters.page,
+      );
+    }
+    return _listPlants(filters);
+  }
+
+  Future<PagedList<Plant>> _listPlants(MasterDataListFilters filters) {
     return _getList(
       ApiEndpoints.plants,
-      query: _query(search: search, page: page),
+      query: _query(
+        search: filters.search,
+        code: filters.code,
+        isActive: filters.isActive,
+        page: filters.page,
+      ),
       parse: Plant.fromJson,
     );
   }
@@ -49,10 +133,38 @@ class MasterDataApi {
   // Part types.
 
   /// Lists one page of part types. The server fixes the page size at 50.
-  Future<PagedList<PartType>> listPartTypes({String? search, int page = 1}) {
+  Future<PagedList<PartType>> listPartTypes({
+    String? search,
+    String? name,
+    int page = 1,
+  }) {
+    return _listPartTypes(
+      MasterDataListFilters(search: _one(search), name: _one(name), page: page),
+    );
+  }
+
+  /// Lists one page of part types using typed, multi-value filters.
+  Future<PagedList<PartType>> listPartTypesWithFilters(
+    MasterDataListFilters filters,
+  ) {
+    if (!filters.hasArrays) {
+      return listPartTypes(
+        search: _first(filters.search),
+        name: _first(filters.name),
+        page: filters.page,
+      );
+    }
+    return _listPartTypes(filters);
+  }
+
+  Future<PagedList<PartType>> _listPartTypes(MasterDataListFilters filters) {
     return _getList(
       ApiEndpoints.partTypes,
-      query: _query(search: search, page: page),
+      query: _query(
+        search: filters.search,
+        name: filters.name,
+        page: filters.page,
+      ),
       parse: PartType.fromJson,
     );
   }
@@ -78,14 +190,47 @@ class MasterDataApi {
   // Teams.
 
   /// Lists one page of teams. The server fixes the page size at 50.
+  ///
+  /// Several plant ids are sent as `plant_id[]=1&plant_id[]=2`; Laravel ORs
+  /// values inside one filter and ANDs different filters.
   Future<PagedList<Team>> listTeams({
     String? search,
-    int? plantId,
+    String? name,
+    List<int>? plantIds,
     int page = 1,
   }) {
+    return _listTeams(
+      MasterDataListFilters(
+        search: _one(search),
+        name: _one(name),
+        plantIds: plantIds,
+        page: page,
+      ),
+    );
+  }
+
+  /// Lists one page of teams using typed, multi-value filters.
+  Future<PagedList<Team>> listTeamsWithFilters(MasterDataListFilters filters) {
+    if (!filters.hasArrays) {
+      return listTeams(
+        search: _first(filters.search),
+        name: _first(filters.name),
+        plantIds: filters.plantIds,
+        page: filters.page,
+      );
+    }
+    return _listTeams(filters);
+  }
+
+  Future<PagedList<Team>> _listTeams(MasterDataListFilters filters) {
     return _getList(
       ApiEndpoints.teams,
-      query: _query(search: search, plantId: plantId, page: page),
+      query: _query(
+        search: filters.search,
+        name: filters.name,
+        plantIds: filters.plantIds,
+        page: filters.page,
+      ),
       parse: Team.fromJson,
     );
   }
@@ -103,14 +248,53 @@ class MasterDataApi {
   // Samples.
 
   /// Lists one page of samples. The server fixes the page size at 50.
+  ///
+  /// Several part type ids are sent as `part_type_id[]=1&part_type_id[]=2`.
+  /// The answer key is a backend filter only; the value is never translated.
   Future<PagedList<Sample>> listSamples({
     String? search,
-    int? partTypeId,
+    String? code,
+    Verdict? answerKey,
+    List<int>? partTypeIds,
     int page = 1,
   }) {
+    return _listSamples(
+      MasterDataListFilters(
+        search: _one(search),
+        code: _one(code),
+        answerKey: _one(answerKey),
+        partTypeIds: partTypeIds,
+        page: page,
+      ),
+    );
+  }
+
+  /// Lists one page of samples using typed, multi-value filters.
+  Future<PagedList<Sample>> listSamplesWithFilters(
+    MasterDataListFilters filters,
+  ) {
+    if (!filters.hasArrays) {
+      return listSamples(
+        search: _first(filters.search),
+        code: _first(filters.code),
+        answerKey: _first(filters.answerKey),
+        partTypeIds: filters.partTypeIds,
+        page: filters.page,
+      );
+    }
+    return _listSamples(filters);
+  }
+
+  Future<PagedList<Sample>> _listSamples(MasterDataListFilters filters) {
     return _getList(
       ApiEndpoints.samples,
-      query: _query(search: search, partTypeId: partTypeId, page: page),
+      query: _query(
+        search: filters.search,
+        code: filters.code,
+        answerKey: filters.answerKey,
+        partTypeIds: filters.partTypeIds,
+        page: filters.page,
+      ),
       parse: Sample.fromJson,
     );
   }
@@ -142,19 +326,51 @@ class MasterDataApi {
   }
 
   Map<String, dynamic> _query({
-    String? search,
-    int? plantId,
-    int? partTypeId,
+    List<String>? search,
+    List<String>? code,
+    List<String>? name,
+    List<bool>? isActive,
+    List<int>? plantIds,
+    List<int>? partTypeIds,
+    List<Verdict>? answerKey,
     int page = 1,
   }) {
     return <String, dynamic>{
-      if (search != null && search.isNotEmpty) 'search': search,
-      'plant_id': ?plantId,
-      'part_type_id': ?partTypeId,
+      'search': ?_filterValues(search, (value) => value),
+      'code': ?_filterValues(code, (value) => value),
+      'name': ?_filterValues(name, (value) => value),
+      // Laravel expects 1 or 0, not a JSON boolean.
+      'is_active': ?_filterValues(isActive, (value) => value ? 1 : 0),
+      'plant_id': ?_filterValues(plantIds, (value) => value),
+      'part_type_id': ?_filterValues(partTypeIds, (value) => value),
+      'answer_key': ?_filterValues(answerKey, (value) => value.apiValue),
       // The server fixes the page size; only the page number is client-chosen.
       if (page > 1) 'page': page,
     };
   }
+
+  /// One value stays a scalar query parameter; several become a list that Dio
+  /// encodes as `filter[]=a&filter[]=b`. Empty strings are ignored so clearing
+  /// a text filter does not send an empty `search`, `code` or `name`.
+  Object? _filterValues<T>(List<T>? values, Object Function(T) encode) {
+    if (values == null || values.isEmpty) {
+      return null;
+    }
+    final encoded = <Object>[
+      for (final value in values)
+        if (value is! String || value.isNotEmpty) encode(value),
+    ];
+    if (encoded.isEmpty) {
+      return null;
+    }
+    final unique = encoded.toSet().toList(growable: false);
+    return unique.length == 1 ? unique.single : unique;
+  }
+
+  List<T>? _one<T>(T? value) => value == null ? null : <T>[value];
+
+  T? _first<T>(List<T>? values) =>
+      values == null || values.isEmpty ? null : values.first;
 
   Future<PagedList<T>> _getList<T>(
     String path, {
@@ -162,7 +378,12 @@ class MasterDataApi {
     required T Function(Map<String, dynamic>) parse,
   }) {
     return mapRequestErrors(() async {
-      final response = await _dio.get<Object?>(path, queryParameters: query);
+      final response = await _dio.get<Object?>(
+        path,
+        queryParameters: query,
+        // Contract revision 17 uses `filter[]=a&filter[]=b` for multi-value.
+        options: Options(listFormat: ListFormat.multiCompatible),
+      );
       return _parseList(response.data, parse);
     });
   }

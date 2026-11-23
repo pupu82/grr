@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import '../model_json.dart';
 import '../user/user.dart';
-import 'grr_evaluation.dart';
+import 'participant_metrics.dart';
 import 'session_agreement.dart';
-import 'session_evaluation_summary.dart';
+import 'session_report_summary.dart';
 
 /// Parsed evaluation response of a completed session.
 ///
@@ -16,6 +16,7 @@ class SessionEvaluationResult {
     this.session,
     this.participants = const <EvaluationParticipant>[],
     this.agreement,
+    this.partTypes = const <EvaluationPartType>[],
   });
 
   factory SessionEvaluationResult.fromResponse(Object? body) {
@@ -34,24 +35,31 @@ class SessionEvaluationResult {
     final participants = asJsonMapList(json['participants'])
         .map(EvaluationParticipant.fromJson)
         .toList(growable: false);
+    final partTypes = asJsonMapList(json['part_types'])
+        .map(EvaluationPartType.fromJson)
+        .toList(growable: false);
 
     return SessionEvaluationResult(
       session: sessionJson == null
           ? null
-          : SessionEvaluationSummary.fromJson(sessionJson),
+          : SessionReportSummary.fromJson(sessionJson),
       participants: participants,
       agreement: agreementJson == null
           ? null
           : SessionAgreement.fromJson(agreementJson),
+      partTypes: partTypes,
     );
   }
 
-  final SessionEvaluationSummary? session;
+  final SessionReportSummary? session;
 
   final List<EvaluationParticipant> participants;
 
   /// `null` when the backend omits the additive `agreement` object.
   final SessionAgreement? agreement;
+
+  /// Additive per-part-type breakdown. Empty when the backend omits it.
+  final List<EvaluationPartType> partTypes;
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -62,6 +70,11 @@ class SessionEvaluationResult {
           .toList(growable: false);
     }
     putIfNotNull(json, 'agreement', agreement?.toJson());
+    if (partTypes.isNotEmpty) {
+      json['part_types'] = partTypes
+          .map((partType) => partType.toJson())
+          .toList(growable: false);
+    }
     return json;
   }
 }
@@ -88,7 +101,9 @@ class EvaluationParticipant {
       startedAt: readDateTime(json, 'started_at'),
       completedAt: readDateTime(json, 'completed_at'),
       isComplete: readBool(json, 'is_complete'),
-      metrics: metricsJson == null ? null : GrrEvaluation.fromJson(metricsJson),
+      metrics: metricsJson == null
+          ? null
+          : ParticipantMetrics.fromJson(metricsJson),
     );
   }
 
@@ -97,7 +112,7 @@ class EvaluationParticipant {
   final DateTime? startedAt;
   final DateTime? completedAt;
   final bool? isComplete;
-  final GrrEvaluation? metrics;
+  final ParticipantMetrics? metrics;
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -107,6 +122,63 @@ class EvaluationParticipant {
     putIfNotNull(json, 'completed_at', completedAt?.toIso8601String());
     putIfNotNull(json, 'is_complete', isComplete);
     putIfNotNull(json, 'metrics', metrics?.toJson());
+    return json;
+  }
+}
+
+/// One entry of the additive `part_types` array in the evaluation response.
+///
+/// It repeats the top-level `participants` and `agreement` shapes, scoped to a
+/// single part type of the session. Values are backend-computed and displayed
+/// unchanged; the primary entry is supplied first by the backend.
+@immutable
+class EvaluationPartType {
+  const EvaluationPartType({
+    this.partTypeId,
+    this.partTypeName,
+    this.isPrimary,
+    this.samplesCount,
+    this.participants = const <EvaluationParticipant>[],
+    this.agreement,
+  });
+
+  factory EvaluationPartType.fromJson(Map<String, dynamic> json) {
+    final agreementJson = asJsonMap(json['agreement']);
+    return EvaluationPartType(
+      partTypeId: readInt(json, 'part_type_id'),
+      partTypeName: readString(json, 'part_type_name'),
+      isPrimary: readBool(json, 'is_primary'),
+      samplesCount: readInt(json, 'samples_count'),
+      participants: asJsonMapList(json['participants'])
+          .map(EvaluationParticipant.fromJson)
+          .toList(growable: false),
+      agreement: agreementJson == null
+          ? null
+          : SessionAgreement.fromJson(agreementJson),
+    );
+  }
+
+  final int? partTypeId;
+
+  /// Snapshot name from the session samples, not a current master-data name.
+  final String? partTypeName;
+  final bool? isPrimary;
+  final int? samplesCount;
+  final List<EvaluationParticipant> participants;
+  final SessionAgreement? agreement;
+
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+    putIfNotNull(json, 'part_type_id', partTypeId);
+    putIfNotNull(json, 'part_type_name', partTypeName);
+    putIfNotNull(json, 'is_primary', isPrimary);
+    putIfNotNull(json, 'samples_count', samplesCount);
+    if (participants.isNotEmpty) {
+      json['participants'] = participants
+          .map((participant) => participant.toJson())
+          .toList(growable: false);
+    }
+    putIfNotNull(json, 'agreement', agreement?.toJson());
     return json;
   }
 }

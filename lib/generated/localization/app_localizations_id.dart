@@ -154,7 +154,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dashboardSummaryBody =>
-      'Metrik evaluasi, sesi inspeksi, dan laporan akan ditampilkan di sini setelah kontrak API-nya tersedia. Semua perhitungan tetap dilakukan oleh backend Laravel.';
+      'Ringkasan evaluasi, sesi inspeksi, dan laporan akan ditampilkan di sini bila tersedia untuk akun ini.';
 
   @override
   String get unknownUser => 'Pengguna';
@@ -197,6 +197,27 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsLanguageDescription => 'Pilih bahasa antarmuka aplikasi.';
+
+  @override
+  String get settingsThemeSection => 'Tampilan';
+
+  @override
+  String get settingsThemeDescription => 'Pilih tema antarmuka aplikasi.';
+
+  @override
+  String get themeModeSystem => 'Ikuti sistem';
+
+  @override
+  String get themeModeLight => 'Terang';
+
+  @override
+  String get themeModeDark => 'Gelap';
+
+  @override
+  String get themeToggleToLight => 'Alihkan ke tema terang';
+
+  @override
+  String get themeToggleToDark => 'Alihkan ke tema gelap';
 
   @override
   String get settingsSecuritySection => 'Keamanan';
@@ -254,7 +275,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get componentsHelperText =>
-      'Hanya untuk contoh, tidak dikirim ke API.';
+      'Hanya untuk contoh; tidak ada data yang dikirim.';
 
   @override
   String get componentsErrorFieldLabel => 'Input dengan error';
@@ -264,7 +285,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get componentsErrorFieldMessage =>
-      'Contoh pesan validasi dari backend.';
+      'Contoh pesan validasi untuk kolom ini.';
 
   @override
   String get componentsPasswordFieldLabel => 'Kata sandi';
@@ -293,12 +314,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Konten ini muncul dari state nyata, bukan animasi statis. Gunakan Tab untuk berpindah fokus dan Enter untuk mengaktifkan tombol.';
 
   @override
-  String get errorNetwork =>
-      'Tidak dapat terhubung ke server. Periksa koneksi Anda.';
+  String get errorNetwork => 'Tidak dapat terhubung. Periksa koneksi Anda.';
 
   @override
   String get errorTimeout =>
-      'Koneksi ke server melebihi batas waktu. Silakan coba lagi.';
+      'Permintaan memakan waktu terlalu lama. Silakan coba lagi.';
 
   @override
   String get errorUnauthorized =>
@@ -318,12 +338,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get errorConflict => 'Permintaan bertentangan dengan data saat ini.';
 
   @override
-  String get errorServer =>
-      'Server sedang bermasalah. Silakan coba lagi nanti.';
+  String get errorServer => 'Terjadi kendala. Silakan coba lagi nanti.';
 
   @override
   String get errorInvalidResponse =>
-      'Respons server tidak dikenali. Hubungi administrator bila masalah berlanjut.';
+      'Hasil yang diterima tidak dikenali. Hubungi administrator bila masalah berlanjut.';
 
   @override
   String get errorCancelled => 'Permintaan dibatalkan.';
@@ -370,6 +389,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get errorTooManyRequests =>
       'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+
+  @override
+  String errorTooManyRequestsRetry(int seconds) {
+    return 'Terlalu banyak percobaan. Tunggu $seconds detik lalu coba lagi.';
+  }
 
   @override
   String get errorHttpError =>
@@ -477,6 +501,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get evaluationStatusHint => 'Status';
+
+  @override
+  String get evaluationPartTypesTitle => 'Evaluasi per tipe part';
+
+  @override
+  String get evaluationPartTypePrimary => 'Utama';
 
   @override
   String get statusIncomplete => 'Belum selesai';
@@ -590,22 +620,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get dashboardLoadingSessions => 'Memuat sesi…';
 
   @override
-  String get dashboardLoadingSessionsHint =>
-      'Mengambil sesi inspeksi terbaru dari server.';
+  String get dashboardLoadingSessionsHint => 'Mengambil sesi inspeksi terbaru.';
 
   @override
   String get dashboardLoadingEvaluation => 'Memuat evaluasi…';
 
   @override
   String get dashboardLoadingEvaluationHint =>
-      'Backend sedang menghitung kesesuaian sesi terbaru.';
+      'Sedang menyiapkan kesesuaian sesi terbaru.';
 
   @override
   String get dashboardLatestEvaluation => 'Evaluasi terbaru';
 
   @override
   String get dashboardLatestEvaluationHint =>
-      'Nilai diambil dari backend untuk sesi selesai terbaru.';
+      'Menampilkan nilai untuk sesi selesai terbaru.';
 
   @override
   String get dashboardOpenEvaluation => 'Buka evaluasi';
@@ -654,6 +683,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get sessionsFilterAll => 'Semua';
 
   @override
+  String get sessionsFilterTeam => 'Tim';
+
+  @override
+  String get sessionsFilterPartType => 'Tipe part';
+
+  @override
+  String get sessionsAllTeams => 'Semua tim';
+
+  @override
+  String get sessionsAllPartTypes => 'Semua tipe part';
+
+  @override
   String get sessionsEmptyFilterTitle => 'Tidak ada sesi dengan status ini';
 
   @override
@@ -677,7 +718,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dashboardSessionCompositionHint =>
-      'Dihitung dari daftar sesi yang dikembalikan backend.';
+      'Dihitung dari daftar sesi saat ini.';
 
   @override
   String get dashboardSessionTotal => 'TOTAL';
@@ -805,6 +846,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get masterDataAllPartTypes => 'Semua tipe part';
 
   @override
+  String get masterDataFilterLabel => 'Filter';
+
+  @override
+  String get masterDataFilterAll => 'Semua';
+
+  @override
+  String masterDataActiveFilterCount(int count) {
+    return '$count filter aktif';
+  }
+
+  @override
+  String get masterDataClearFilter => 'Hapus filter';
+
+  @override
+  String get masterDataPlantCodeFilterHint => 'Kode plant';
+
+  @override
+  String get masterDataPartTypeNameFilterHint => 'Nama tipe part';
+
+  @override
+  String get masterDataTeamNameFilterHint => 'Nama tim';
+
+  @override
+  String get masterDataSampleCodeFilterHint => 'Kode sampel';
+
+  @override
   String get masterDataSelectPlant => 'Pilih plant';
 
   @override
@@ -847,7 +914,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get masterDataLoading => 'Memuat master data…';
 
   @override
-  String get masterDataLoadingHint => 'Mengambil data terbaru dari server.';
+  String get masterDataLoadingHint => 'Mengambil data terbaru.';
 
   @override
   String get masterDataLoadFailed => 'Gagal memuat master data';
@@ -919,7 +986,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get masterDataLoadingHistoryHint =>
-      'Mengambil riwayat perubahan kunci jawaban dari server.';
+      'Mengambil riwayat perubahan kunci jawaban.';
 
   @override
   String get masterDataKeyHistoryEmptyTitle => 'Belum ada riwayat';
@@ -950,6 +1017,147 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sidebarUsers => 'Pengguna';
+
+  @override
+  String get sidebarActivityLogs => 'Log aktivitas';
+
+  @override
+  String get activityLogsTitle => 'Log aktivitas';
+
+  @override
+  String get activityLogsSubtitle => 'Catatan administratif hanya-baca.';
+
+  @override
+  String activityLogsRecordCount(int count) {
+    return '$count catatan';
+  }
+
+  @override
+  String get activityLogsLoading => 'Memuat log aktivitas';
+
+  @override
+  String get activityLogsLoadingHint => 'Menyiapkan catatan terbaru.';
+
+  @override
+  String get activityLogsLoadFailed => 'Log aktivitas gagal dimuat';
+
+  @override
+  String get activityLogsEmptyTitle => 'Belum ada aktivitas';
+
+  @override
+  String get activityLogsEmptyMessage =>
+      'Tidak ada catatan yang cocok dengan filter saat ini.';
+
+  @override
+  String get activityLogsLoadMore => 'Muat lebih banyak';
+
+  @override
+  String get activityLogsFilter => 'Filter';
+
+  @override
+  String get activityLogsAllActions => 'Semua aksi';
+
+  @override
+  String get activityLogsFilterAction => 'Aksi';
+
+  @override
+  String get activityLogsFilterActor => 'ID pelaku';
+
+  @override
+  String get activityLogsFilterActorHint =>
+      'UUID pengguna, dipisah koma untuk beberapa';
+
+  @override
+  String get activityLogsFilterSubjectType => 'Jenis subjek';
+
+  @override
+  String get activityLogsAllSubjectTypes => 'Semua jenis';
+
+  @override
+  String get activityLogsFilterSubject => 'ID subjek';
+
+  @override
+  String get activityLogsFilterSubjectHint =>
+      'UUID pengguna atau sesi, dipisah koma';
+
+  @override
+  String get activityLogsFilterDateFrom => 'Tanggal mulai';
+
+  @override
+  String get activityLogsFilterDateTo => 'Tanggal akhir';
+
+  @override
+  String get activityLogsDateHint => 'YYYY-MM-DD';
+
+  @override
+  String get activityLogsClearFilters => 'Hapus filter';
+
+  @override
+  String get activityLogsApplyFilters => 'Terapkan filter';
+
+  @override
+  String get activityLogsActionLabel => 'Aksi';
+
+  @override
+  String get activityLogsActorLabel => 'Pelaku';
+
+  @override
+  String get activityLogsSubjectLabel => 'Subjek';
+
+  @override
+  String get activityLogsTimeLabel => 'Waktu';
+
+  @override
+  String get activityLogsSystemActor => 'Sistem';
+
+  @override
+  String get activityLogsUnknownSubject => 'Subjek tidak diketahui';
+
+  @override
+  String get activityLogsSubjectUser => 'Pengguna';
+
+  @override
+  String get activityLogsSubjectSession => 'Sesi';
+
+  @override
+  String get activityLogActionUserCreated => 'Pengguna dibuat';
+
+  @override
+  String get activityLogActionUserUpdated => 'Pengguna diperbarui';
+
+  @override
+  String get activityLogActionUserImported => 'Pengguna diimpor';
+
+  @override
+  String get activityLogActionUserApproved => 'Pengguna disetujui';
+
+  @override
+  String get activityLogActionUserReactivated => 'Pengguna diaktifkan kembali';
+
+  @override
+  String get activityLogActionUserDeactivated => 'Pengguna dinonaktifkan';
+
+  @override
+  String get activityLogActionUserDeleted => 'Pengguna dihapus';
+
+  @override
+  String get activityLogActionUserPasswordReset =>
+      'Kata sandi pengguna diatur ulang';
+
+  @override
+  String get activityLogActionSessionCreated => 'Sesi dibuat';
+
+  @override
+  String get activityLogActionSessionUpdated => 'Sesi diperbarui';
+
+  @override
+  String get activityLogActionSessionStarted => 'Sesi dimulai';
+
+  @override
+  String get activityLogActionSessionClosed => 'Sesi ditutup';
+
+  @override
+  String get activityLogActionSessionDeleted => 'Sesi dihapus';
 
   @override
   String get usersTitle => 'Pengguna';
@@ -1032,7 +1240,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get usersLoading => 'Memuat pengguna...';
 
   @override
-  String get usersLoadingHint => 'Mengambil data pengguna dari server.';
+  String get usersLoadingHint => 'Mengambil data pengguna.';
 
   @override
   String get usersLoadFailed => 'Gagal memuat pengguna.';
@@ -1175,6 +1383,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get sessionsPartTypeLabel => 'Tipe Part';
 
   @override
+  String get sessionsDetailPartTypes => 'Daftar tipe part';
+
+  @override
   String get sessionsSelectPartType => 'Pilih tipe part';
 
   @override
@@ -1184,27 +1395,38 @@ class AppLocalizationsId extends AppLocalizations {
   String get sessionsSampleRequired => 'Minimal satu sampel wajib dipilih.';
 
   @override
+  String get sessionsPrimarySampleRequired =>
+      'Pilih minimal satu sampel dari tipe part utama.';
+
+  @override
   String get sessionsNoActiveInspectors =>
       'Tidak ada inspektur aktif di tim ini.';
 
   @override
   String sessionsResponseTimeLabel(int seconds) {
-    return 'Response Time Limit (${seconds}s)';
+    return 'Batas waktu respons ($seconds detik)';
   }
 
   @override
   String sessionsSampleCount(int count) {
-    return '$count samples available';
+    return '$count sampel tersedia';
   }
 
   @override
+  String get sessionsSampleOrderHint =>
+      'Urutan inspeksi mengikuti urutan pemilihan sampel.';
+
+  @override
+  String get sessionsPrimaryPartTypeBadge => 'Utama';
+
+  @override
   String sessionsParticipantsLabel(int count) {
-    return '$count active inspectors in team';
+    return '$count inspektur aktif di tim';
   }
 
   @override
   String get sessionsNoSamples =>
-      'No samples found for this part type. Add samples in Master Data first.';
+      'Tidak ada sampel tersedia. Tambahkan sampel di Master Data terlebih dahulu.';
 
   @override
   String get sessionsCreating => 'Membuat sesi...';
@@ -1219,4 +1441,426 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get sessionsCreateDescription =>
       'Siap membuat sesi inspeksi. Isi master data terlebih dahulu (tim, part type, sampel, dan inspektur).';
+
+  @override
+  String get sessionsEditTitle => 'Ubah draf sesi';
+
+  @override
+  String get sessionsImmutableHint =>
+      'Tim dan tipe part utama tidak dapat diubah. Tipe part tambahan mengikuti sampel yang dipilih.';
+
+  @override
+  String get sessionsDetailEditAction => 'Ubah sesi';
+
+  @override
+  String get sessionsDetailEditSuccess => 'Draf sesi diperbarui.';
+
+  @override
+  String get sessionsDetailTitle => 'Detail sesi';
+
+  @override
+  String get sessionsDetailDate => 'Tanggal';
+
+  @override
+  String get sessionsDetailTimeLimit => 'Batas waktu';
+
+  @override
+  String sessionsDetailSeconds(int seconds) {
+    return '$seconds detik';
+  }
+
+  @override
+  String sessionsDetailSamples(int count) {
+    return '$count sampel';
+  }
+
+  @override
+  String sessionsDetailParticipants(int count) {
+    return '$count peserta';
+  }
+
+  @override
+  String get sessionsDetailAnswerKey => 'Kunci jawaban';
+
+  @override
+  String get sessionsDetailComplete => 'Selesai';
+
+  @override
+  String get sessionsDetailInProgress => 'Sedang berjalan';
+
+  @override
+  String get sessionsDetailNoSamples => 'Belum ada sampel.';
+
+  @override
+  String get sessionsDetailNoParticipants => 'Belum ada peserta.';
+
+  @override
+  String get sessionsDetailNotFound => 'Sesi tidak ditemukan.';
+
+  @override
+  String get sessionsDetailStartAction => 'Mulai sesi';
+
+  @override
+  String get sessionsDetailStartTitle => 'Mulai sesi ini?';
+
+  @override
+  String get sessionsDetailStartMessage =>
+      'Setelah dimulai, sampel, peserta, dan batas waktu tidak dapat diubah.';
+
+  @override
+  String get sessionsDetailStartSuccess => 'Sesi dimulai.';
+
+  @override
+  String get sessionsDetailDeleteAction => 'Hapus sesi';
+
+  @override
+  String get sessionsDetailDeleteTitle => 'Hapus sesi ini?';
+
+  @override
+  String get sessionsDetailDeleteMessage => 'Draf sesi akan dihapus permanen.';
+
+  @override
+  String get outcomeAnswered => 'Dijawab';
+
+  @override
+  String get outcomeTimedOut => 'Waktu habis';
+
+  @override
+  String get outcomeUnknown => 'Hasil belum dikenali';
+
+  @override
+  String get resultsPageTitle => 'Hasil inspeksi';
+
+  @override
+  String get resultsOpenAction => 'Lihat hasil';
+
+  @override
+  String get resultsEmpty =>
+      'Belum ada hasil tersimpan. Sesi draf atau sesi yang belum dimulai tidak memiliki hasil.';
+
+  @override
+  String get resultsNoResults => 'Peserta ini belum menyimpan hasil.';
+
+  @override
+  String resultsStoredCount(int count) {
+    return '$count hasil tersimpan';
+  }
+
+  @override
+  String resultsTimedOutCount(int count) {
+    return '$count waktu habis';
+  }
+
+  @override
+  String get resultsVerdict => 'Keputusan';
+
+  @override
+  String get resultsResponseTime => 'Waktu respons';
+
+  @override
+  String get resultsAnsweredAt => 'Waktu jawab';
+
+  @override
+  String resultsResponseTimeValue(String seconds) {
+    return '$seconds detik';
+  }
+
+  @override
+  String get inspectionRunTitle => 'Inspeksi';
+
+  @override
+  String get inspectionRunPreparing => 'Menyiapkan inspeksi...';
+
+  @override
+  String get inspectionRunLoadFailed => 'Inspeksi tidak dapat dimuat';
+
+  @override
+  String inspectionRunProgress(int answered, int total) {
+    return '$answered dari $total sampel dijawab';
+  }
+
+  @override
+  String inspectionRunSamplePosition(int position, int total) {
+    return 'Sampel $position dari $total';
+  }
+
+  @override
+  String inspectionRunSamplePositionOnly(int position) {
+    return 'Sampel $position';
+  }
+
+  @override
+  String inspectionRunElapsed(String seconds) {
+    return 'Waktu respons $seconds detik';
+  }
+
+  @override
+  String inspectionRunRemaining(String seconds) {
+    return 'Sisa waktu $seconds detik';
+  }
+
+  @override
+  String get inspectionRunAnswerPrompt => 'Tentukan hasil inspeksi sampel ini.';
+
+  @override
+  String get inspectionRunTimeLimitNote =>
+      'Saat batas waktu tercapai, sampel otomatis dicatat sebagai waktu habis.';
+
+  @override
+  String get inspectionRunSaving => 'Menyimpan jawaban...';
+
+  @override
+  String get inspectionRunSubmitFailed =>
+      'Jawaban belum tersimpan. Kirim ulang jawaban yang sama atau muat ulang sampel.';
+
+  @override
+  String get inspectionRunRetrySubmit => 'Kirim ulang';
+
+  @override
+  String get inspectionRunReload => 'Muat ulang sampel';
+
+  @override
+  String get inspectionRunFinishedTitle => 'Inspeksi selesai';
+
+  @override
+  String get inspectionRunFinishedMessage =>
+      'Semua sampel sudah dijawab dan tersimpan.';
+
+  @override
+  String get inspectionRunClosedTitle => 'Tidak ada sampel berikutnya';
+
+  @override
+  String get inspectionRunClosedMessage =>
+      'Sesi sudah selesai atau ditutup. Sampel baru tidak dapat dijawab.';
+
+  @override
+  String get inspectionRunOpenResults => 'Lihat hasil saya';
+
+  @override
+  String get inspectionRunStartAction => 'Mulai inspeksi';
+
+  @override
+  String get sessionsDetailDeleteSuccess => 'Sesi dihapus.';
+
+  @override
+  String get usersImportAction => 'Impor pengguna';
+
+  @override
+  String get usersImportTitle => 'Impor pengguna';
+
+  @override
+  String get usersImportSubtitle =>
+      'Pilih berkas CSV atau XLSX untuk meninjau perubahan sebelum diterapkan.';
+
+  @override
+  String get usersImportTemplateTitle => 'Unduh templat';
+
+  @override
+  String get usersImportTemplateSubtitle =>
+      'Unduh templat kosong, lalu isi dengan data pengguna.';
+
+  @override
+  String get usersImportTemplateFormatXlsx => 'Excel (.xlsx)';
+
+  @override
+  String get usersImportTemplateFormatCsv => 'CSV (.csv)';
+
+  @override
+  String get usersImportTemplateDownload => 'Unduh templat';
+
+  @override
+  String get usersImportTemplateLoading => 'Mengunduh templat...';
+
+  @override
+  String usersImportTemplateOpened(String fileName) {
+    return 'Templat dibuka: $fileName';
+  }
+
+  @override
+  String get usersImportPickFile => 'Pilih berkas';
+
+  @override
+  String usersImportSelectedFile(String fileName) {
+    return 'Berkas: $fileName';
+  }
+
+  @override
+  String get usersImportPreviewAction => 'Tinjau';
+
+  @override
+  String get usersImportPreviewLoading => 'Membuat tinjauan...';
+
+  @override
+  String get usersImportPreviewTitle => 'Tinjauan impor';
+
+  @override
+  String usersImportExpiresAt(String time) {
+    return 'Berlaku sampai $time';
+  }
+
+  @override
+  String usersImportCounts(int create, int update, int skip) {
+    return 'Buat $create, perbarui $update, lewati $skip';
+  }
+
+  @override
+  String usersImportRow(int row) {
+    return 'Baris $row';
+  }
+
+  @override
+  String get usersImportActionCreate => 'Buat';
+
+  @override
+  String get usersImportActionUpdate => 'Perbarui';
+
+  @override
+  String get usersImportActionSkip => 'Lewati';
+
+  @override
+  String get usersImportActionCreated => 'Dibuat';
+
+  @override
+  String get usersImportActionUpdated => 'Diperbarui';
+
+  @override
+  String get usersImportActionReset => 'Kata sandi diatur ulang';
+
+  @override
+  String get usersImportActionSkipped => 'Dilewati';
+
+  @override
+  String get usersImportConfirm => 'Terapkan impor';
+
+  @override
+  String get usersImportConfirming => 'Menerapkan impor...';
+
+  @override
+  String get usersImportConfirmTitle => 'Hasil impor';
+
+  @override
+  String usersImportConfirmCounts(
+    int created,
+    int updated,
+    int reset,
+    int skipped,
+  ) {
+    return 'Dibuat $created, diperbarui $updated, diatur ulang $reset, dilewati $skipped';
+  }
+
+  @override
+  String usersImportTemporaryPassword(String password) {
+    return 'Kata sandi sementara: $password';
+  }
+
+  @override
+  String get usersImportCopyPassword => 'Salin kata sandi';
+
+  @override
+  String get usersImportPasswordNotice =>
+      'Kata sandi sementara hanya ditampilkan sekali. Salin sekarang.';
+
+  @override
+  String get usersImportClose => 'Tutup';
+
+  @override
+  String get usersImportInvalidFile => 'Pilih berkas CSV atau XLSX.';
+
+  @override
+  String get usersImportSuccess => 'Impor diterapkan.';
+
+  @override
+  String get usersImportIssueEmployeeCodeRequired =>
+      'Kode karyawan wajib diisi.';
+
+  @override
+  String get usersImportIssueEmployeeCodeTooLong =>
+      'Kode karyawan terlalu panjang.';
+
+  @override
+  String get usersImportIssueNameRequired => 'Nama wajib diisi.';
+
+  @override
+  String get usersImportIssueNameTooLong => 'Nama terlalu panjang.';
+
+  @override
+  String get usersImportIssueResetPasswordInvalid =>
+      'Nilai atur ulang kata sandi tidak valid.';
+
+  @override
+  String get usersImportIssueTeamNotFound => 'Tim tidak ditemukan.';
+
+  @override
+  String get usersImportIssueTeamNameAmbiguous => 'Nama tim tidak unik.';
+
+  @override
+  String get usersImportIssueDuplicateInFile =>
+      'Kode karyawan duplikat dalam berkas.';
+
+  @override
+  String get usersImportIssueEmployeeCodeDeleted =>
+      'Kode karyawan tidak dapat dipakai kembali.';
+
+  @override
+  String get reportExportAction => 'Ekspor evaluasi';
+
+  @override
+  String get reportExportTitle => 'Ekspor evaluasi';
+
+  @override
+  String get reportExportFormatLabel => 'Format';
+
+  @override
+  String get reportExportFormatXlsx => 'XLSX';
+
+  @override
+  String get reportExportFormatCsv => 'CSV';
+
+  @override
+  String get reportExportQueue => 'Buat berkas';
+
+  @override
+  String get reportExportQueueing => 'Membuat berkas...';
+
+  @override
+  String get reportExportQueued => 'Berkas sedang dibuat.';
+
+  @override
+  String get reportExportStatusPending => 'Menunggu';
+
+  @override
+  String get reportExportStatusProcessing => 'Memproses';
+
+  @override
+  String get reportExportStatusCompleted => 'Selesai';
+
+  @override
+  String get reportExportStatusFailed => 'Gagal';
+
+  @override
+  String reportExportFileName(String fileName) {
+    return 'Nama berkas: $fileName';
+  }
+
+  @override
+  String get reportExportOpen => 'Buka berkas';
+
+  @override
+  String get reportExportRefresh => 'Perbarui status';
+
+  @override
+  String get reportExportUnavailable => 'Berkas belum tersedia.';
+
+  @override
+  String get reportExportFailed => 'Ekspor gagal. Coba lagi.';
+
+  @override
+  String get reportExportUnknownStatus => 'Status tidak diketahui';
+
+  @override
+  String get reportExportPollingStopped =>
+      'Pemeriksaan status dihentikan setelah batas polling. Gunakan \"Perbarui status\" untuk mencoba lagi.';
+
+  @override
+  String get agreementJudgement => 'Penilaian';
 }

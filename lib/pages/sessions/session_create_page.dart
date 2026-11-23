@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../constants/app_enums.dart';
 import '../../generated/localization/app_localizations.dart';
-import '../../pages/sessions/session_create_form_sheet.dart';
-import '../../store/master_data/master_data_store.dart';
-import '../../store/sessions/session_detail_store.dart';
-import '../../store/users/users_store.dart';
 import '../../theme/app_theme.dart';
+import 'session_create_form_sheet.dart';
 
 /// Entry point for admin session creation.
 ///
-/// Opens the create-session sheet. The detail/results view for the created
-/// session is opened from the dashboard sessions tab after creation.
+/// Opens the create-session sheet immediately and pops with the new session
+/// UUID. The caller opens the detail page, so this route never leaves the user
+/// on a dead end. The sheet loads the reference data it needs and reports when
+/// something is missing, so this page stays a thin launcher.
 class SessionCreatePage extends StatefulWidget {
   const SessionCreatePage({super.key});
 
@@ -21,38 +18,34 @@ class SessionCreatePage extends StatefulWidget {
 }
 
 class _SessionCreatePageState extends State<SessionCreatePage> {
-  bool _creating = false;
+  bool _sheetOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openSheet());
+  }
 
   Future<void> _openSheet() async {
-    final createdId = await showCreateSessionSheet(context);
-    if (!mounted || createdId == null) {
+    if (_sheetOpen) {
       return;
     }
-    setState(() => _creating = true);
-    try {
-      await context.read<SessionDetailStore>().loadSession(createdId);
-    } finally {
-      if (mounted) {
-        setState(() => _creating = false);
-      }
+    setState(() => _sheetOpen = true);
+
+    final createdId = await showCreateSessionSheet(context);
+    if (!mounted) {
+      return;
     }
+    if (createdId != null) {
+      Navigator.of(context).pop(createdId);
+      return;
+    }
+    setState(() => _sheetOpen = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final hasRefData =
-        context.watch<MasterDataStore>().teams.isNotEmpty &&
-        context.watch<MasterDataStore>().partTypes.isNotEmpty &&
-        context
-            .watch<UsersStore>()
-            .users
-            .where(
-              (user) =>
-                  user.status == AccountStatus.active &&
-                  user.role == UserRole.inspector,
-            )
-            .isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.sessionsCreateTitle)),
@@ -81,8 +74,8 @@ class _SessionCreatePageState extends State<SessionCreatePage> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 FilledButton.icon(
-                  onPressed: _creating || !hasRefData ? null : _openSheet,
-                  icon: _creating
+                  onPressed: _sheetOpen ? null : _openSheet,
+                  icon: _sheetOpen
                       ? const SizedBox(
                           height: 18,
                           width: 18,
@@ -90,21 +83,11 @@ class _SessionCreatePageState extends State<SessionCreatePage> {
                         )
                       : const Icon(Icons.add_rounded, size: 18),
                   label: Text(
-                    _creating
+                    _sheetOpen
                         ? l10n.sessionsCreating
                         : l10n.sessionsCreateAction,
                   ),
                 ),
-                if (!hasRefData) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    l10n.sessionsNoReferenceData,
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppPalette.of(context).textSecondary,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
               ],
             ),
           ),

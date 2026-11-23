@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../components/buttons/app_button.dart';
 import '../../../components/dashboard/dashboard_kpi_card.dart';
+import '../../../components/dashboard/dashboard_skeleton.dart';
 import '../../../components/dashboard/dashboard_state_card.dart';
 import '../../../components/dashboard/dashboard_status_chip.dart';
 import '../../../constants/app_enums.dart';
@@ -111,11 +112,9 @@ class _ManagerDashboardState extends State<ManagerDashboard> {
 
     if (sessionsStore.status == DashboardSessionsStatus.loading &&
         sessions.isEmpty) {
-      return DashboardStateCard(
-        icon: Icons.hourglass_empty,
-        isLoading: true,
-        title: l10n.dashboardLoadingSessions,
-        message: l10n.dashboardLoadingSessionsHint,
+      return DashboardSkeleton.evaluation(
+        semanticLabel:
+            '${l10n.dashboardLoadingSessions} ${l10n.dashboardLoadingSessionsHint}',
       );
     }
 
@@ -221,11 +220,9 @@ class _LatestEvaluationCard extends StatelessWidget {
 
     if (metricsStore.status == DashboardMetricsStatus.idle ||
         metricsStore.status == DashboardMetricsStatus.loading) {
-      return DashboardStateCard(
-        icon: Icons.hourglass_empty,
-        isLoading: true,
-        title: l10n.dashboardLoadingEvaluation,
-        message: l10n.dashboardLoadingEvaluationHint,
+      return DashboardSkeleton.evaluation(
+        semanticLabel:
+            '${l10n.dashboardLoadingEvaluation} ${l10n.dashboardLoadingEvaluationHint}',
       );
     }
 

@@ -94,3 +94,29 @@ class SecureLocaleStorage implements LocaleStorage {
     );
   }
 }
+
+/// Persistence boundary for the user's theme preference.
+abstract interface class ThemeStorage {
+  /// Returns the stored mode (`system`, `light` or `dark`), or `null`.
+  Future<String?> readThemeMode();
+
+  Future<void> writeThemeMode(String mode);
+}
+
+/// Stores the theme preference with the same secure storage backend used by
+/// the session and locale preferences.
+class SecureThemeStorage implements ThemeStorage {
+  SecureThemeStorage({this._storage = const FlutterSecureStorage()});
+
+  final FlutterSecureStorage _storage;
+
+  @override
+  Future<String?> readThemeMode() {
+    return _storage.read(key: AppConstants.themeStorageKey);
+  }
+
+  @override
+  Future<void> writeThemeMode(String mode) {
+    return _storage.write(key: AppConstants.themeStorageKey, value: mode);
+  }
+}

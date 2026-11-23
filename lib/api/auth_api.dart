@@ -5,6 +5,8 @@ import '../model/auth/auth_session.dart';
 import '../model/auth/change_password_request.dart';
 import '../model/auth/login_request.dart';
 import '../model/auth/register_request.dart';
+import '../model/model_json.dart';
+import '../model/user/user.dart';
 import '../utils/app_exception.dart';
 import '../utils/request.dart';
 
@@ -29,6 +31,26 @@ class AuthApi {
   Future<void> register(RegisterRequest request) {
     return mapRequestErrors(() async {
       await _dio.post<Object?>(ApiEndpoints.register, data: request.toJson());
+    });
+  }
+
+  /// Loads the current authenticated user.
+  ///
+  /// Allowed while a mandatory password change is pending. The single-model
+  /// response is wrapped in `data` by the contract.
+  Future<User> fetchCurrentUser() {
+    return mapRequestErrors(() async {
+      final response = await _dio.get<Object?>(ApiEndpoints.currentUser);
+      try {
+        final root = asJsonMap(response.data);
+        final payload = asJsonMap(root?['data']) ?? root;
+        if (payload == null) {
+          throw const FormatException('User response is not a JSON object.');
+        }
+        return User.fromJson(payload);
+      } on FormatException {
+        throw const AppException(kind: AppExceptionKind.invalidResponse);
+      }
     });
   }
 

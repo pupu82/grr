@@ -46,7 +46,7 @@
   "dashboardWelcome": "Welcome",
   "dashboardLogout": "Sign out",
   "dashboardSummaryTitle": "Inspection summary",
-  "dashboardSummaryBody": "Evaluation metrics, inspection sessions, and reports will appear here once their API contracts are available. All calculations remain on the Laravel backend.",
+  "dashboardSummaryBody": "Evaluation metrics, inspection sessions, and reports will appear here when available for this account.",
   "unknownUser": "User",
   "unknownValue": "-",
   "roleUnknown": "Unrecognized role",
@@ -61,6 +61,13 @@
   "settingsPageTitle": "Settings",
   "settingsLanguageSection": "Language",
   "settingsLanguageDescription": "Choose the application interface language.",
+  "settingsThemeSection": "Appearance",
+  "settingsThemeDescription": "Choose the application interface theme.",
+  "themeModeSystem": "Follow system",
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark",
+  "themeToggleToLight": "Switch to light theme",
+  "themeToggleToDark": "Switch to dark theme",
   "settingsSecuritySection": "Security",
   "settingsChangePasswordDescription": "Confirm the current password, then set a new one.",
   "languageIndonesian": "Bahasa Indonesia",
@@ -78,10 +85,10 @@
   "componentsDisabledAction": "Disabled without handler",
   "componentsInputsTitle": "Text inputs",
   "componentsInputsDescription": "Label, helper, error, password, and disabled states.",
-  "componentsHelperText": "Demo only, nothing is sent to the API.",
+  "componentsHelperText": "Demo only; no data is submitted.",
   "componentsErrorFieldLabel": "Input with error",
   "componentsErrorFieldPlaceholder": "Try typing something",
-  "componentsErrorFieldMessage": "Example backend validation message.",
+  "componentsErrorFieldMessage": "Example validation message for this field.",
   "componentsPasswordFieldLabel": "Password",
   "componentsDisabledFieldLabel": "Disabled input",
   "componentsDisabledFieldValue": "Disabled",
@@ -90,15 +97,15 @@
   "componentsShowDetails": "Show details",
   "componentsHideDetails": "Hide details",
   "componentsInteractionBody": "This content comes from real state, not a static animation. Use Tab to move focus and Enter to activate buttons.",
-  "errorNetwork": "Cannot reach the server. Check your connection.",
-  "errorTimeout": "The server took too long to respond. Please try again.",
+  "errorNetwork": "Cannot connect. Check your connection.",
+  "errorTimeout": "The request took too long. Please try again.",
   "errorUnauthorized": "Your session has ended. Please sign in again.",
   "errorForbidden": "You do not have access to this action.",
   "errorValidation": "The submitted data is not valid. Please review your input.",
   "errorNotFound": "The requested data was not found.",
   "errorConflict": "The request conflicts with the current data.",
-  "errorServer": "The server is having trouble. Please try again later.",
-  "errorInvalidResponse": "The server response was not recognized. Contact an administrator if the problem continues.",
+  "errorServer": "Something went wrong. Please try again later.",
+  "errorInvalidResponse": "The result received was not recognized. Contact an administrator if the problem continues.",
   "errorCancelled": "The request was cancelled.",
   "errorUnknown": "An unexpected error occurred. Please try again.",
   "errorSessionRestoreFailed": "The stored session could not be read. Please sign in again.",
@@ -111,6 +118,14 @@
   "errorPasswordChangeRequired": "You must change your password before continuing.",
   "errorMethodNotAllowed": "This request is not supported.",
   "errorTooManyRequests": "Too many attempts. Wait a moment and try again.",
+  "errorTooManyRequestsRetry": "Too many attempts. Wait {seconds} seconds and try again.",
+  "@errorTooManyRequestsRetry": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "errorHttpError": "An unexpected error occurred. Please try again.",
   "companyName": "PT TKG TAEKWANG INDONESIA",
   "digitalGrrSystem": "Digital Gauge R&R System",
@@ -145,6 +160,8 @@
   "evaluationMissRate": "Miss rate",
   "evaluationFalseAlarmRate": "False alarm rate",
   "evaluationStatusHint": "Status",
+  "evaluationPartTypesTitle": "Part type evaluation",
+  "evaluationPartTypePrimary": "Primary",
   "statusIncomplete": "Incomplete",
   "sessionStatusDraft": "Draft",
   "sessionStatusInProgress": "In progress",
@@ -193,11 +210,11 @@
   "dashboardRefresh": "Refresh",
   "dashboardLoadFailed": "Could not load sessions",
   "dashboardLoadingSessions": "Loading sessions…",
-  "dashboardLoadingSessionsHint": "Fetching the latest inspection sessions from the server.",
+  "dashboardLoadingSessionsHint": "Fetching the latest inspection sessions.",
   "dashboardLoadingEvaluation": "Loading evaluation…",
-  "dashboardLoadingEvaluationHint": "The backend is computing the latest session agreement.",
+  "dashboardLoadingEvaluationHint": "Preparing the latest session agreement.",
   "dashboardLatestEvaluation": "Latest evaluation",
-  "dashboardLatestEvaluationHint": "Values come from the backend for the most recent completed session.",
+  "dashboardLatestEvaluationHint": "Values for the most recently completed session.",
   "dashboardOpenEvaluation": "Open evaluation",
   "dashboardForceCloseSuccess": "Session closed.",
   "featureComingSoon": "This feature is not available yet.",
@@ -219,6 +236,10 @@
   "sessionsTabTitle": "Inspection sessions",
   "sessionsTabSubtitle": "Browse sessions according to your role and status.",
   "sessionsFilterAll": "All",
+  "sessionsFilterTeam": "Team",
+  "sessionsFilterPartType": "Part type",
+  "sessionsAllTeams": "All teams",
+  "sessionsAllPartTypes": "All part types",
   "sessionsEmptyFilterTitle": "No sessions with this status",
   "sessionsEmptyFilterMessage": "Choose another status or show every session.",
   "settingsHeroEyebrow": "PREFERENCES",
@@ -226,7 +247,7 @@
   "chartAgreementStandardAxis": "Standard",
   "chartAgreementBetweenAxis": "Between",
   "dashboardSessionComposition": "Session composition",
-  "dashboardSessionCompositionHint": "Counted from the session list returned by the backend.",
+  "dashboardSessionCompositionHint": "Counted from the current session list.",
   "dashboardSessionTotal": "TOTAL",
   "navMasterData": "Master Data",
   "dashboardOpenMenu": "Open menu",
@@ -268,6 +289,21 @@
   "masterDataPartTypeFilterLabel": "Part type filter",
   "masterDataAllPlants": "All plants",
   "masterDataAllPartTypes": "All part types",
+  "masterDataFilterLabel": "Filter",
+  "masterDataFilterAll": "All",
+  "masterDataActiveFilterCount": "{count} active filters",
+  "@masterDataActiveFilterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataClearFilter": "Clear filter",
+  "masterDataPlantCodeFilterHint": "Plant code",
+  "masterDataPartTypeNameFilterHint": "Part type name",
+  "masterDataTeamNameFilterHint": "Team name",
+  "masterDataSampleCodeFilterHint": "Sample code",
   "masterDataSelectPlant": "Select plant",
   "masterDataSelectPartType": "Select part type",
   "masterDataCodeRequired": "Code is required.",
@@ -294,7 +330,7 @@
   "masterDataNoPlantsAvailable": "No plants yet. Add a plant first.",
   "masterDataNoPartTypesAvailable": "No part types yet. Add a part type first.",
   "masterDataLoading": "Loading master data…",
-  "masterDataLoadingHint": "Fetching the latest data from the server.",
+  "masterDataLoadingHint": "Fetching the latest data.",
   "masterDataLoadFailed": "Failed to load master data",
   "masterDataEmptyTitle": "No records yet",
   "masterDataEmptyPlants": "Add a plant to start managing master data.",
@@ -348,7 +384,7 @@
   },
   "masterDataKeyHistoryTitle": "Answer key history",
   "masterDataLoadingHistory": "Loading history…",
-  "masterDataLoadingHistoryHint": "Fetching answer-key changes from the server.",
+  "masterDataLoadingHistoryHint": "Fetching answer-key changes.",
   "masterDataKeyHistoryEmptyTitle": "No history yet",
   "masterDataKeyHistoryEmpty": "Answer-key changes for this sample will appear here.",
   "masterDataKeyHistoryChangedBy": "Changed by {name}",
@@ -365,6 +401,58 @@
   "actionSelect": "Select",
   "sidebarAdministration": "Administration",
   "sidebarUsers": "Users",
+  "sidebarActivityLogs": "Activity log",
+  "activityLogsTitle": "Activity log",
+  "activityLogsSubtitle": "Read-only administrative record.",
+  "activityLogsRecordCount": "{count} entries",
+  "@activityLogsRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityLogsLoading": "Loading activity log",
+  "activityLogsLoadingHint": "Preparing the latest entries.",
+  "activityLogsLoadFailed": "Activity log could not be loaded",
+  "activityLogsEmptyTitle": "No activity yet",
+  "activityLogsEmptyMessage": "No entries match the current filters.",
+  "activityLogsLoadMore": "Load more",
+  "activityLogsFilter": "Filter",
+  "activityLogsAllActions": "All actions",
+  "activityLogsFilterAction": "Action",
+  "activityLogsFilterActor": "Actor ID",
+  "activityLogsFilterActorHint": "User UUID, comma-separated for several",
+  "activityLogsFilterSubjectType": "Subject type",
+  "activityLogsAllSubjectTypes": "All types",
+  "activityLogsFilterSubject": "Subject ID",
+  "activityLogsFilterSubjectHint": "User or session UUID, comma-separated",
+  "activityLogsFilterDateFrom": "From date",
+  "activityLogsFilterDateTo": "To date",
+  "activityLogsDateHint": "YYYY-MM-DD",
+  "activityLogsClearFilters": "Clear filters",
+  "activityLogsApplyFilters": "Apply filters",
+  "activityLogsActionLabel": "Action",
+  "activityLogsActorLabel": "Actor",
+  "activityLogsSubjectLabel": "Subject",
+  "activityLogsTimeLabel": "Time",
+  "activityLogsSystemActor": "System",
+  "activityLogsUnknownSubject": "Unknown subject",
+  "activityLogsSubjectUser": "User",
+  "activityLogsSubjectSession": "Session",
+  "activityLogActionUserCreated": "User created",
+  "activityLogActionUserUpdated": "User updated",
+  "activityLogActionUserImported": "User imported",
+  "activityLogActionUserApproved": "User approved",
+  "activityLogActionUserReactivated": "User reactivated",
+  "activityLogActionUserDeactivated": "User deactivated",
+  "activityLogActionUserDeleted": "User deleted",
+  "activityLogActionUserPasswordReset": "User password reset",
+  "activityLogActionSessionCreated": "Session created",
+  "activityLogActionSessionUpdated": "Session updated",
+  "activityLogActionSessionStarted": "Session started",
+  "activityLogActionSessionClosed": "Session closed",
+  "activityLogActionSessionDeleted": "Session deleted",
   "usersTitle": "Users",
   "usersSubtitle": "Manage accounts, roles, statuses and teams.",
   "usersAddAction": "Add user",
@@ -404,7 +492,7 @@
   "usersFilterStatus": "Status",
   "usersFilterRole": "Role",
   "usersLoading": "Loading users...",
-  "usersLoadingHint": "Fetching users from the server.",
+  "usersLoadingHint": "Fetching users.",
   "usersLoadFailed": "Failed to load users.",
   "usersEmptyTitle": "No users yet.",
   "usersEmptyMessage": "Add a user to start managing accounts.",
@@ -502,9 +590,11 @@
   "sessionsSelectTeam": "Select team",
   "sessionsTeamRequired": "A team is required.",
   "sessionsPartTypeLabel": "Part Type",
+  "sessionsDetailPartTypes": "Part types",
   "sessionsSelectPartType": "Select part type",
   "sessionsPartTypeRequired": "A part type is required.",
   "sessionsSampleRequired": "At least one sample must be selected.",
+  "sessionsPrimarySampleRequired": "Select at least one sample from the primary part type.",
   "sessionsNoActiveInspectors": "No active inspectors in this team.",
   "sessionsResponseTimeLabel": "Response Time Limit ({seconds}s)",
   "@sessionsResponseTimeLabel": {
@@ -522,6 +612,8 @@
       }
     }
   },
+  "sessionsSampleOrderHint": "Inspection order follows the order in which samples are selected.",
+  "sessionsPrimaryPartTypeBadge": "Primary",
   "sessionsParticipantsLabel": "{count} active inspectors in team",
   "@sessionsParticipantsLabel": {
     "placeholders": {
@@ -530,9 +622,221 @@
       }
     }
   },
-  "sessionsNoSamples": "No samples found for this part type. Add samples in Master Data first.",
+  "sessionsNoSamples": "No samples available. Add samples in Master Data first.",
   "sessionsCreating": "Creating session...",
   "sessionsNoReferenceData": "Reference data (teams, part types, inspectors) not ready. Fill in Master Data first.",
   "sessionsCreateAction": "Create new session",
-  "sessionsCreateDescription": "Ready to create an inspection session. Fill in Master Data first (teams, part types, samples, and inspectors)."
+  "sessionsCreateDescription": "Ready to create an inspection session. Fill in Master Data first (teams, part types, samples, and inspectors).",
+  "sessionsEditTitle": "Edit draft session",
+  "sessionsImmutableHint": "Team and primary part type cannot be changed. Additional part types follow the selected samples.",
+  "sessionsDetailEditAction": "Edit session",
+  "sessionsDetailEditSuccess": "Draft session updated.",
+  "sessionsDetailTitle": "Session details",
+  "sessionsDetailDate": "Date",
+  "sessionsDetailTimeLimit": "Time limit",
+  "sessionsDetailSeconds": "{seconds} seconds",
+  "@sessionsDetailSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsDetailSamples": "{count} samples",
+  "@sessionsDetailSamples": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsDetailParticipants": "{count} participants",
+  "@sessionsDetailParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsDetailAnswerKey": "Answer key",
+  "sessionsDetailComplete": "Complete",
+  "sessionsDetailInProgress": "In progress",
+  "sessionsDetailNoSamples": "No samples yet.",
+  "sessionsDetailNoParticipants": "No participants yet.",
+  "sessionsDetailNotFound": "Session not found.",
+  "sessionsDetailStartAction": "Start session",
+  "sessionsDetailStartTitle": "Start this session?",
+  "sessionsDetailStartMessage": "Once started, the samples, participants and time limit can no longer be changed.",
+  "sessionsDetailStartSuccess": "Session started.",
+  "sessionsDetailDeleteAction": "Delete session",
+  "sessionsDetailDeleteTitle": "Delete this session?",
+  "sessionsDetailDeleteMessage": "The draft session will be permanently deleted.",
+  "outcomeAnswered": "Answered",
+  "outcomeTimedOut": "Timed out",
+  "outcomeUnknown": "Unrecognized outcome",
+  "resultsPageTitle": "Inspection results",
+  "resultsOpenAction": "View results",
+  "resultsEmpty": "No stored results yet. A draft or not-yet-started session has no results.",
+  "resultsNoResults": "This participant has no stored results.",
+  "resultsStoredCount": "{count} stored results",
+  "@resultsStoredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsTimedOutCount": "{count} timed out",
+  "@resultsTimedOutCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsVerdict": "Verdict",
+  "resultsResponseTime": "Response time",
+  "resultsAnsweredAt": "Answered at",
+  "resultsResponseTimeValue": "{seconds} s",
+  "@resultsResponseTimeValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectionRunTitle": "Inspection",
+  "inspectionRunPreparing": "Preparing inspection...",
+  "inspectionRunLoadFailed": "Inspection could not be loaded",
+  "inspectionRunProgress": "{answered} of {total} samples answered",
+  "@inspectionRunProgress": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inspectionRunSamplePosition": "Sample {position} of {total}",
+  "@inspectionRunSamplePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inspectionRunSamplePositionOnly": "Sample {position}",
+  "@inspectionRunSamplePositionOnly": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "inspectionRunElapsed": "Response time {seconds} s",
+  "@inspectionRunElapsed": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectionRunRemaining": "Time left {seconds} s",
+  "@inspectionRunRemaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectionRunAnswerPrompt": "Decide the inspection result for this sample.",
+  "inspectionRunTimeLimitNote": "When the time limit is reached, the sample is automatically recorded as timed out.",
+  "inspectionRunSaving": "Saving answer...",
+  "inspectionRunSubmitFailed": "The answer was not stored. Resend the same answer or reload the sample.",
+  "inspectionRunRetrySubmit": "Resend",
+  "inspectionRunReload": "Reload sample",
+  "inspectionRunFinishedTitle": "Inspection complete",
+  "inspectionRunFinishedMessage": "Every sample has been answered and stored.",
+  "inspectionRunClosedTitle": "No more samples",
+  "inspectionRunClosedMessage": "The session is finished or closed. New samples cannot be answered.",
+  "inspectionRunOpenResults": "View my results",
+  "inspectionRunStartAction": "Start inspection",
+  "sessionsDetailDeleteSuccess": "Session deleted.",
+  "usersImportAction": "Import users",
+  "usersImportTitle": "Import users",
+  "usersImportSubtitle": "Choose a CSV or XLSX file to review changes before applying them.",
+  "usersImportTemplateTitle": "Download template",
+  "usersImportTemplateSubtitle": "Download an empty template, then fill it with user data.",
+  "usersImportTemplateFormatXlsx": "Excel (.xlsx)",
+  "usersImportTemplateFormatCsv": "CSV (.csv)",
+  "usersImportTemplateDownload": "Download template",
+  "usersImportTemplateLoading": "Downloading template...",
+  "usersImportTemplateOpened": "Template opened: {fileName}",
+  "@usersImportTemplateOpened": {"placeholders": {"fileName": {"type": "String"}}},
+  "usersImportPickFile": "Choose file",
+  "usersImportSelectedFile": "File: {fileName}",
+  "@usersImportSelectedFile": {"placeholders": {"fileName": {"type": "String"}}},
+  "usersImportPreviewAction": "Review",
+  "usersImportPreviewLoading": "Preparing review...",
+  "usersImportPreviewTitle": "Import review",
+  "usersImportExpiresAt": "Valid until {time}",
+  "@usersImportExpiresAt": {"placeholders": {"time": {"type": "String"}}},
+  "usersImportCounts": "Create {create}, update {update}, skip {skip}",
+  "@usersImportCounts": {"placeholders": {"create": {"type": "int"}, "update": {"type": "int"}, "skip": {"type": "int"}}},
+  "usersImportRow": "Row {row}",
+  "@usersImportRow": {"placeholders": {"row": {"type": "int"}}},
+  "usersImportActionCreate": "Create",
+  "usersImportActionUpdate": "Update",
+  "usersImportActionSkip": "Skip",
+  "usersImportActionCreated": "Created",
+  "usersImportActionUpdated": "Updated",
+  "usersImportActionReset": "Password reset",
+  "usersImportActionSkipped": "Skipped",
+  "usersImportConfirm": "Apply import",
+  "usersImportConfirming": "Applying import...",
+  "usersImportConfirmTitle": "Import results",
+  "usersImportConfirmCounts": "Created {created}, updated {updated}, reset {reset}, skipped {skipped}",
+  "@usersImportConfirmCounts": {"placeholders": {"created": {"type": "int"}, "updated": {"type": "int"}, "reset": {"type": "int"}, "skipped": {"type": "int"}}},
+  "usersImportTemporaryPassword": "Temporary password: {password}",
+  "@usersImportTemporaryPassword": {"placeholders": {"password": {"type": "String"}}},
+  "usersImportCopyPassword": "Copy password",
+  "usersImportPasswordNotice": "The temporary password is shown once. Copy it now.",
+  "usersImportClose": "Close",
+  "usersImportInvalidFile": "Choose a CSV or XLSX file.",
+  "usersImportSuccess": "Import applied.",
+  "usersImportIssueEmployeeCodeRequired": "Employee code is required.",
+  "usersImportIssueEmployeeCodeTooLong": "Employee code is too long.",
+  "usersImportIssueNameRequired": "Name is required.",
+  "usersImportIssueNameTooLong": "Name is too long.",
+  "usersImportIssueResetPasswordInvalid": "The reset password value is invalid.",
+  "usersImportIssueTeamNotFound": "Team not found.",
+  "usersImportIssueTeamNameAmbiguous": "The team name is not unique.",
+  "usersImportIssueDuplicateInFile": "Duplicate employee code in the file.",
+  "usersImportIssueEmployeeCodeDeleted": "This employee code cannot be reused.",
+  "reportExportAction": "Export evaluation",
+  "reportExportTitle": "Export evaluation",
+  "reportExportFormatLabel": "Format",
+  "reportExportFormatXlsx": "XLSX",
+  "reportExportFormatCsv": "CSV",
+  "reportExportQueue": "Create file",
+  "reportExportQueueing": "Creating file...",
+  "reportExportQueued": "The file is being created.",
+  "reportExportStatusPending": "Pending",
+  "reportExportStatusProcessing": "Processing",
+  "reportExportStatusCompleted": "Completed",
+  "reportExportStatusFailed": "Failed",
+  "reportExportFileName": "File name: {fileName}",
+  "@reportExportFileName": {"placeholders": {"fileName": {"type": "String"}}},
+  "reportExportOpen": "Open file",
+  "reportExportRefresh": "Refresh status",
+  "reportExportUnavailable": "The file is not available yet.",
+  "reportExportFailed": "Export failed. Try again.",
+  "reportExportUnknownStatus": "Unknown status",
+  "reportExportPollingStopped": "Status checks stopped after the polling limit. Use \"Refresh status\" to try again.",
+  "agreementJudgement": "Judgement"
 }

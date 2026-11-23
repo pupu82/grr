@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:grr/api/master_data_api.dart';
+import 'package:grr/constants/app_enums.dart';
 import 'package:grr/model/master_data/master_data_requests.dart';
 import 'package:grr/model/master_data/part_type.dart';
 import 'package:grr/model/master_data/plant.dart';
@@ -42,11 +43,17 @@ class FakeMasterDataApi extends MasterDataApi {
   AppException? listError;
 
   final List<String?> plantSearches = <String?>[];
+  final List<String?> plantCodeFilters = <String?>[];
+  final List<bool?> plantActiveFilters = <bool?>[];
   final List<String?> partTypeSearches = <String?>[];
+  final List<String?> partTypeNameFilters = <String?>[];
   final List<String?> teamSearches = <String?>[];
-  final List<int?> teamPlantFilters = <int?>[];
+  final List<String?> teamNameFilters = <String?>[];
+  final List<List<int>?> teamPlantFilters = <List<int>?>[];
   final List<String?> sampleSearches = <String?>[];
-  final List<int?> samplePartTypeFilters = <int?>[];
+  final List<String?> sampleCodeFilters = <String?>[];
+  final List<Verdict?> sampleAnswerKeyFilters = <Verdict?>[];
+  final List<List<int>?> samplePartTypeFilters = <List<int>?>[];
   final List<int> keyHistorySampleIds = <int>[];
 
   final List<int> plantPages = <int>[];
@@ -58,57 +65,93 @@ class FakeMasterDataApi extends MasterDataApi {
   int _nextId = 1000;
 
   @override
-  Future<PagedList<Plant>> listPlants({String? search, int page = 1}) async {
+  Future<PagedList<Plant>> listPlants({
+    String? search,
+    String? code,
+    bool? isActive,
+    int page = 1,
+  }) async {
     plantSearches.add(search);
+    plantCodeFilters.add(code);
+    plantActiveFilters.add(isActive);
     plantPages.add(page);
     _throwIfNeeded();
-    return _pageOf(plants, page);
+    final filtered = plants
+        .where(
+          (plant) =>
+              (code == null || plant.code.contains(code)) &&
+              (isActive == null || plant.isActive == isActive),
+        )
+        .toList(growable: false);
+    return _pageOf(filtered, page);
   }
 
   @override
   Future<PagedList<PartType>> listPartTypes({
     String? search,
+    String? name,
     int page = 1,
   }) async {
     partTypeSearches.add(search);
+    partTypeNameFilters.add(name);
     partTypePages.add(page);
     _throwIfNeeded();
-    return _pageOf(partTypes, page);
+    final filtered = name == null
+        ? partTypes
+        : partTypes
+              .where((partType) => partType.name.contains(name))
+              .toList(growable: false);
+    return _pageOf(filtered, page);
   }
 
   @override
   Future<PagedList<Team>> listTeams({
     String? search,
-    int? plantId,
+    String? name,
+    List<int>? plantIds,
     int page = 1,
   }) async {
     teamSearches.add(search);
-    teamPlantFilters.add(plantId);
+    teamNameFilters.add(name);
+    teamPlantFilters.add(plantIds);
     teamPages.add(page);
     _throwIfNeeded();
-    final filtered = plantId == null
-        ? teams
-        : teams
-              .where((team) => team.plantId == plantId)
-              .toList(growable: false);
+    final ids = plantIds == null || plantIds.isEmpty ? null : plantIds.toSet();
+    final filtered = teams
+        .where(
+          (team) =>
+              (name == null || team.name.contains(name)) &&
+              (ids == null || ids.contains(team.plantId)),
+        )
+        .toList(growable: false);
     return _pageOf(filtered, page);
   }
 
   @override
   Future<PagedList<Sample>> listSamples({
     String? search,
-    int? partTypeId,
+    String? code,
+    Verdict? answerKey,
+    List<int>? partTypeIds,
     int page = 1,
   }) async {
     sampleSearches.add(search);
-    samplePartTypeFilters.add(partTypeId);
+    sampleCodeFilters.add(code);
+    sampleAnswerKeyFilters.add(answerKey);
+    samplePartTypeFilters.add(partTypeIds);
     samplePages.add(page);
     _throwIfNeeded();
-    final filtered = partTypeId == null
-        ? samples
-        : samples
-              .where((sample) => sample.partTypeId == partTypeId)
-              .toList(growable: false);
+    final ids = partTypeIds == null || partTypeIds.isEmpty
+        ? null
+        : partTypeIds.toSet();
+    final filtered = samples
+        .where(
+          (sample) =>
+              (code == null || sample.code.contains(code)) &&
+              (answerKey == null || sample.answerKey == answerKey) &&
+              (ids == null || ids.contains(sample.partTypeId)),
+        )
+        .toList(growable: false);
     return _pageOf(filtered, page);
   }
 

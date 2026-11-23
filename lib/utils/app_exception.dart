@@ -40,6 +40,7 @@ class AppException implements Exception {
     this.statusCode,
     this.fieldErrors = const <String, String>{},
     this.detail,
+    this.retryAfterSeconds,
   });
 
   final AppExceptionKind kind;
@@ -54,6 +55,12 @@ class AppException implements Exception {
 
   /// Diagnostic context. Never rendered in the UI.
   final String? detail;
+
+  /// Delta-seconds from the backend `Retry-After` header on a 429 response.
+  ///
+  /// Kept as a number so the UI can localize a "wait N seconds" message. The
+  /// raw header is never shown to the user.
+  final int? retryAfterSeconds;
 
   bool get isUnauthorized => kind == AppExceptionKind.unauthorized;
 

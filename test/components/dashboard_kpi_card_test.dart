@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grr/components/common/app_skeleton.dart';
 import 'package:grr/components/dashboard/dashboard_kpi_card.dart';
 
 Widget _grid({required double width}) {
@@ -64,6 +65,27 @@ void main() {
       tester.getTopLeft(cards.at(2)).dy,
       greaterThan(tester.getTopLeft(cards.at(1)).dy),
     );
+  });
+
+  testWidgets('uses a skeleton for the value while loading', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 360,
+            child: DashboardKpiCard(
+              icon: Icons.layers_outlined,
+              label: 'Total sessions',
+              value: '7',
+              isLoading: true,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(AppSkeleton), findsOneWidget);
+    expect(find.text('7'), findsNothing);
   });
 
   testWidgets('fits a long caption and badge without overflowing', (

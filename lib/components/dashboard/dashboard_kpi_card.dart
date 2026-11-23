@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../common/app_skeleton.dart';
 
 /// A single KPI tile used by the role dashboards.
 ///
@@ -73,7 +74,7 @@ class DashboardKpiCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               if (isLoading)
-                _ValuePlaceholder(color: palette.border)
+                const AppSkeleton(width: 80, height: 30)
               else
                 Semantics(
                   label: '$label: $value',
@@ -167,24 +168,6 @@ class DashboardKpiGrid extends StatelessWidget {
 
         return Column(children: rows);
       },
-    );
-  }
-}
-
-class _ValuePlaceholder extends StatelessWidget {
-  const _ValuePlaceholder({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 30,
-      width: 80,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
     );
   }
 }

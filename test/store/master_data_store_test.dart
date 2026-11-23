@@ -1,16 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grr/api/master_data_api.dart';
+import 'package:grr/constants/app_enums.dart';
 import 'package:grr/model/master_data/master_data_requests.dart';
+import 'package:grr/model/master_data/part_type.dart';
 import 'package:grr/model/master_data/plant.dart';
 import 'package:grr/model/master_data/sample.dart';
 import 'package:grr/model/master_data/sample_key_history.dart';
 import 'package:grr/model/master_data/team.dart';
+import 'package:grr/model/pagination.dart';
 import 'package:grr/store/master_data/master_data_store.dart';
 import 'package:grr/utils/app_exception.dart';
 
 import '../helpers/master_data_fakes.dart';
 
 FakeMasterDataApi _api() {
-  return FakeMasterDataApi(
+  return _FilterRecordingApi(
     plants: const [
       Plant(id: 1, code: 'PLT-01', name: 'Cikarang'),
       Plant(id: 2, code: 'PLT-02', name: 'Karawang'),
@@ -24,6 +28,79 @@ FakeMasterDataApi _api() {
     keyHistories: const [SampleKeyHistory(id: 1, sampleId: 1)],
   );
 }
+
+/// Records the typed filters of multi-value requests while reusing the
+/// in-memory fake for the returned rows.
+class _FilterRecordingApi extends FakeMasterDataApi {
+  _FilterRecordingApi({
+    super.plants,
+    super.partTypes,
+    super.teams,
+    super.samples,
+    super.keyHistories,
+  });
+
+  final List<MasterDataListFilters> plantRequests = <MasterDataListFilters>[];
+  final List<MasterDataListFilters> partTypeRequests =
+      <MasterDataListFilters>[];
+  final List<MasterDataListFilters> teamRequests = <MasterDataListFilters>[];
+  final List<MasterDataListFilters> sampleRequests = <MasterDataListFilters>[];
+
+  @override
+  Future<PagedList<Plant>> listPlantsWithFilters(
+    MasterDataListFilters filters,
+  ) async {
+    plantRequests.add(filters);
+    return listPlants(
+      search: _first(filters.search),
+      code: _first(filters.code),
+      isActive: _first(filters.isActive),
+      page: filters.page,
+    );
+  }
+
+  @override
+  Future<PagedList<PartType>> listPartTypesWithFilters(
+    MasterDataListFilters filters,
+  ) async {
+    partTypeRequests.add(filters);
+    return listPartTypes(
+      search: _first(filters.search),
+      name: _first(filters.name),
+      page: filters.page,
+    );
+  }
+
+  @override
+  Future<PagedList<Team>> listTeamsWithFilters(
+    MasterDataListFilters filters,
+  ) async {
+    teamRequests.add(filters);
+    return listTeams(
+      search: _first(filters.search),
+      name: _first(filters.name),
+      plantIds: filters.plantIds,
+      page: filters.page,
+    );
+  }
+
+  @override
+  Future<PagedList<Sample>> listSamplesWithFilters(
+    MasterDataListFilters filters,
+  ) async {
+    sampleRequests.add(filters);
+    return listSamples(
+      search: _first(filters.search),
+      code: _first(filters.code),
+      answerKey: _first(filters.answerKey),
+      partTypeIds: filters.partTypeIds,
+      page: filters.page,
+    );
+  }
+}
+
+T? _first<T>(List<T>? values) =>
+    values == null || values.isEmpty ? null : values.first;
 
 void main() {
   test('loads the selected section only once', () async {
@@ -79,24 +156,209 @@ void main() {
     expect(api.plantPages, <int>[1, 2]);
   });
 
-  test('forwards the plant filter to the team request', () async {
-    final api = _api();
+  test('forwards code and active filters to the plant request', () async {
+    final api = FakeMasterDataApi(
+      plants: const [
+        Plant(id: 1, code: 'PLT-01', name: 'Cikarang'),
+        Plant(id: 2, code: 'PLT-02', name: 'Karawang', isActive: false),
+      ],
+    );
     final store = MasterDataStore(api: api);
 
-    await store.setTeamPlantFilter(2);
+    await store.setPlantCodeFilter('  PLT-02  ');
+    await store.setPlantIsActiveFilter(false);
 
-    expect(store.teamPlantFilterId, 2);
-    expect(api.teamPlantFilters.last, 2);
+    expect(store.plantCodeFilter, 'PLT-02');
+    expect(store.plantIsActiveFilter, isFalse);
+    expect(api.plantCodeFilters.last, 'PLT-02');
+    expect(api.plantActiveFilters.last, isFalse);
+    expect(store.plants, hasLength(1));
   });
 
-  test('forwards the part type filter to the sample request', () async {
+  test('forwards the name filter to the part type request', () async {
+    final api = FakeMasterDataApi(
+      partTypes: const [
+        PartType(id: 1, name: 'Upper'),
+        PartType(id: 2, name: 'Bracket'),
+      ],
+    );
+    final store = MasterDataStore(api: api);
+
+    await store.setPartTypeNameFilter('Upper');
+
+    expect(store.partTypeNameFilter, 'Upper');
+    expect(api.partTypeNameFilters.last, 'Upper');
+    expect(store.partTypes, hasLength(1));
+  });
+
+  test('forwards several plant ids to the team request', () async {
     final api = _api();
     final store = MasterDataStore(api: api);
 
-    await store.setSamplePartTypeFilter(3);
+    await store.toggleTeamPlantFilter(1);
+    await store.toggleTeamPlantFilter(2);
 
-    expect(store.samplePartTypeFilterId, 3);
-    expect(api.samplePartTypeFilters.last, 3);
+    expect(store.teamPlantFilterIds, <int>{1, 2});
+    expect(api.teamPlantFilters.last, <int>[1, 2]);
+    expect(store.teams, hasLength(2));
+
+    await store.toggleTeamPlantFilter(1);
+    expect(api.teamPlantFilters.last, <int>[2]);
+    expect(store.teams, hasLength(1));
+
+    await store.clearTeamPlantFilter();
+    expect(store.teamPlantFilterIds, isEmpty);
+    expect(api.teamPlantFilters.last, isNull);
+    expect(store.teams, hasLength(2));
+  });
+
+  test('forwards sample code and answer key filters', () async {
+    final api = FakeMasterDataApi(
+      samples: const [
+        Sample(id: 1, code: 'SMP-01', partTypeId: 3, answerKey: Verdict.good),
+        Sample(id: 2, code: 'SMP-02', partTypeId: 4, answerKey: Verdict.defect),
+      ],
+    );
+    final store = MasterDataStore(api: api);
+
+    await store.setSampleCodeFilter('SMP-02');
+    await store.setSampleAnswerKeyFilter(Verdict.defect);
+
+    expect(store.sampleCodeFilter, 'SMP-02');
+    expect(store.sampleAnswerKeyFilter, Verdict.defect);
+    expect(api.sampleCodeFilters.last, 'SMP-02');
+    expect(api.sampleAnswerKeyFilters.last, Verdict.defect);
+    expect(store.samples, hasLength(1));
+  });
+
+  test('forwards several part type ids to the sample request', () async {
+    final api = _FilterRecordingApi(
+      samples: const [
+        Sample(id: 1, code: 'SMP-01', partTypeId: 3),
+        Sample(id: 2, code: 'SMP-02', partTypeId: 4),
+      ],
+    );
+    final store = MasterDataStore(api: api);
+
+    await store.toggleSamplePartTypeFilter(3);
+    await store.toggleSamplePartTypeFilter(4);
+
+    expect(store.samplePartTypeFilterIds, <int>{3, 4});
+    expect(api.samplePartTypeFilters.last, <int>[3, 4]);
+    expect(store.samples, hasLength(2));
+
+    await store.clearSamplePartTypeFilter();
+    expect(api.samplePartTypeFilters.last, isNull);
+  });
+
+  test(
+    'keeps several plant codes and active states in the filter state',
+    () async {
+      final api = _FilterRecordingApi();
+      final store = MasterDataStore(api: api);
+
+      await store.setPlantCodeFilters(const <String>[' PLT-01 ', 'PLT-02']);
+      await store.setPlantIsActiveFilters(const <bool>[true, false]);
+
+      expect(store.plantCodeFilters, <String>['PLT-01', 'PLT-02']);
+      expect(store.plantIsActiveFilters, <bool>[true, false]);
+      // Scalar accessors stay available for existing single-value callers.
+      expect(store.plantCodeFilter, 'PLT-01');
+      expect(store.plantIsActiveFilter, isTrue);
+      expect(api.plantRequests.last.code, <String>['PLT-01', 'PLT-02']);
+      expect(api.plantRequests.last.isActive, <bool>[true, false]);
+
+      await store.togglePlantCodeFilter('PLT-01');
+      await store.togglePlantIsActiveFilter(true);
+
+      expect(store.plantCodeFilters, <String>['PLT-02']);
+      expect(store.plantIsActiveFilters, <bool>[false]);
+    },
+  );
+
+  test('forwards several part type and team names to the requests', () async {
+    final api = _FilterRecordingApi();
+    final store = MasterDataStore(api: api);
+
+    await store.setPartTypeNameFilters(const <String>['Upper', 'Bracket']);
+    await store.setTeamNameFilters(const <String>['Line A', 'Line B']);
+
+    expect(api.partTypeRequests.last.name, <String>['Upper', 'Bracket']);
+    expect(api.teamRequests.last.name, <String>['Line A', 'Line B']);
+  });
+
+  test(
+    'forwards several sample codes and answer keys to the request',
+    () async {
+      final api = _FilterRecordingApi();
+      final store = MasterDataStore(api: api);
+
+      await store.setSampleCodeFilters(const <String>['SMP-01', 'SMP-02']);
+      await store.toggleSampleAnswerKeyFilter(Verdict.good);
+      await store.toggleSampleAnswerKeyFilter(Verdict.defect);
+
+      expect(store.sampleCodeFilters, <String>['SMP-01', 'SMP-02']);
+      expect(store.sampleAnswerKeyFilters, <Verdict>[
+        Verdict.good,
+        Verdict.defect,
+      ]);
+      expect(api.sampleRequests.last.code, <String>['SMP-01', 'SMP-02']);
+      expect(api.sampleRequests.last.answerKey, <Verdict>[
+        Verdict.good,
+        Verdict.defect,
+      ]);
+
+      await store.toggleSampleAnswerKeyFilter(Verdict.good);
+      expect(store.sampleAnswerKeyFilters, <Verdict>[Verdict.defect]);
+    },
+  );
+
+  test('single-value filters keep the scalar path', () async {
+    final api = _FilterRecordingApi();
+    final store = MasterDataStore(api: api);
+
+    await store.setPlantCodeFilter('PLT-01');
+    await store.setPlantIsActiveFilter(false);
+
+    expect(api.plantRequests.last.hasArrays, isFalse);
+    expect(api.plantRequests.last.code, <String>['PLT-01']);
+    expect(api.plantRequests.last.isActive, <bool>[false]);
+  });
+
+  test('picker ignores a leftover part type filter and reloads', () async {
+    final api = FakeMasterDataApi(
+      samples: const [
+        Sample(id: 1, code: 'SMP-01', partTypeId: 3),
+        Sample(id: 2, code: 'SMP-02', partTypeId: 4),
+      ],
+    );
+    final store = MasterDataStore(api: api);
+
+    // Master Data left a part-type filter behind.
+    await store.toggleSamplePartTypeFilter(3);
+    expect(store.samples, hasLength(1));
+
+    await store.ensureSectionLoaded(MasterDataSection.samples);
+
+    expect(api.samplePartTypeFilters.last, isNull);
+    expect(store.samples, hasLength(2));
+
+    // A second picker open reuses the complete list.
+    await store.ensureSectionLoaded(MasterDataSection.samples);
+    expect(api.samplePartTypeFilters, hasLength(2));
+  });
+
+  test('picker ignores a leftover plant filter', () async {
+    final api = _api();
+    final store = MasterDataStore(api: api);
+
+    await store.toggleTeamPlantFilter(1);
+    expect(store.teams, hasLength(1));
+
+    await store.ensureSectionLoaded(MasterDataSection.teams);
+
+    expect(api.teamPlantFilters.last, isNull);
+    expect(store.teams, hasLength(2));
   });
 
   test('exposes an explicit error state', () async {
@@ -264,13 +526,19 @@ void main() {
     final api = _api();
     final store = MasterDataStore(api: api);
     await store.selectSection(MasterDataSection.teams);
-    await store.setTeamPlantFilter(2);
+    await store.toggleTeamPlantFilter(2);
 
     store.clear();
 
     expect(store.section, MasterDataSection.plants);
     expect(store.search, isEmpty);
-    expect(store.teamPlantFilterId, isNull);
+    expect(store.teamPlantFilterIds, isEmpty);
+    expect(store.plantCodeFilter, isNull);
+    expect(store.plantCodeFilters, isEmpty);
+    expect(store.plantIsActiveFilters, isEmpty);
+    expect(store.sampleCodeFilters, isEmpty);
+    expect(store.sampleAnswerKeyFilter, isNull);
+    expect(store.sampleAnswerKeyFilters, isEmpty);
     expect(store.plants, isEmpty);
     expect(store.teams, isEmpty);
     expect(store.status, MasterDataStatus.idle);

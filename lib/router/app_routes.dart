@@ -19,6 +19,9 @@ abstract final class AppRoutes {
   /// Admin-only user management.
   static const String users = '/users';
 
+  /// Admin-only read-only activity log.
+  static const String activityLogs = '/activity-logs';
+
   /// Password change. Forced by the gate while `must_change_password` is true.
   static const String changePassword = '/change-password';
 
@@ -27,6 +30,14 @@ abstract final class AppRoutes {
   /// Reads a session evaluation UUID from a path like `/sessions/<uuid>/evaluation`.
   static String sessionEvaluation(String sessionId) =>
       '/sessions/${Uri.encodeComponent(sessionId)}/evaluation';
+
+  /// Reads stored results from a path like `/sessions/<uuid>/results`.
+  static String sessionResults(String sessionId) =>
+      '/sessions/${Uri.encodeComponent(sessionId)}/results';
+
+  /// Inspector run flow for a path like `/sessions/<uuid>/run`.
+  static String sessionRun(String sessionId) =>
+      '/sessions/${Uri.encodeComponent(sessionId)}/run';
 
   /// Quick start: navigate to a new session creation flow.
   static const String quickStart = '/quick-start';

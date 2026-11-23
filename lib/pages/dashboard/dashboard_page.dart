@@ -8,14 +8,21 @@ import '../../components/common/brand_backdrop.dart';
 import '../../components/common/brand_hero.dart';
 import '../../components/common/brand_panel.dart';
 import '../../components/common/brand_top_bar.dart';
+import '../../components/common/theme_toggle.dart';
 import '../../constants/app_enums.dart';
 import '../../generated/localization/app_localizations.dart';
 import '../../model/user/user.dart';
 import '../../router/app_routes.dart';
+import '../../store/activity_log/activity_logs_store.dart';
 import '../../store/auth/auth_store.dart';
 import '../../store/master_data/master_data_store.dart';
+import '../../store/reports/report_export_store.dart';
 import '../../store/sessions/dashboard_metrics_store.dart';
 import '../../store/sessions/dashboard_sessions_store.dart';
+import '../../store/sessions/session_detail_store.dart';
+import '../../store/sessions/session_evaluation_store.dart';
+import '../../store/sessions/session_results_store.dart';
+import '../../store/users/user_import_store.dart';
 import '../../store/users/users_store.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/localized_labels.dart';
@@ -28,8 +35,9 @@ import 'sessions_tab.dart';
 
 /// Tabs hosted by the dashboard shell.
 ///
-/// Core navigation lives in the bottom [GNav]. Master data is only part of the
-/// admin tab set; Manager and Inspector keep the dashboard and session tabs.
+/// Core navigation lives in the bottom [GNav]. Master data is available to
+/// Admin and Manager; Manager sees it read-only. Inspector keeps only the
+/// dashboard and session tabs.
 enum _DashboardTab { dashboard, sessions, masterData }
 
 /// Landing screen for authenticated users.
@@ -47,7 +55,27 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final PageController _pageController = PageController();
   int _tabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Refresh the stored profile once so a role/status change made by an admin
+    // is reflected without waiting for the next login. Never block the first
+    // frame on this network call.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(context.read<AuthStore>().refreshCurrentUser());
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +93,18 @@ class _DashboardPageState extends State<DashboardPage> {
         selectedSection: tab == _DashboardTab.masterData
             ? context.watch<MasterDataStore>().section
             : null,
-        onSelectMasterData: user?.role == UserRole.admin
+        onSelectMasterData:
+            user?.role == UserRole.admin || user?.role == UserRole.manager
             ? _selectMasterData
             : null,
         onOpenUsers: user?.role == UserRole.admin
             ? () => Navigator.of(context).pushNamed(AppRoutes.users)
+            : null,
+        onOpenActivityLogs: user?.role == UserRole.admin
+            ? () => Navigator.of(context).pushNamed(AppRoutes.activityLogs)
+            : null,
+        onCreateSession: user?.role == UserRole.admin
+            ? _openCreateSession
             : null,
         onOpenSettings: () =>
             Navigator.of(context).pushNamed(AppRoutes.settings),
@@ -79,48 +114,62 @@ class _DashboardPageState extends State<DashboardPage> {
       body: BrandBackdrop(
         child: SafeArea(
           bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 24, 0),
-                child: BrandTopBar(
-                  leading: IconButton(
-                    tooltip: l10n.dashboardOpenMenu,
-                    onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                    icon: const Icon(Icons.menu_rounded, color: Colors.white),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-                child: BrandHero(
-                  eyebrow: _eyebrow(l10n, tab),
-                  title: _title(l10n, user, tab),
-                  subtitle: _subtitle(l10n, tab),
-                  child: tab == _DashboardTab.dashboard
-                      ? _IdentityChips(user: user)
-                      : null,
-                ),
-              ),
-              Expanded(
-                child: BrandPanel(
-                  child: IndexedStack(
-                    index: index,
-                    children: [
-                      for (final item in tabs) _buildTabContent(item, user),
-                    ],
-                  ),
+          child: NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 24, 0),
+                      child: BrandTopBar(
+                        showBrandIdentity: false,
+                        showLanguageSelector: false,
+                        leading: IconButton(
+                          tooltip: l10n.dashboardOpenMenu,
+                          onPressed: () =>
+                              _scaffoldKey.currentState?.openDrawer(),
+                          icon: const Icon(
+                            Icons.menu_rounded,
+                            color: Colors.white,
+                          ),
+                        ),
+                        trailing: const <Widget>[
+                          ThemeToggle(isDarkBackground: true),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                      child: BrandHero(
+                        eyebrow: _eyebrow(l10n, tab),
+                        title: _title(l10n, user, tab),
+                        subtitle: _subtitle(l10n, tab),
+                        child: tab == _DashboardTab.dashboard
+                            ? _IdentityChips(user: user)
+                            : null,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
+            body: PageView(
+              controller: _pageController,
+              physics: const NeverScrollableScrollPhysics(),
+              onPageChanged: (value) => setState(() => _tabIndex = value),
+              children: [
+                for (final item in tabs)
+                  BrandPanel(child: _buildTabContent(item, user)),
+              ],
+            ),
           ),
         ),
       ),
       bottomNavigationBar: _DashboardNavBar(
         tabs: tabs,
         selectedIndex: index,
-        onTabChange: (value) => setState(() => _tabIndex = value),
+        onTabChange: _selectTab,
       ),
     );
   }
@@ -132,12 +181,14 @@ class _DashboardPageState extends State<DashboardPage> {
         user: user,
         sessionsStore: context.read<DashboardSessionsStore>(),
       ),
-      _DashboardTab.masterData => const MasterDataPage(),
+      _DashboardTab.masterData => MasterDataPage(
+        readOnly: user?.role != UserRole.admin,
+      ),
     };
   }
 
   List<_DashboardTab> _tabsFor(User? user) {
-    if (user?.role == UserRole.admin) {
+    if (user?.role == UserRole.admin || user?.role == UserRole.manager) {
       return const [
         _DashboardTab.dashboard,
         _DashboardTab.sessions,
@@ -152,14 +203,52 @@ class _DashboardPageState extends State<DashboardPage> {
     return tabs[_tabIndex >= tabs.length ? 0 : _tabIndex];
   }
 
+  void _selectTab(int index) {
+    final tabs = _tabsFor(context.read<AuthStore>().user);
+    if (index < 0 || index >= tabs.length || index == _tabIndex) {
+      return;
+    }
+    setState(() => _tabIndex = index);
+    _pageController.jumpToPage(index);
+  }
+
   void _selectMasterData(MasterDataSection section) {
     final tabs = _tabsFor(context.read<AuthStore>().user);
     final index = tabs.indexOf(_DashboardTab.masterData);
     if (index < 0) {
       return;
     }
-    setState(() => _tabIndex = index);
+    _selectTab(index);
     unawaited(context.read<MasterDataStore>().selectSection(section));
+  }
+
+  /// Opens the create flow from the sidebar, then the new session detail.
+  ///
+  /// The sessions tab is selected first so the refreshed list is visible when
+  /// the detail page is closed.
+  Future<void> _openCreateSession() async {
+    final tabs = _tabsFor(context.read<AuthStore>().user);
+    final index = tabs.indexOf(_DashboardTab.sessions);
+    if (index >= 0) {
+      _selectTab(index);
+    }
+
+    // The router builds untyped MaterialPageRoutes, so push without a type
+    // argument and cast the popped value instead. pushNamed<String> makes the
+    // Navigator cast the route itself and fails at runtime.
+    final createdId = await Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.sessionCreate) as String?;
+    if (!mounted) {
+      return;
+    }
+    if (createdId != null) {
+      await Navigator.of(context).pushNamed(AppRoutes.sessionDetail(createdId));
+    }
+    if (!mounted) {
+      return;
+    }
+    await context.read<DashboardSessionsStore>().refresh();
   }
 
   Future<void> _refresh() {
@@ -171,8 +260,18 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Future<void> _logout() async {
+    // Every user-scoped store is cleared before the token is discarded so no
+    // data from the previous account survives the next login.
     context.read<MasterDataStore>().clear();
     context.read<UsersStore>().clear();
+    context.read<UserImportStore>().clear();
+    context.read<ReportExportStore>().clear();
+    context.read<ActivityLogsStore>().clear();
+    context.read<DashboardSessionsStore>().clear();
+    context.read<DashboardMetricsStore>().clear();
+    context.read<SessionDetailStore>().clear();
+    context.read<SessionEvaluationStore>().clear();
+    context.read<SessionResultsStore>().clear();
     await context.read<AuthStore>().logout();
   }
 

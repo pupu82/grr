@@ -39,6 +39,14 @@ class UsersStore extends ChangeNotifier {
   bool _isSaving = false;
   final Set<String> _busyUserIds = <String>{};
 
+  /// Every active inspector, loaded for participant pickers.
+  ///
+  /// Kept separate from [users] so loading them never changes the filters or
+  /// the pages the admin already reached in user management.
+  List<User> _activeInspectors = const <User>[];
+  bool _inspectorsLoaded = false;
+  Future<List<User>>? _inspectorsRequest;
+
   UsersStatus get status => _status;
 
   AppException? get error => _error;
@@ -66,6 +74,34 @@ class UsersStore extends ChangeNotifier {
 
   /// Whether an action for [userId] is in flight.
   bool isBusy(String userId) => _busyUserIds.contains(userId);
+
+  /// Active inspectors from every page, for session participant selection.
+  ///
+  /// Empty until [ensureInspectorsLoaded] succeeds.
+  List<User> get activeInspectors => _activeInspectors;
+
+  /// Loads every active inspector once and shares the in-flight request.
+  ///
+  /// Screens that need participant choices call this instead of reading
+  /// [users], because [users] only holds the pages loaded for user management.
+  /// The result is cached until a user mutation invalidates it. Errors are
+  /// rethrown so the caller can localize the backend `code`.
+  Future<List<User>> ensureInspectorsLoaded() {
+    if (_inspectorsLoaded) {
+      return Future<List<User>>.value(_activeInspectors);
+    }
+
+    return _inspectorsRequest ??= _fetchActiveInspectors()
+        .then((inspectors) {
+          _activeInspectors = inspectors;
+          _inspectorsLoaded = true;
+          notifyListeners();
+          return inspectors;
+        })
+        .whenComplete(() {
+          _inspectorsRequest = null;
+        });
+  }
 
   /// Loads the first page unless the list is already loading or loaded.
   Future<void> ensureLoaded() {
@@ -210,6 +246,9 @@ class UsersStore extends ChangeNotifier {
     _roleFilter = null;
     _isSaving = false;
     _busyUserIds.clear();
+    _activeInspectors = const <User>[];
+    _inspectorsLoaded = false;
+    _inspectorsRequest = null;
     notifyListeners();
   }
 
@@ -217,8 +256,16 @@ class UsersStore extends ChangeNotifier {
 
   /// Reloads every page the admin already reached.
   Future<void> _reloadReachedPages() {
+    _invalidateInspectors();
     final pages = _page?.currentPage ?? 1;
     return _loadPages(pages);
+  }
+
+  /// Forgets the inspector cache after a mutation that can change the roster.
+  void _invalidateInspectors() {
+    _activeInspectors = const <User>[];
+    _inspectorsLoaded = false;
+    _inspectorsRequest = null;
   }
 
   Future<void> _loadPages(int pages) async {
@@ -276,6 +323,25 @@ class UsersStore extends ChangeNotifier {
     }
 
     return PagedList<User>(items: List<User>.unmodifiable(users), meta: meta);
+  }
+
+  /// Fetches every page of active inspectors, ignoring the list filters.
+  Future<List<User>> _fetchActiveInspectors() async {
+    final inspectors = <User>[];
+
+    for (var page = 1; page <= _maxPageRequests; page++) {
+      final result = await _api.listUsers(
+        status: AccountStatus.active,
+        role: UserRole.inspector,
+        page: page,
+      );
+      inspectors.addAll(result.items);
+      if (!result.hasMore) {
+        break;
+      }
+    }
+
+    return List<User>.unmodifiable(inspectors);
   }
 
   Future<T> _runUserAction<T>(

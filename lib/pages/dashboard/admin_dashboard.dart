@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../components/dashboard/dashboard_kpi_card.dart';
 import '../../../components/dashboard/dashboard_section_header.dart';
+import '../../../components/dashboard/dashboard_skeleton.dart';
 import '../../../components/dashboard/dashboard_state_card.dart';
 import '../../../constants/app_enums.dart';
 import '../../../generated/localization/app_localizations.dart';
@@ -60,11 +61,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
         .toList(growable: false);
 
     if (store.status == DashboardSessionsStatus.loading && sessions.isEmpty) {
-      return DashboardStateCard(
-        icon: Icons.hourglass_empty,
-        isLoading: true,
-        title: l10n.dashboardLoadingSessions,
-        message: l10n.dashboardLoadingSessionsHint,
+      return DashboardSkeleton.overview(
+        semanticLabel:
+            '${l10n.dashboardLoadingSessions} ${l10n.dashboardLoadingSessionsHint}',
       );
     }
 

@@ -145,6 +145,7 @@ Choose the widget family per interaction type and apply it everywhere. Do not us
 | Lists, cards, buttons, text fields, snack bars, bottom sheets | Material |
 | Confirmation and alert dialogs, action sheets | Cupertino |
 | Pickers (date, time, single selection) | Cupertino |
+| Filter panels | Material modal bottom sheet; keep active filter count visible in the page trigger. |
 | Inspection answer (`good` or `defect`) | Cupertino sliding segmented control, or a radio group. Exactly one answer is selected; never checkboxes. |
 
 - Do not rely on platform-adaptive behavior (`.adaptive` constructors, `Platform` checks) to choose the family. Choose it explicitly. A new interaction type that is not in the table is added to the table in the same change.

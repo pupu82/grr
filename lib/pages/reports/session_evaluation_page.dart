@@ -3,16 +3,18 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../components/buttons/app_button.dart';
+import '../../components/dashboard/dashboard_status_chip.dart';
 import '../../constants/app_enums.dart';
 import '../../generated/localization/app_localizations.dart';
 import '../../model/report/session_agreement.dart';
 import '../../model/report/session_evaluation_result.dart';
-import '../../model/report/session_evaluation_summary.dart';
+import '../../model/report/session_report_summary.dart';
 import '../../store/auth/auth_store.dart';
 import '../../store/sessions/session_evaluation_store.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/error_message.dart';
 import '../../utils/localized_labels.dart';
+import 'report_export_sheet.dart';
 
 /// Read-only evaluation of a completed inspection session.
 ///
@@ -30,13 +32,15 @@ class SessionEvaluationPage extends StatefulWidget {
 
 class _SessionEvaluationPageState extends State<SessionEvaluationPage> {
   bool _forbidden = false;
+  bool _canExport = false;
 
   @override
   void initState() {
     super.initState();
 
     final role = context.read<AuthStore>().user?.role;
-    if (role == UserRole.admin || role == UserRole.manager) {
+    _canExport = role == UserRole.admin || role == UserRole.manager;
+    if (_canExport) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) {
           return;
@@ -48,6 +52,11 @@ class _SessionEvaluationPageState extends State<SessionEvaluationPage> {
       // Do not call the evaluation endpoint for them.
       _forbidden = true;
     }
+  }
+
+  /// Exports are Admin/Manager only. Inspectors never reach this callback.
+  Future<void> _openExportSheet() {
+    return showReportExportSheet(context, sessionId: widget.sessionId);
   }
 
   @override
@@ -74,6 +83,8 @@ class _SessionEvaluationPageState extends State<SessionEvaluationPage> {
                 ),
                 SessionEvaluationStatus.success => _EvaluationContent(
                   result: store.result!,
+                  canExport: _canExport,
+                  onExport: _openExportSheet,
                 ),
               },
       ),
@@ -82,12 +93,19 @@ class _SessionEvaluationPageState extends State<SessionEvaluationPage> {
 }
 
 class _EvaluationContent extends StatelessWidget {
-  const _EvaluationContent({required this.result});
+  const _EvaluationContent({
+    required this.result,
+    required this.canExport,
+    required this.onExport,
+  });
 
   final SessionEvaluationResult result;
+  final bool canExport;
+  final VoidCallback onExport;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final session = result.session;
     final participants = result.participants;
     final hasParticipants = participants.isNotEmpty;
@@ -106,6 +124,23 @@ class _EvaluationContent extends StatelessWidget {
               if (hasParticipants) const SizedBox(height: AppSpacing.lg),
               if (hasParticipants)
                 _ParticipantMetricsTable(participants: participants),
+              if (result.partTypes.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                _PartTypesSection(partTypes: result.partTypes),
+              ],
+              if (canExport) ...[
+                const SizedBox(height: AppSpacing.lg),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppButton(
+                    label: l10n.reportExportAction,
+                    icon: Icons.file_download_outlined,
+                    variant: AppButtonVariant.outline,
+                    expand: false,
+                    onPressed: onExport,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -337,6 +372,92 @@ class _ParticipantMetricsCard extends StatelessWidget {
   }
 }
 
+/// Additive per-part-type breakdown returned by the evaluation endpoint.
+///
+/// Every rate and count comes from the backend. The client only groups them for
+/// display and never derives a part-type judgement or recalculates a metric.
+class _PartTypesSection extends StatelessWidget {
+  const _PartTypesSection({required this.partTypes});
+
+  final List<EvaluationPartType> partTypes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = AppPalette.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.evaluationPartTypesTitle,
+          style: AppTextStyles.sectionTitle.copyWith(
+            color: palette.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        for (final partType in partTypes) ...[
+          _PartTypeEvaluationCard(partType: partType),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+      ],
+    );
+  }
+}
+
+class _PartTypeEvaluationCard extends StatelessWidget {
+  const _PartTypeEvaluationCard({required this.partType});
+
+  final EvaluationPartType partType;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = AppPalette.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                partType.partTypeName ?? l10n.unknownValue,
+                style: AppTextStyles.title.copyWith(color: palette.textPrimary),
+              ),
+            ),
+            if (partType.isPrimary == true) ...[
+              const SizedBox(width: AppSpacing.sm),
+              DashboardStatusChip(
+                label: l10n.evaluationPartTypePrimary,
+                color: palette.accent,
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.xl,
+          runSpacing: AppSpacing.md,
+          children: [
+            _MetaItem(
+              label: l10n.evaluationSamplesCount,
+              value: _formatCount(context, partType.samplesCount),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _AgreementCard(agreement: partType.agreement),
+        if (partType.participants.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          _ParticipantMetricsTable(participants: partType.participants),
+        ],
+      ],
+    );
+  }
+}
+
 class CellBuilder extends StatelessWidget {
   const CellBuilder(
     this.text, {
@@ -375,7 +496,7 @@ class CellBuilder extends StatelessWidget {
 class _SessionCard extends StatelessWidget {
   const _SessionCard({required this.session});
 
-  final SessionEvaluationSummary session;
+  final SessionReportSummary session;
 
   @override
   Widget build(BuildContext context) {
@@ -507,6 +628,11 @@ class _AgreementCard extends StatelessWidget {
                   _ContextChip(
                     label: l10n.evaluationParticipantsCompared,
                     value: _formatCount(context, value.participantsCompared),
+                    palette: palette,
+                  ),
+                  _ContextChip(
+                    label: l10n.agreementJudgement,
+                    value: localizeJudgement(l10n, value.judgement),
                     palette: palette,
                   ),
                 ],

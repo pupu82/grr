@@ -49,6 +49,101 @@ void main() {
       expect(store.sessions.last.status, isNull);
     });
 
+    test('passes all filters to the API and exposes them as state', () async {
+      final requests = <RequestOptions>[];
+      final store = _store((options) async {
+        requests.add(options);
+        return jsonResponse(<String, dynamic>{'data': <Object?>[]});
+      });
+
+      await store.load(status: 'draft', teamId: 4, partTypeId: 9);
+
+      expect(store.statusFilter, 'draft');
+      expect(store.teamIdFilter, 4);
+      expect(store.partTypeIdFilter, 9);
+      expect(requests.single.queryParameters, <String, dynamic>{
+        'status': 'draft',
+        'team_id': 4,
+        'part_type_id': 9,
+      });
+    });
+
+    test('refreshes with every active filter', () async {
+      final requests = <RequestOptions>[];
+      final store = _store((options) async {
+        requests.add(options);
+        return jsonResponse(<String, dynamic>{'data': <Object?>[]});
+      });
+
+      await store.load(status: 'in_progress', teamId: 2, partTypeId: 5);
+      requests.clear();
+
+      await store.refresh();
+
+      expect(requests, hasLength(1));
+      expect(requests.single.queryParameters, <String, dynamic>{
+        'status': 'in_progress',
+        'team_id': 2,
+        'part_type_id': 5,
+      });
+    });
+
+    test('ignores duplicate loads but accepts a changed filter', () async {
+      final firstResponse = Completer<ResponseBody>();
+      final requests = <RequestOptions>[];
+      final store = _store((options) {
+        requests.add(options);
+        if (requests.length == 1) {
+          return firstResponse.future;
+        }
+        return Future<ResponseBody>.value(
+          jsonResponse(<String, dynamic>{'data': <Object?>[]}),
+        );
+      });
+
+      final firstLoad = store.load(status: 'draft', teamId: 1, partTypeId: 2);
+      final duplicateLoad = store.load(
+        status: 'draft',
+        teamId: 1,
+        partTypeId: 2,
+      );
+      final changedLoad = store.load(status: 'draft', teamId: 3, partTypeId: 2);
+
+      firstResponse.complete(
+        jsonResponse(<String, dynamic>{'data': <Object?>[]}),
+      );
+      await Future.wait(<Future<void>>[firstLoad, duplicateLoad, changedLoad]);
+
+      // The identical load was skipped; only the first and the changed filter
+      // reached the API.
+      expect(requests, hasLength(2));
+      expect(requests.last.queryParameters['team_id'], 3);
+      expect(store.teamIdFilter, 3);
+      expect(store.partTypeIdFilter, 2);
+    });
+
+    test('keeps the filters when reloading after a force close', () async {
+      final requests = <RequestOptions>[];
+      final store = _store((options) async {
+        requests.add(options);
+        if (options.path.endsWith('/close')) {
+          return jsonResponse(<String, dynamic>{'message': 'Session closed.'});
+        }
+        return jsonResponse(<String, dynamic>{'data': <Object?>[]});
+      });
+
+      await store.load(status: 'draft', teamId: 6, partTypeId: 7);
+      requests.clear();
+
+      await store.closeSession('uuid');
+
+      expect(requests.last.queryParameters, <String, dynamic>{
+        'status': 'draft',
+        'team_id': 6,
+        'part_type_id': 7,
+      });
+    });
+
     test('keeps an error state when the list request fails', () async {
       final store = _store((options) async {
         return jsonResponse(<String, dynamic>{
@@ -119,7 +214,7 @@ void main() {
         return jsonResponse(<String, dynamic>{'data': <Object?>[]});
       });
 
-      await store.load();
+      await store.load(status: 'draft', teamId: 4, partTypeId: 9);
       expect(store.status, DashboardSessionsStatus.success);
 
       store.clear();
@@ -128,6 +223,8 @@ void main() {
       expect(store.sessions, isEmpty);
       expect(store.error, isNull);
       expect(store.statusFilter, isNull);
+      expect(store.teamIdFilter, isNull);
+      expect(store.partTypeIdFilter, isNull);
     });
   });
 }

@@ -40,6 +40,10 @@ Map<String, String> _values(AppLocalizations l10n) {
     'dashboardLogout': l10n.dashboardLogout,
     'dashboardSummaryTitle': l10n.dashboardSummaryTitle,
     'dashboardSummaryBody': l10n.dashboardSummaryBody,
+    'dashboardLoadingSessionsHint': l10n.dashboardLoadingSessionsHint,
+    'dashboardLoadingEvaluationHint': l10n.dashboardLoadingEvaluationHint,
+    'dashboardLatestEvaluationHint': l10n.dashboardLatestEvaluationHint,
+    'dashboardSessionCompositionHint': l10n.dashboardSessionCompositionHint,
     'unknownUser': l10n.unknownUser,
     'unknownValue': l10n.unknownValue,
     'roleUnknown': l10n.roleUnknown,
@@ -54,6 +58,13 @@ Map<String, String> _values(AppLocalizations l10n) {
     'settingsPageTitle': l10n.settingsPageTitle,
     'settingsLanguageSection': l10n.settingsLanguageSection,
     'settingsLanguageDescription': l10n.settingsLanguageDescription,
+    'settingsThemeSection': l10n.settingsThemeSection,
+    'settingsThemeDescription': l10n.settingsThemeDescription,
+    'themeModeSystem': l10n.themeModeSystem,
+    'themeModeLight': l10n.themeModeLight,
+    'themeModeDark': l10n.themeModeDark,
+    'themeToggleToLight': l10n.themeToggleToLight,
+    'themeToggleToDark': l10n.themeToggleToDark,
     'languageIndonesian': l10n.languageIndonesian,
     'languageEnglish': l10n.languageEnglish,
     'languageKorean': l10n.languageKorean,
@@ -107,6 +118,17 @@ Map<String, String> _values(AppLocalizations l10n) {
     'securityBadge': l10n.securityBadge,
     'alreadyHaveAccount': l10n.alreadyHaveAccount,
     'registerHeroSubtitle': l10n.registerHeroSubtitle,
+    'evaluationPartTypesTitle': l10n.evaluationPartTypesTitle,
+    'evaluationPartTypePrimary': l10n.evaluationPartTypePrimary,
+    'sessionsDetailPartTypes': l10n.sessionsDetailPartTypes,
+    'sessionsPrimarySampleRequired': l10n.sessionsPrimarySampleRequired,
+    'sessionsSampleOrderHint': l10n.sessionsSampleOrderHint,
+    'sessionsPrimaryPartTypeBadge': l10n.sessionsPrimaryPartTypeBadge,
+    'reportExportPollingStopped': l10n.reportExportPollingStopped,
+    'masterDataLoadingHint': l10n.masterDataLoadingHint,
+    'masterDataLoadingHistoryHint': l10n.masterDataLoadingHistoryHint,
+    'usersLoadingHint': l10n.usersLoadingHint,
+    'activityLogsSubtitle': l10n.activityLogsSubtitle,
   };
 }
 
@@ -150,6 +172,32 @@ void main() {
 
       expect(enValues, isNot(equals(idValues)));
       expect(koValues, isNot(equals(idValues)));
+    });
+
+    test('copy does not expose implementation details', () {
+      const implementationTerms = <String>[
+        'backend',
+        'laravel',
+        'server',
+        'api',
+        '백엔드',
+        '서버',
+        '라라벨',
+      ];
+
+      for (final locale in AppLocalizations.supportedLocales) {
+        final values = _values(lookupAppLocalizations(locale));
+        for (final entry in values.entries) {
+          final text = entry.value.toLowerCase();
+          for (final term in implementationTerms) {
+            expect(
+              text.contains(term),
+              isFalse,
+              reason: '${locale.languageCode}.${entry.key} mentions "$term"',
+            );
+          }
+        }
+      }
     });
   });
 }

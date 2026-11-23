@@ -1,19 +1,17 @@
 import 'package:flutter/foundation.dart';
 
-import '../../constants/app_enums.dart';
 import '../model_json.dart';
 
-/// Per-participant Gauge R&R metrics.
+/// Metrics computed on demand by the backend for one evaluation participant.
 ///
-/// Mirrors `App\Models\GrrEvaluation`. Laravel casts the metrics with
-/// `decimal:2`; the contract says decimal metrics arrive as strings, so they
-/// are parsed into [double] values. `null` means "not available".
+/// This mirrors the `metrics` object of `participants[]` in the evaluation
+/// response. Laravel owns every formula, threshold and judgement; the client
+/// only parses and displays the values it receives. Decimal values arrive as
+/// strings with two decimals, and `null` means the rate has no population to
+/// divide by — never zero.
 @immutable
-class GrrEvaluation {
-  const GrrEvaluation({
-    this.id,
-    this.participantId,
-    this.repeatability,
+class ParticipantMetrics {
+  const ParticipantMetrics({
     this.effectiveness,
     this.missRate,
     this.falseAlarmRate,
@@ -24,18 +22,10 @@ class GrrEvaluation {
     this.missedDefects,
     this.falseAlarms,
     this.timedOutSamples,
-    this.judgement,
-    this.thresholds,
-    this.computedAt,
-    this.createdAt,
-    this.updatedAt,
   });
 
-  factory GrrEvaluation.fromJson(Map<String, dynamic> json) {
-    return GrrEvaluation(
-      id: readInt(json, 'id'),
-      participantId: readInt(json, 'participant_id'),
-      repeatability: readDecimal(json, 'repeatability'),
+  factory ParticipantMetrics.fromJson(Map<String, dynamic> json) {
+    return ParticipantMetrics(
       effectiveness: readDecimal(json, 'effectiveness'),
       missRate: readDecimal(json, 'miss_rate'),
       falseAlarmRate: readDecimal(json, 'false_alarm_rate'),
@@ -46,17 +36,9 @@ class GrrEvaluation {
       missedDefects: readInt(json, 'missed_defects'),
       falseAlarms: readInt(json, 'false_alarms'),
       timedOutSamples: readInt(json, 'timed_out_samples'),
-      judgement: Judgement.tryParse(json['judgement']),
-      thresholds: asJsonMap(json['thresholds']),
-      computedAt: readDateTime(json, 'computed_at'),
-      createdAt: readDateTime(json, 'created_at'),
-      updatedAt: readDateTime(json, 'updated_at'),
     );
   }
 
-  final int? id;
-  final int? participantId;
-  final double? repeatability;
   final double? effectiveness;
   final double? missRate;
   final double? falseAlarmRate;
@@ -67,17 +49,9 @@ class GrrEvaluation {
   final int? missedDefects;
   final int? falseAlarms;
   final int? timedOutSamples;
-  final Judgement? judgement;
-  final Map<String, dynamic>? thresholds;
-  final DateTime? computedAt;
-  final DateTime? createdAt;
-  final DateTime? updatedAt;
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    putIfNotNull(json, 'id', id);
-    putIfNotNull(json, 'participant_id', participantId);
-    putIfNotNull(json, 'repeatability', repeatability);
     putIfNotNull(json, 'effectiveness', effectiveness);
     putIfNotNull(json, 'miss_rate', missRate);
     putIfNotNull(json, 'false_alarm_rate', falseAlarmRate);
@@ -88,11 +62,6 @@ class GrrEvaluation {
     putIfNotNull(json, 'missed_defects', missedDefects);
     putIfNotNull(json, 'false_alarms', falseAlarms);
     putIfNotNull(json, 'timed_out_samples', timedOutSamples);
-    putIfNotNull(json, 'judgement', judgement?.apiValue);
-    putIfNotNull(json, 'thresholds', thresholds);
-    putIfNotNull(json, 'computed_at', computedAt?.toIso8601String());
-    putIfNotNull(json, 'created_at', createdAt?.toIso8601String());
-    putIfNotNull(json, 'updated_at', updatedAt?.toIso8601String());
     return json;
   }
 }

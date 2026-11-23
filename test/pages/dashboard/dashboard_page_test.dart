@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:grr/components/common/brand_top_bar.dart';
+import 'package:grr/components/common/language_dropdown.dart';
+import 'package:grr/components/common/theme_toggle.dart';
+import 'package:grr/components/dashboard/dashboard_skeleton.dart';
 import 'package:grr/constants/app_enums.dart';
 import 'package:grr/generated/localization/app_localizations.dart';
 import 'package:grr/model/auth/auth_session.dart';
@@ -17,6 +23,7 @@ import 'package:grr/store/locale/locale_store.dart';
 import 'package:grr/store/master_data/master_data_store.dart';
 import 'package:grr/store/sessions/dashboard_metrics_store.dart';
 import 'package:grr/store/sessions/dashboard_sessions_store.dart';
+import 'package:grr/store/theme/theme_store.dart';
 import 'package:grr/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
@@ -24,6 +31,7 @@ import '../../helpers/auth_fakes.dart';
 import '../../helpers/locale_fakes.dart';
 import '../../helpers/master_data_fakes.dart';
 import '../../helpers/session_fakes.dart';
+import '../../helpers/theme_fakes.dart';
 
 const User _adminUser = User(
   uuid: 'uuid-admin',
@@ -43,7 +51,7 @@ const User _managerUser = User(
 
 Future<AuthStore> _authStore({User user = _adminUser}) async {
   final store = AuthStore(
-    api: FakeAuthApi(),
+    api: FakeAuthApi()..currentUserResult = user,
     storage: InMemorySessionStorage()
       ..storedSession = AuthSession(token: 'token-1', user: user),
   );
@@ -57,7 +65,11 @@ Widget _app({
   required DashboardMetricsStore metricsStore,
   required LocaleStore localeStore,
   MasterDataStore? masterDataStore,
+  ThemeStore? themeStore,
 }) {
+  final resolvedThemeStore =
+      themeStore ?? ThemeStore(storage: InMemoryThemeStorage());
+
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<AuthStore>.value(value: authStore),
@@ -69,13 +81,18 @@ Widget _app({
         value: masterDataStore ?? MasterDataStore(api: FakeMasterDataApi()),
       ),
       ChangeNotifierProvider<LocaleStore>.value(value: localeStore),
+      ChangeNotifierProvider<ThemeStore>.value(value: resolvedThemeStore),
     ],
-    child: MaterialApp(
-      theme: AppTheme.light(),
-      locale: const Locale('id'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const DashboardPage(),
+    child: Consumer<ThemeStore>(
+      builder: (context, themeStore, _) => MaterialApp(
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: themeStore.mode,
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const DashboardPage(),
+      ),
     ),
   );
 }
@@ -86,7 +103,91 @@ void _useLargeSurface(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+/// Keeps the dashboard session request pending so the skeleton can be checked.
+class _PendingSessionsApi extends FakeSessionApi {
+  _PendingSessionsApi() : super(sessions: const <SessionSummary>[]);
+
+  final Completer<List<SessionSummary>> listCompleter =
+      Completer<List<SessionSummary>>();
+
+  @override
+  Future<List<SessionSummary>> listSessions({
+    String? status,
+    int? teamId,
+    int? partTypeId,
+  }) => listCompleter.future;
+}
+
+/// Keeps the manager evaluation pending after the session list has loaded.
+class _PendingEvaluationApi extends FakeSessionApi {
+  _PendingEvaluationApi()
+    : super(
+        sessions: [
+          SessionSummary(
+            id: 'uuid-completed',
+            token: 'SES-COMPLETED',
+            status: SessionStatus.completed,
+            sessionDate: DateTime(2026, 11, 12),
+            samplesCount: 20,
+            participantsCount: 3,
+          ),
+        ],
+      );
+
+  final Completer<SessionEvaluationResult> evaluationCompleter =
+      Completer<SessionEvaluationResult>();
+
+  @override
+  Future<SessionEvaluationResult> fetchEvaluation(String sessionId) =>
+      evaluationCompleter.future;
+}
+
 void main() {
+  testWidgets('shows a dashboard skeleton until sessions load', (tester) async {
+    _useLargeSurface(tester);
+    final api = _PendingSessionsApi();
+
+    await tester.pumpWidget(
+      _app(
+        authStore: await _authStore(),
+        sessionsStore: DashboardSessionsStore(api: api),
+        metricsStore: DashboardMetricsStore(api: api),
+        localeStore: LocaleStore(storage: InMemoryLocaleStorage()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(DashboardSkeleton), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Memuat sesi')), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    api.listCompleter.complete(const <SessionSummary>[]);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DashboardSkeleton), findsNothing);
+    expect(find.text('Belum ada sesi'), findsOneWidget);
+  });
+
+  testWidgets('shows an evaluation skeleton for the manager', (tester) async {
+    _useLargeSurface(tester);
+    final api = _PendingEvaluationApi();
+
+    await tester.pumpWidget(
+      _app(
+        authStore: await _authStore(user: _managerUser),
+        sessionsStore: DashboardSessionsStore(api: api),
+        metricsStore: DashboardMetricsStore(api: api),
+        localeStore: LocaleStore(storage: InMemoryLocaleStorage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DashboardSkeleton), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Memuat evaluasi')), findsOneWidget);
+    expect(find.text('Memuat evaluasi…'), findsNothing);
+  });
+
   testWidgets('shows the brand header, identity chips and navigation tabs', (
     tester,
   ) async {
@@ -115,7 +216,9 @@ void main() {
     expect(find.text('Pengaturan'), findsNothing);
   });
 
-  testWidgets('manager navigation omits the master-data tab', (tester) async {
+  testWidgets('manager navigation includes a read-only master-data tab', (
+    tester,
+  ) async {
     _useLargeSurface(tester);
     final api = FakeSessionApi();
 
@@ -129,10 +232,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(GButton), findsNWidgets(2));
+    // Managers may read master data per the API contract, so the tab is present
+    // but MasterDataPage is opened in read-only mode.
+    expect(find.byType(GButton), findsNWidgets(3));
     expect(find.text('Dasbor'), findsOneWidget);
     expect(find.text('Sesi'), findsOneWidget);
-    expect(find.text('Master Data'), findsNothing);
+    expect(find.text('Master Data'), findsOneWidget);
   });
 
   testWidgets('switches the hero text with the selected tab', (tester) async {
@@ -203,7 +308,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu_rounded));
     await tester.pumpAndSettle();
 
-    expect(find.text('MASTER DATA'), findsOneWidget);
+    expect(find.text('Master data'), findsOneWidget);
     expect(find.text('Plant'), findsOneWidget);
     expect(find.text('Tipe Part'), findsOneWidget);
     expect(find.text('Tim'), findsOneWidget);
@@ -295,7 +400,7 @@ void main() {
     expect(firstTab.height, greaterThanOrEqualTo(48));
   });
 
-  testWidgets('keeps the session composition chart above the fold', (
+  testWidgets('scrolls the hero together with the dashboard panel', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 720);
@@ -327,16 +432,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final chart = tester.getRect(find.byType(PieChart));
-    final viewport = tester.getRect(find.byType(SingleChildScrollView).first);
+    final hero = find.text('Halo, Rina', skipOffstage: false);
+    expect(tester.getRect(hero).top, greaterThan(0));
+    expect(find.byType(PieChart), findsOneWidget);
 
-    // The chart leads the dashboard panel: at least half of it is visible
-    // without scrolling on a phone-sized viewport.
-    expect(chart.top, lessThan(viewport.bottom));
-    expect(chart.top + chart.height / 2, lessThanOrEqualTo(viewport.bottom));
+    final navTop = tester.getRect(find.byType(GNav)).top;
+    await tester.dragFrom(Offset(180, navTop - 24), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    // The branded header is part of the same scroll view as the panel content.
+    expect(tester.getRect(hero).bottom, lessThanOrEqualTo(0));
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('keeps the manager agreement chart above the fold', (
+  testWidgets('scrolls the manager hero while keeping the agreement chart', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 720);
@@ -373,10 +482,172 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final chart = tester.getRect(find.byType(BarChart));
-    final viewport = tester.getRect(find.byType(SingleChildScrollView).first);
+    final hero = find.text('Halo, Budi', skipOffstage: false);
+    expect(tester.getRect(hero).top, greaterThan(0));
+    expect(find.byType(BarChart), findsOneWidget);
 
-    expect(chart.top, lessThan(viewport.bottom));
-    expect(chart.top + chart.height / 2, lessThanOrEqualTo(viewport.bottom));
+    final navTop = tester.getRect(find.byType(GNav)).top;
+    await tester.dragFrom(Offset(180, navTop - 24), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(hero).bottom, lessThanOrEqualTo(0));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('replaces the dashboard language selector with a theme toggle', (
+    tester,
+  ) async {
+    _useLargeSurface(tester);
+
+    final themeStorage = InMemoryThemeStorage();
+    final themeStore = ThemeStore(storage: themeStorage);
+    await themeStore.restore();
+
+    final api = FakeSessionApi();
+    await tester.pumpWidget(
+      _app(
+        authStore: await _authStore(),
+        sessionsStore: DashboardSessionsStore(api: api),
+        metricsStore: DashboardMetricsStore(api: api),
+        localeStore: LocaleStore(storage: InMemoryLocaleStorage()),
+        themeStore: themeStore,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LanguageDropdown), findsNothing);
+    final toggle = find.byType(ThemeToggle);
+    expect(toggle, findsOneWidget);
+    expect(
+      find.descendant(
+        of: toggle,
+        matching: find.byIcon(Icons.light_mode_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      Theme.of(tester.element(find.byType(DashboardPage))).brightness,
+      Brightness.light,
+    );
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(themeStore.mode, ThemeMode.dark);
+    expect(themeStorage.storedThemeMode, 'dark');
+    expect(
+      Theme.of(tester.element(find.byType(DashboardPage))).brightness,
+      Brightness.dark,
+    );
+    expect(
+      find.descendant(
+        of: toggle,
+        matching: find.byIcon(Icons.dark_mode_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(LanguageDropdown), findsNothing);
+  });
+
+  testWidgets('hides the brand identity from the dashboard top bar', (
+    tester,
+  ) async {
+    _useLargeSurface(tester);
+
+    final api = FakeSessionApi();
+    await tester.pumpWidget(
+      _app(
+        authStore: await _authStore(),
+        sessionsStore: DashboardSessionsStore(api: api),
+        metricsStore: DashboardMetricsStore(api: api),
+        localeStore: LocaleStore(storage: InMemoryLocaleStorage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final topBar = find.byType(BrandTopBar);
+    expect(topBar, findsOneWidget);
+    expect(
+      find.descendant(
+        of: topBar,
+        matching: find.image(
+          const AssetImage('assets/images/logo/TKG/TKG_WHITE.png'),
+        ),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: topBar,
+        matching: find.text('PT TKG TAEKWANG INDONESIA'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: topBar,
+        matching: find.text('Digital Gauge R&R System'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: topBar, matching: find.byIcon(Icons.menu_rounded)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: topBar, matching: find.byType(ThemeToggle)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('system theme icon follows the Android brightness', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    _useLargeSurface(tester);
+
+    final themeStorage = InMemoryThemeStorage();
+    final themeStore = ThemeStore(storage: themeStorage);
+    await themeStore.restore();
+
+    final api = FakeSessionApi();
+    await tester.pumpWidget(
+      _app(
+        authStore: await _authStore(),
+        sessionsStore: DashboardSessionsStore(api: api),
+        metricsStore: DashboardMetricsStore(api: api),
+        localeStore: LocaleStore(storage: InMemoryLocaleStorage()),
+        themeStore: themeStore,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final toggle = find.byType(ThemeToggle);
+    expect(themeStore.mode, ThemeMode.system);
+    expect(
+      Theme.of(tester.element(find.byType(DashboardPage))).brightness,
+      Brightness.dark,
+    );
+    expect(
+      find.descendant(
+        of: toggle,
+        matching: find.byIcon(Icons.dark_mode_rounded),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(themeStore.mode, ThemeMode.light);
+    expect(themeStorage.storedThemeMode, 'light');
+    expect(
+      find.descendant(
+        of: toggle,
+        matching: find.byIcon(Icons.light_mode_rounded),
+      ),
+      findsOneWidget,
+    );
   });
 }

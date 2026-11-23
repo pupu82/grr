@@ -46,7 +46,7 @@
   "dashboardWelcome": "환영합니다",
   "dashboardLogout": "로그아웃",
   "dashboardSummaryTitle": "검사 요약",
-  "dashboardSummaryBody": "평가 지표, 검사 세션, 보고서는 API 계약이 준비되면 여기에 표시됩니다. 모든 계산은 Laravel 백엔드에서 수행됩니다.",
+  "dashboardSummaryBody": "평가 지표, 검사 세션, 보고서는 이 계정에서 사용할 수 있게 되면 여기에 표시됩니다.",
   "unknownUser": "사용자",
   "unknownValue": "-",
   "roleUnknown": "알 수 없는 역할",
@@ -61,6 +61,13 @@
   "settingsPageTitle": "설정",
   "settingsLanguageSection": "언어",
   "settingsLanguageDescription": "애플리케이션 인터페이스 언어를 선택하세요.",
+  "settingsThemeSection": "화면",
+  "settingsThemeDescription": "애플리케이션 인터페이스 테마를 선택하세요.",
+  "themeModeSystem": "시스템 설정 따르기",
+  "themeModeLight": "라이트",
+  "themeModeDark": "다크",
+  "themeToggleToLight": "라이트 테마로 전환",
+  "themeToggleToDark": "다크 테마로 전환",
   "settingsSecuritySection": "보안",
   "settingsChangePasswordDescription": "현재 비밀번호를 확인한 뒤 새 비밀번호를 설정합니다.",
   "languageIndonesian": "Bahasa Indonesia",
@@ -78,10 +85,10 @@
   "componentsDisabledAction": "동작 없는 비활성 버튼",
   "componentsInputsTitle": "텍스트 입력",
   "componentsInputsDescription": "레이블, 도움말, 오류, 비밀번호, 비활성 상태입니다.",
-  "componentsHelperText": "예시용이며 API로 전송되지 않습니다.",
+  "componentsHelperText": "예시용이며 전송되는 데이터가 없습니다.",
   "componentsErrorFieldLabel": "오류가 있는 입력",
   "componentsErrorFieldPlaceholder": "내용을 입력해 보세요",
-  "componentsErrorFieldMessage": "백엔드 검증 메시지 예시입니다.",
+  "componentsErrorFieldMessage": "이 필드의 유효성 검사 메시지 예시입니다.",
   "componentsPasswordFieldLabel": "비밀번호",
   "componentsDisabledFieldLabel": "비활성 입력",
   "componentsDisabledFieldValue": "비활성",
@@ -90,15 +97,15 @@
   "componentsShowDetails": "세부 정보 보기",
   "componentsHideDetails": "세부 정보 숨기기",
   "componentsInteractionBody": "이 콘텐츠는 정적 애니메이션이 아니라 실제 상태에서 표시됩니다. Tab으로 포커스를 이동하고 Enter로 버튼을 활성화하세요.",
-  "errorNetwork": "서버에 연결할 수 없습니다. 연결 상태를 확인하세요.",
-  "errorTimeout": "서버 응답 시간이 초과되었습니다. 다시 시도하세요.",
+  "errorNetwork": "연결할 수 없습니다. 연결 상태를 확인하세요.",
+  "errorTimeout": "요청 시간이 초과되었습니다. 다시 시도하세요.",
   "errorUnauthorized": "세션이 만료되었습니다. 다시 로그인하세요.",
   "errorForbidden": "이 작업에 대한 권한이 없습니다.",
   "errorValidation": "전송한 데이터가 올바르지 않습니다. 입력 내용을 확인하세요.",
   "errorNotFound": "요청한 데이터를 찾을 수 없습니다.",
   "errorConflict": "요청이 현재 데이터와 충돌합니다.",
-  "errorServer": "서버에 문제가 발생했습니다. 나중에 다시 시도하세요.",
-  "errorInvalidResponse": "서버 응답을 인식할 수 없습니다. 문제가 계속되면 관리자에게 문의하세요.",
+  "errorServer": "문제가 발생했습니다. 나중에 다시 시도하세요.",
+  "errorInvalidResponse": "받은 결과를 인식할 수 없습니다. 문제가 계속되면 관리자에게 문의하세요.",
   "errorCancelled": "요청이 취소되었습니다.",
   "errorUnknown": "예기치 않은 오류가 발생했습니다. 다시 시도하세요.",
   "errorSessionRestoreFailed": "저장된 세션을 읽을 수 없습니다. 다시 로그인하세요.",
@@ -111,6 +118,14 @@
   "errorPasswordChangeRequired": "계속하려면 비밀번호를 변경해야 합니다.",
   "errorMethodNotAllowed": "지원되지 않는 요청입니다.",
   "errorTooManyRequests": "시도가 너무 많습니다. 잠시 후 다시 시도하세요.",
+  "errorTooManyRequestsRetry": "시도가 너무 많습니다. {seconds}초 후에 다시 시도하세요.",
+  "@errorTooManyRequestsRetry": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "errorHttpError": "예기치 않은 오류가 발생했습니다. 다시 시도하세요.",
   "companyName": "PT TKG TAEKWANG INDONESIA",
   "digitalGrrSystem": "Digital Gauge R&R System",
@@ -145,6 +160,8 @@
   "evaluationMissRate": "미스율",
   "evaluationFalseAlarmRate": "오경보율",
   "evaluationStatusHint": "상태",
+  "evaluationPartTypesTitle": "파트 유형별 평가",
+  "evaluationPartTypePrimary": "주요",
   "statusIncomplete": "미완료",
   "sessionStatusDraft": "초안",
   "sessionStatusInProgress": "진행 중",
@@ -193,11 +210,11 @@
   "dashboardRefresh": "새로고침",
   "dashboardLoadFailed": "세션을 불러오지 못했습니다",
   "dashboardLoadingSessions": "세션을 불러오는 중…",
-  "dashboardLoadingSessionsHint": "서버에서 최신 검사 세션을 가져오는 중입니다.",
+  "dashboardLoadingSessionsHint": "최신 검사 세션을 가져오는 중입니다.",
   "dashboardLoadingEvaluation": "평가를 불러오는 중…",
-  "dashboardLoadingEvaluationHint": "백엔드에서 최신 세션 일치도를 계산하고 있습니다.",
+  "dashboardLoadingEvaluationHint": "최신 세션 일치도를 준비하고 있습니다.",
   "dashboardLatestEvaluation": "최근 평가",
-  "dashboardLatestEvaluationHint": "가장 최근에 완료된 세션의 백엔드 값입니다.",
+  "dashboardLatestEvaluationHint": "가장 최근에 완료된 세션의 값입니다.",
   "dashboardOpenEvaluation": "평가 열기",
   "dashboardForceCloseSuccess": "세션이 종료되었습니다.",
   "featureComingSoon": "이 기능은 아직 사용할 수 없습니다.",
@@ -219,6 +236,10 @@
   "sessionsTabTitle": "검사 세션",
   "sessionsTabSubtitle": "역할과 상태에 따라 세션을 살펴보세요.",
   "sessionsFilterAll": "전체",
+  "sessionsFilterTeam": "팀",
+  "sessionsFilterPartType": "부품 유형",
+  "sessionsAllTeams": "모든 팀",
+  "sessionsAllPartTypes": "모든 부품 유형",
   "sessionsEmptyFilterTitle": "해당 상태의 세션이 없습니다",
   "sessionsEmptyFilterMessage": "다른 상태를 선택하거나 전체 세션을 표시하세요.",
   "settingsHeroEyebrow": "환경 설정",
@@ -226,7 +247,7 @@
   "chartAgreementStandardAxis": "표준",
   "chartAgreementBetweenAxis": "평가자 간",
   "dashboardSessionComposition": "세션 구성",
-  "dashboardSessionCompositionHint": "백엔드가 반환한 세션 목록을 기준으로 집계합니다.",
+  "dashboardSessionCompositionHint": "현재 세션 목록을 기준으로 집계합니다.",
   "dashboardSessionTotal": "전체",
   "navMasterData": "마스터 데이터",
   "dashboardOpenMenu": "메뉴 열기",
@@ -268,6 +289,21 @@
   "masterDataPartTypeFilterLabel": "부품 유형 필터",
   "masterDataAllPlants": "모든 공장",
   "masterDataAllPartTypes": "모든 부품 유형",
+  "masterDataFilterLabel": "필터",
+  "masterDataFilterAll": "모두",
+  "masterDataActiveFilterCount": "활성 필터 {count}개",
+  "@masterDataActiveFilterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataClearFilter": "필터 지우기",
+  "masterDataPlantCodeFilterHint": "공장 코드",
+  "masterDataPartTypeNameFilterHint": "부품 유형 이름",
+  "masterDataTeamNameFilterHint": "팀 이름",
+  "masterDataSampleCodeFilterHint": "샘플 코드",
   "masterDataSelectPlant": "공장 선택",
   "masterDataSelectPartType": "부품 유형 선택",
   "masterDataCodeRequired": "코드는 필수입니다.",
@@ -294,7 +330,7 @@
   "masterDataNoPlantsAvailable": "공장이 없습니다. 먼저 공장을 추가하세요.",
   "masterDataNoPartTypesAvailable": "부품 유형이 없습니다. 먼저 부품 유형을 추가하세요.",
   "masterDataLoading": "마스터 데이터를 불러오는 중…",
-  "masterDataLoadingHint": "서버에서 최신 데이터를 가져오는 중입니다.",
+  "masterDataLoadingHint": "최신 데이터를 가져오는 중입니다.",
   "masterDataLoadFailed": "마스터 데이터를 불러오지 못했습니다",
   "masterDataEmptyTitle": "데이터가 없습니다",
   "masterDataEmptyPlants": "공장을 추가하여 마스터 데이터 관리를 시작하세요.",
@@ -348,7 +384,7 @@
   },
   "masterDataKeyHistoryTitle": "정답 키 기록",
   "masterDataLoadingHistory": "기록을 불러오는 중…",
-  "masterDataLoadingHistoryHint": "서버에서 정답 키 변경 기록을 가져오는 중입니다.",
+  "masterDataLoadingHistoryHint": "정답 키 변경 기록을 가져오는 중입니다.",
   "masterDataKeyHistoryEmptyTitle": "기록이 없습니다",
   "masterDataKeyHistoryEmpty": "이 샘플의 정답 키 변경 기록이 여기에 표시됩니다.",
   "masterDataKeyHistoryChangedBy": "{name}이(가) 변경함",
@@ -365,6 +401,58 @@
   "actionSelect": "선택",
   "sidebarAdministration": "관리",
   "sidebarUsers": "사용자",
+  "sidebarActivityLogs": "활동 로그",
+  "activityLogsTitle": "활동 로그",
+  "activityLogsSubtitle": "읽기 전용 관리 기록입니다.",
+  "activityLogsRecordCount": "{count}건",
+  "@activityLogsRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityLogsLoading": "활동 로그 불러오는 중",
+  "activityLogsLoadingHint": "최근 기록을 준비하고 있습니다.",
+  "activityLogsLoadFailed": "활동 로그를 불러오지 못했습니다",
+  "activityLogsEmptyTitle": "활동 기록 없음",
+  "activityLogsEmptyMessage": "현재 필터와 일치하는 기록이 없습니다.",
+  "activityLogsLoadMore": "더 불러오기",
+  "activityLogsFilter": "필터",
+  "activityLogsAllActions": "모든 동작",
+  "activityLogsFilterAction": "동작",
+  "activityLogsFilterActor": "실행자 ID",
+  "activityLogsFilterActorHint": "사용자 UUID, 여러 개는 쉼표로 구분",
+  "activityLogsFilterSubjectType": "대상 유형",
+  "activityLogsAllSubjectTypes": "모든 유형",
+  "activityLogsFilterSubject": "대상 ID",
+  "activityLogsFilterSubjectHint": "사용자 또는 세션 UUID, 쉼표로 구분",
+  "activityLogsFilterDateFrom": "시작 날짜",
+  "activityLogsFilterDateTo": "종료 날짜",
+  "activityLogsDateHint": "YYYY-MM-DD",
+  "activityLogsClearFilters": "필터 지우기",
+  "activityLogsApplyFilters": "필터 적용",
+  "activityLogsActionLabel": "동작",
+  "activityLogsActorLabel": "실행자",
+  "activityLogsSubjectLabel": "대상",
+  "activityLogsTimeLabel": "시간",
+  "activityLogsSystemActor": "시스템",
+  "activityLogsUnknownSubject": "알 수 없는 대상",
+  "activityLogsSubjectUser": "사용자",
+  "activityLogsSubjectSession": "세션",
+  "activityLogActionUserCreated": "사용자 생성",
+  "activityLogActionUserUpdated": "사용자 수정",
+  "activityLogActionUserImported": "사용자 가져오기",
+  "activityLogActionUserApproved": "사용자 승인",
+  "activityLogActionUserReactivated": "사용자 재활성화",
+  "activityLogActionUserDeactivated": "사용자 비활성화",
+  "activityLogActionUserDeleted": "사용자 삭제",
+  "activityLogActionUserPasswordReset": "사용자 비밀번호 재설정",
+  "activityLogActionSessionCreated": "세션 생성",
+  "activityLogActionSessionUpdated": "세션 수정",
+  "activityLogActionSessionStarted": "세션 시작",
+  "activityLogActionSessionClosed": "세션 종료",
+  "activityLogActionSessionDeleted": "세션 삭제",
   "usersTitle": "사용자",
   "usersSubtitle": "계정, 역할, 상태 및 팀을 관리합니다.",
   "usersAddAction": "사용자 추가",
@@ -404,7 +492,7 @@
   "usersFilterStatus": "상태",
   "usersFilterRole": "역할",
   "usersLoading": "사용자를 불러오는 중...",
-  "usersLoadingHint": "서버에서 사용자를 불러오는 중입니다.",
+  "usersLoadingHint": "사용자를 불러오는 중입니다.",
   "usersLoadFailed": "사용자를 불러오지 못했습니다.",
   "usersEmptyTitle": "아직 사용자가 없습니다.",
   "usersEmptyMessage": "사용자를 추가하여 계정을 관리하세요.",
@@ -502,9 +590,11 @@
   "sessionsSelectTeam": "팀 선택",
   "sessionsTeamRequired": "팀을 선택하세요.",
   "sessionsPartTypeLabel": "부품 유형",
+  "sessionsDetailPartTypes": "파트 유형 목록",
   "sessionsSelectPartType": "부품 유형 선택",
   "sessionsPartTypeRequired": "부품 유형을 선택하세요.",
   "sessionsSampleRequired": "최소 하나의 샘플을 선택하세요.",
+  "sessionsPrimarySampleRequired": "주요 부품 유형의 샘플을 하나 이상 선택하세요.",
   "sessionsNoActiveInspectors": "이 팀에 활성 검사원이 없습니다.",
   "sessionsResponseTimeLabel": "응답 시간 제한 ({seconds}초)",
   "@sessionsResponseTimeLabel": {
@@ -522,6 +612,8 @@
       }
     }
   },
+  "sessionsSampleOrderHint": "검사 순서는 샘플을 선택한 순서를 따릅니다.",
+  "sessionsPrimaryPartTypeBadge": "주요",
   "sessionsParticipantsLabel": "팀 내 활성 검사원 {count}명",
   "@sessionsParticipantsLabel": {
     "placeholders": {
@@ -530,9 +622,221 @@
       }
     }
   },
-  "sessionsNoSamples": "해당 부품 유형의 샘플이 없습니다. 마스터 데이터에서 샘플을 추가하세요.",
+  "sessionsNoSamples": "사용 가능한 샘플이 없습니다. 마스터 데이터에서 샘플을 추가하세요.",
   "sessionsCreating": "세션을 생성 중입니다...",
   "sessionsNoReferenceData": "참조 데이터(팀, 부품 유형, 검사원)가 준비되지 않았습니다. 마스터 데이터를 먼저 채워주세요.",
   "sessionsCreateAction": "새 세션 만들기",
-  "sessionsCreateDescription": "검사 세션을 생성할 수 있습니다. 먼저 마스터 데이터를 채워주세요 (팀, 부품 유형, 샘플, 검사원)."
+  "sessionsCreateDescription": "검사 세션을 생성할 수 있습니다. 먼저 마스터 데이터를 채워주세요 (팀, 부품 유형, 샘플, 검사원).",
+  "sessionsEditTitle": "세션 초안 수정",
+  "sessionsImmutableHint": "팀과 주요 부품 유형은 변경할 수 없습니다. 추가 부품 유형은 선택한 샘플을 따릅니다.",
+  "sessionsDetailEditAction": "세션 수정",
+  "sessionsDetailEditSuccess": "세션 초안이 업데이트되었습니다.",
+  "sessionsDetailTitle": "세션 상세",
+  "sessionsDetailDate": "날짜",
+  "sessionsDetailTimeLimit": "시간 제한",
+  "sessionsDetailSeconds": "{seconds}초",
+  "@sessionsDetailSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsDetailSamples": "샘플 {count}개",
+  "@sessionsDetailSamples": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsDetailParticipants": "참가자 {count}명",
+  "@sessionsDetailParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsDetailAnswerKey": "정답",
+  "sessionsDetailComplete": "완료",
+  "sessionsDetailInProgress": "진행 중",
+  "sessionsDetailNoSamples": "아직 샘플이 없습니다.",
+  "sessionsDetailNoParticipants": "아직 참가자가 없습니다.",
+  "sessionsDetailNotFound": "세션을 찾을 수 없습니다.",
+  "sessionsDetailStartAction": "세션 시작",
+  "sessionsDetailStartTitle": "이 세션을 시작할까요?",
+  "sessionsDetailStartMessage": "시작하면 샘플, 참가자, 시간 제한을 변경할 수 없습니다.",
+  "sessionsDetailStartSuccess": "세션이 시작되었습니다.",
+  "sessionsDetailDeleteAction": "세션 삭제",
+  "sessionsDetailDeleteTitle": "이 세션을 삭제할까요?",
+  "sessionsDetailDeleteMessage": "임시 세션이 영구적으로 삭제됩니다.",
+  "outcomeAnswered": "응답함",
+  "outcomeTimedOut": "시간 초과",
+  "outcomeUnknown": "알 수 없는 결과",
+  "resultsPageTitle": "검사 결과",
+  "resultsOpenAction": "결과 보기",
+  "resultsEmpty": "저장된 결과가 없습니다. 초안이거나 아직 시작하지 않은 세션에는 결과가 없습니다.",
+  "resultsNoResults": "이 검사원은 아직 결과를 저장하지 않았습니다.",
+  "resultsStoredCount": "저장된 결과 {count}개",
+  "@resultsStoredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsTimedOutCount": "시간 초과 {count}개",
+  "@resultsTimedOutCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsVerdict": "판정",
+  "resultsResponseTime": "응답 시간",
+  "resultsAnsweredAt": "응답 시각",
+  "resultsResponseTimeValue": "{seconds}초",
+  "@resultsResponseTimeValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectionRunTitle": "검사",
+  "inspectionRunPreparing": "검사를 준비하는 중...",
+  "inspectionRunLoadFailed": "검사를 불러올 수 없습니다",
+  "inspectionRunProgress": "{total}개 샘플 중 {answered}개 응답함",
+  "@inspectionRunProgress": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inspectionRunSamplePosition": "{total}개 중 {position}번째 샘플",
+  "@inspectionRunSamplePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inspectionRunSamplePositionOnly": "{position}번째 샘플",
+  "@inspectionRunSamplePositionOnly": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "inspectionRunElapsed": "응답 시간 {seconds}초",
+  "@inspectionRunElapsed": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectionRunRemaining": "남은 시간 {seconds}초",
+  "@inspectionRunRemaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectionRunAnswerPrompt": "이 샘플의 검사 결과를 선택하세요.",
+  "inspectionRunTimeLimitNote": "시간 제한에 도달하면 샘플이 자동으로 시간 초과로 기록됩니다.",
+  "inspectionRunSaving": "답변을 저장하는 중...",
+  "inspectionRunSubmitFailed": "답변이 저장되지 않았습니다. 같은 답변을 다시 보내거나 샘플을 새로 고치세요.",
+  "inspectionRunRetrySubmit": "다시 보내기",
+  "inspectionRunReload": "샘플 새로 고침",
+  "inspectionRunFinishedTitle": "검사 완료",
+  "inspectionRunFinishedMessage": "모든 샘플에 응답했고 저장되었습니다.",
+  "inspectionRunClosedTitle": "다음 샘플이 없습니다",
+  "inspectionRunClosedMessage": "세션이 종료되었거나 닫혔습니다. 새 샘플에 응답할 수 없습니다.",
+  "inspectionRunOpenResults": "내 결과 보기",
+  "inspectionRunStartAction": "검사 시작",
+  "sessionsDetailDeleteSuccess": "세션이 삭제되었습니다.",
+  "usersImportAction": "사용자 가져오기",
+  "usersImportTitle": "사용자 가져오기",
+  "usersImportSubtitle": "CSV 또는 XLSX 파일을 선택해 변경 내용을 확인한 후 적용하세요.",
+  "usersImportTemplateTitle": "템플릿 다운로드",
+  "usersImportTemplateSubtitle": "빈 템플릿을 다운로드한 다음 사용자 데이터를 입력하세요.",
+  "usersImportTemplateFormatXlsx": "Excel (.xlsx)",
+  "usersImportTemplateFormatCsv": "CSV (.csv)",
+  "usersImportTemplateDownload": "템플릿 다운로드",
+  "usersImportTemplateLoading": "템플릿 다운로드 중...",
+  "usersImportTemplateOpened": "템플릿 열림: {fileName}",
+  "@usersImportTemplateOpened": {"placeholders": {"fileName": {"type": "String"}}},
+  "usersImportPickFile": "파일 선택",
+  "usersImportSelectedFile": "파일: {fileName}",
+  "@usersImportSelectedFile": {"placeholders": {"fileName": {"type": "String"}}},
+  "usersImportPreviewAction": "검토",
+  "usersImportPreviewLoading": "검토 준비 중...",
+  "usersImportPreviewTitle": "가져오기 검토",
+  "usersImportExpiresAt": "{time}까지 유효",
+  "@usersImportExpiresAt": {"placeholders": {"time": {"type": "String"}}},
+  "usersImportCounts": "생성 {create}, 수정 {update}, 건너뛰기 {skip}",
+  "@usersImportCounts": {"placeholders": {"create": {"type": "int"}, "update": {"type": "int"}, "skip": {"type": "int"}}},
+  "usersImportRow": "{row}행",
+  "@usersImportRow": {"placeholders": {"row": {"type": "int"}}},
+  "usersImportActionCreate": "생성",
+  "usersImportActionUpdate": "수정",
+  "usersImportActionSkip": "건너뛰기",
+  "usersImportActionCreated": "생성됨",
+  "usersImportActionUpdated": "수정됨",
+  "usersImportActionReset": "비밀번호 재설정",
+  "usersImportActionSkipped": "건너뜀",
+  "usersImportConfirm": "가져오기 적용",
+  "usersImportConfirming": "적용 중...",
+  "usersImportConfirmTitle": "가져오기 결과",
+  "usersImportConfirmCounts": "생성 {created}, 수정 {updated}, 재설정 {reset}, 건너뜀 {skipped}",
+  "@usersImportConfirmCounts": {"placeholders": {"created": {"type": "int"}, "updated": {"type": "int"}, "reset": {"type": "int"}, "skipped": {"type": "int"}}},
+  "usersImportTemporaryPassword": "임시 비밀번호: {password}",
+  "@usersImportTemporaryPassword": {"placeholders": {"password": {"type": "String"}}},
+  "usersImportCopyPassword": "비밀번호 복사",
+  "usersImportPasswordNotice": "임시 비밀번호는 한 번만 표시됩니다. 지금 복사하세요.",
+  "usersImportClose": "닫기",
+  "usersImportInvalidFile": "CSV 또는 XLSX 파일을 선택하세요.",
+  "usersImportSuccess": "가져오기가 적용되었습니다.",
+  "usersImportIssueEmployeeCodeRequired": "사원 코드를 입력해야 합니다.",
+  "usersImportIssueEmployeeCodeTooLong": "사원 코드가 너무 깁니다.",
+  "usersImportIssueNameRequired": "이름을 입력해야 합니다.",
+  "usersImportIssueNameTooLong": "이름이 너무 깁니다.",
+  "usersImportIssueResetPasswordInvalid": "비밀번호 재설정 값이 올바르지 않습니다.",
+  "usersImportIssueTeamNotFound": "팀을 찾을 수 없습니다.",
+  "usersImportIssueTeamNameAmbiguous": "팀 이름이 고유하지 않습니다.",
+  "usersImportIssueDuplicateInFile": "파일에 사원 코드가 중복되었습니다.",
+  "usersImportIssueEmployeeCodeDeleted": "이 사원 코드는 다시 사용할 수 없습니다.",
+  "reportExportAction": "평가 내보내기",
+  "reportExportTitle": "평가 내보내기",
+  "reportExportFormatLabel": "형식",
+  "reportExportFormatXlsx": "XLSX",
+  "reportExportFormatCsv": "CSV",
+  "reportExportQueue": "파일 만들기",
+  "reportExportQueueing": "파일을 만드는 중...",
+  "reportExportQueued": "파일을 만들고 있습니다.",
+  "reportExportStatusPending": "대기 중",
+  "reportExportStatusProcessing": "처리 중",
+  "reportExportStatusCompleted": "완료",
+  "reportExportStatusFailed": "실패",
+  "reportExportFileName": "파일 이름: {fileName}",
+  "@reportExportFileName": {"placeholders": {"fileName": {"type": "String"}}},
+  "reportExportOpen": "파일 열기",
+  "reportExportRefresh": "상태 새로 고침",
+  "reportExportUnavailable": "아직 파일을 사용할 수 없습니다.",
+  "reportExportFailed": "내보내기에 실패했습니다. 다시 시도하세요.",
+  "reportExportUnknownStatus": "알 수 없는 상태",
+  "reportExportPollingStopped": "폴링 횟수 제한으로 상태 확인이 중지되었습니다. \"상태 새로 고침\"을 눌러 다시 시도하세요.",
+  "agreementJudgement": "판정"
 }

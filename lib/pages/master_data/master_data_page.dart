@@ -14,7 +14,7 @@ import '../../components/dashboard/dashboard_section_header.dart';
 import '../../components/dashboard/dashboard_state_card.dart';
 import '../../components/dashboard/dashboard_status_chip.dart';
 import '../../components/forms/app_text_field.dart';
-import '../../components/forms/selection_picker.dart';
+import '../../constants/app_enums.dart';
 import '../../generated/localization/app_localizations.dart';
 import '../../model/master_data/part_type.dart';
 import '../../model/master_data/plant.dart';
@@ -30,13 +30,19 @@ import 'master_data_item_card.dart';
 import 'master_data_labels.dart';
 import 'sample_key_history_sheet.dart';
 
-/// Admin screen for every master-data resource.
+/// Screen for every master-data resource.
 ///
 /// Reads and writes go through [MasterDataStore]; Laravel remains the
 /// authority for validation, uniqueness and authorization. The screen never
 /// derives business values, it only renders what the backend returned.
+///
+/// Callers pass [readOnly] for roles with read access (Manager). It hides write
+/// actions; Laravel still enforces authorization on every request.
 class MasterDataPage extends StatefulWidget {
-  const MasterDataPage({super.key});
+  const MasterDataPage({super.key, this.readOnly = false});
+
+  /// Hides add, edit and delete controls while keeping reads and history.
+  final bool readOnly;
 
   @override
   State<MasterDataPage> createState() => _MasterDataPageState();
@@ -92,25 +98,35 @@ class _MasterDataPageState extends State<MasterDataPage> {
                     onChanged: _selectSection,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  _SearchRow(
-                    controller: _searchController,
-                    onChanged: _onSearchChanged,
-                    onSubmitted: _submitSearch,
-                    onClear: _clearSearch,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: _SearchRow(
+                          controller: _searchController,
+                          onChanged: _onSearchChanged,
+                          onSubmitted: _submitSearch,
+                          onClear: _clearSearch,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      _FilterTrigger(
+                        section: store.section,
+                        activeFilterCount: _activeFilterCount(store),
+                        onTap: () => showMasterDataFilterSheet(
+                          context,
+                          section: store.section,
+                          buildControls: (nextStore, nextL10n) =>
+                              _buildFilterControls(nextL10n, nextStore),
+                        ),
+                      ),
+                    ],
                   ),
-                  if (store.section == MasterDataSection.teams) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    _TeamFilterField(onTap: _pickTeamFilter),
-                  ],
-                  if (store.section == MasterDataSection.samples) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    _SampleFilterField(onTap: _pickPartTypeFilter),
-                  ],
                   const SizedBox(height: AppSpacing.lg),
                   _ListHeader(
                     section: store.section,
                     count: store.totalCount,
-                    onAdd: _addItem,
+                    onAdd: widget.readOnly ? null : _addItem,
                   ),
                   if (store.status == MasterDataStatus.loading &&
                       !_isEmpty(store)) ...[
@@ -126,6 +142,119 @@ class _MasterDataPageState extends State<MasterDataPage> {
         ],
       ),
     );
+  }
+
+  /// Number of filter controls currently changing the request of [store].
+  /// The filter trigger shows this so active filters stay visible while the
+  /// bottom sheet is closed.
+  int _activeFilterCount(MasterDataStore store) {
+    return switch (store.section) {
+      MasterDataSection.plants =>
+        (store.plantCodeFilter == null ? 0 : 1) +
+            (store.plantIsActiveFilter == null ? 0 : 1),
+      MasterDataSection.partTypes => store.partTypeNameFilter == null ? 0 : 1,
+      MasterDataSection.teams =>
+        (store.teamNameFilter == null ? 0 : 1) +
+            (store.teamPlantFilterIds.isEmpty ? 0 : 1),
+      MasterDataSection.samples =>
+        (store.sampleCodeFilter == null ? 0 : 1) +
+            (store.sampleAnswerKeyFilter == null ? 0 : 1) +
+            (store.samplePartTypeFilterIds.isEmpty ? 0 : 1),
+    };
+  }
+
+  /// Contract revision 22 exposes one or more values per list filter. Values
+  /// inside a filter are ORed; different filters are ANDed by Laravel.
+  List<Widget> _buildFilterControls(
+    AppLocalizations l10n,
+    MasterDataStore store,
+  ) {
+    final spacer = const SizedBox(height: AppSpacing.md);
+
+    switch (store.section) {
+      case MasterDataSection.plants:
+        return [
+          _FilterTextField(
+            label: l10n.masterDataCodeLabel,
+            hint: l10n.masterDataPlantCodeFilterHint,
+            value: store.plantCodeFilter ?? '',
+            onChanged: store.setPlantCodeFilter,
+          ),
+          spacer,
+          _FilterChoices<bool>(
+            label: l10n.masterDataActiveLabel,
+            allLabel: l10n.masterDataFilterAll,
+            selected: store.plantIsActiveFilters.toSet(),
+            choices: [
+              _FilterChoice<bool>(true, l10n.statusActive),
+              _FilterChoice<bool>(false, l10n.statusInactive),
+            ],
+            onToggle: store.togglePlantIsActiveFilter,
+            onClear: () => store.setPlantIsActiveFilter(null),
+          ),
+        ];
+      case MasterDataSection.partTypes:
+        return [
+          _FilterTextField(
+            label: l10n.masterDataNameLabel,
+            hint: l10n.masterDataPartTypeNameFilterHint,
+            value: store.partTypeNameFilter ?? '',
+            onChanged: store.setPartTypeNameFilter,
+          ),
+        ];
+      case MasterDataSection.teams:
+        return [
+          _FilterTextField(
+            label: l10n.masterDataNameLabel,
+            hint: l10n.masterDataTeamNameFilterHint,
+            value: store.teamNameFilter ?? '',
+            onChanged: store.setTeamNameFilter,
+          ),
+          spacer,
+          _FilterMultiSelectGroup<Plant>(
+            label: l10n.masterDataPlantFilterLabel,
+            allLabel: l10n.masterDataAllPlants,
+            items: store.plants,
+            selectedIds: store.teamPlantFilterIds,
+            idOf: (plant) => plant.id,
+            labelOf: (plant) => plant.name,
+            onToggle: store.toggleTeamPlantFilter,
+            onClear: store.clearTeamPlantFilter,
+          ),
+        ];
+      case MasterDataSection.samples:
+        return [
+          _FilterTextField(
+            label: l10n.masterDataCodeLabel,
+            hint: l10n.masterDataSampleCodeFilterHint,
+            value: store.sampleCodeFilter ?? '',
+            onChanged: store.setSampleCodeFilter,
+          ),
+          spacer,
+          _FilterMultiSelectGroup<PartType>(
+            label: l10n.masterDataPartTypeFilterLabel,
+            allLabel: l10n.masterDataAllPartTypes,
+            items: store.partTypes,
+            selectedIds: store.samplePartTypeFilterIds,
+            idOf: (partType) => partType.id,
+            labelOf: (partType) => partType.name,
+            onToggle: store.toggleSamplePartTypeFilter,
+            onClear: store.clearSamplePartTypeFilter,
+          ),
+          spacer,
+          _FilterChoices<Verdict>(
+            label: l10n.masterDataAnswerKeyLabel,
+            allLabel: l10n.masterDataFilterAll,
+            selected: store.sampleAnswerKeyFilters.toSet(),
+            choices: [
+              for (final verdict in Verdict.values)
+                _FilterChoice<Verdict>(verdict, localizeVerdict(l10n, verdict)),
+            ],
+            onToggle: store.toggleSampleAnswerKeyFilter,
+            onClear: () => store.setSampleAnswerKeyFilter(null),
+          ),
+        ];
+    }
   }
 
   List<Widget> _buildContent(
@@ -165,9 +294,11 @@ class _MasterDataPageState extends State<MasterDataPage> {
           icon: masterDataSectionIcon(store.section),
           title: l10n.masterDataEmptyTitle,
           message: _emptyMessage(l10n, store.section),
-          actionLabel: masterDataAddLabel(l10n, store.section),
+          actionLabel: widget.readOnly
+              ? null
+              : masterDataAddLabel(l10n, store.section),
           actionIcon: Icons.add_rounded,
-          onAction: _addItem,
+          onAction: widget.readOnly ? null : _addItem,
         ),
       ];
     }
@@ -194,6 +325,7 @@ class _MasterDataPageState extends State<MasterDataPage> {
   }
 
   List<Widget> _buildCards(MasterDataStore store, AppLocalizations l10n) {
+    final canWrite = !widget.readOnly;
     switch (store.section) {
       case MasterDataSection.plants:
         return [
@@ -201,12 +333,14 @@ class _MasterDataPageState extends State<MasterDataPage> {
             _PlantCard(
               plant: plant,
               isBusy: store.isDeleting(MasterDataSection.plants, plant.id),
-              onEdit: () => _editPlant(plant),
-              onDelete: () => _confirmDelete(
-                section: MasterDataSection.plants,
-                id: plant.id,
-                name: plant.name,
-              ),
+              onEdit: canWrite ? () => _editPlant(plant) : null,
+              onDelete: canWrite
+                  ? () => _confirmDelete(
+                      section: MasterDataSection.plants,
+                      id: plant.id,
+                      name: plant.name,
+                    )
+                  : null,
             ),
         ];
       case MasterDataSection.partTypes:
@@ -218,12 +352,14 @@ class _MasterDataPageState extends State<MasterDataPage> {
                 MasterDataSection.partTypes,
                 partType.id,
               ),
-              onEdit: () => _editPartType(partType),
-              onDelete: () => _confirmDelete(
-                section: MasterDataSection.partTypes,
-                id: partType.id,
-                name: partType.name,
-              ),
+              onEdit: canWrite ? () => _editPartType(partType) : null,
+              onDelete: canWrite
+                  ? () => _confirmDelete(
+                      section: MasterDataSection.partTypes,
+                      id: partType.id,
+                      name: partType.name,
+                    )
+                  : null,
             ),
         ];
       case MasterDataSection.teams:
@@ -232,12 +368,14 @@ class _MasterDataPageState extends State<MasterDataPage> {
             _TeamCard(
               team: team,
               isBusy: store.isDeleting(MasterDataSection.teams, team.id),
-              onEdit: () => _editTeam(team),
-              onDelete: () => _confirmDelete(
-                section: MasterDataSection.teams,
-                id: team.id,
-                name: team.name,
-              ),
+              onEdit: canWrite ? () => _editTeam(team) : null,
+              onDelete: canWrite
+                  ? () => _confirmDelete(
+                      section: MasterDataSection.teams,
+                      id: team.id,
+                      name: team.name,
+                    )
+                  : null,
             ),
         ];
       case MasterDataSection.samples:
@@ -246,13 +384,15 @@ class _MasterDataPageState extends State<MasterDataPage> {
             _SampleCard(
               sample: sample,
               isBusy: store.isDeleting(MasterDataSection.samples, sample.id),
-              onEdit: () => _editSample(sample),
+              onEdit: canWrite ? () => _editSample(sample) : null,
               onHistory: () => _openHistory(sample),
-              onDelete: () => _confirmDelete(
-                section: MasterDataSection.samples,
-                id: sample.id,
-                name: sample.code,
-              ),
+              onDelete: canWrite
+                  ? () => _confirmDelete(
+                      section: MasterDataSection.samples,
+                      id: sample.id,
+                      name: sample.code,
+                    )
+                  : null,
             ),
         ];
     }
@@ -304,81 +444,10 @@ class _MasterDataPageState extends State<MasterDataPage> {
     context.read<MasterDataStore>().setSearch('');
   }
 
-  Future<void> _pickTeamFilter() async {
-    final store = context.read<MasterDataStore>();
-    final l10n = AppLocalizations.of(context);
-    await store.ensureSectionLoaded(MasterDataSection.plants);
-    if (!mounted) {
-      return;
-    }
-
-    final selection = await showAppFilterPicker<Plant>(
-      context: context,
-      title: l10n.masterDataPlantFilterLabel,
-      items: store.plants,
-      selected: _selectedPlant(store),
-      labelOf: (plant) => plant.name,
-      allLabel: l10n.masterDataAllPlants,
-      cancelLabel: l10n.actionCancel,
-      doneLabel: l10n.masterDataSelectAction,
-    );
-    if (selection == null || !mounted) {
-      return;
-    }
-    await store.setTeamPlantFilter(selection.value?.id);
-  }
-
-  Plant? _selectedPlant(MasterDataStore store) {
-    final id = store.teamPlantFilterId;
-    if (id == null) {
-      return null;
-    }
-    for (final plant in store.plants) {
-      if (plant.id == id) {
-        return plant;
-      }
-    }
-    return null;
-  }
-
-  Future<void> _pickPartTypeFilter() async {
-    final store = context.read<MasterDataStore>();
-    final l10n = AppLocalizations.of(context);
-    await store.ensureSectionLoaded(MasterDataSection.partTypes);
-    if (!mounted) {
-      return;
-    }
-
-    final selection = await showAppFilterPicker<PartType>(
-      context: context,
-      title: l10n.masterDataPartTypeFilterLabel,
-      items: store.partTypes,
-      selected: _selectedPartType(store),
-      labelOf: (partType) => partType.name,
-      allLabel: l10n.masterDataAllPartTypes,
-      cancelLabel: l10n.actionCancel,
-      doneLabel: l10n.masterDataSelectAction,
-    );
-    if (selection == null || !mounted) {
-      return;
-    }
-    await store.setSamplePartTypeFilter(selection.value?.id);
-  }
-
-  PartType? _selectedPartType(MasterDataStore store) {
-    final id = store.samplePartTypeFilterId;
-    if (id == null) {
-      return null;
-    }
-    for (final partType in store.partTypes) {
-      if (partType.id == id) {
-        return partType;
-      }
-    }
-    return null;
-  }
-
   Future<void> _addItem() async {
+    if (widget.readOnly) {
+      return;
+    }
     final section = context.read<MasterDataStore>().section;
     final saved = switch (section) {
       MasterDataSection.plants => showPlantFormSheet(context),
@@ -390,18 +459,30 @@ class _MasterDataPageState extends State<MasterDataPage> {
   }
 
   Future<void> _editPlant(Plant plant) async {
+    if (widget.readOnly) {
+      return;
+    }
     _handleSaved(await showPlantFormSheet(context, plant: plant));
   }
 
   Future<void> _editPartType(PartType partType) async {
+    if (widget.readOnly) {
+      return;
+    }
     _handleSaved(await showPartTypeFormSheet(context, partType: partType));
   }
 
   Future<void> _editTeam(Team team) async {
+    if (widget.readOnly) {
+      return;
+    }
     _handleSaved(await showTeamFormSheet(context, team: team));
   }
 
   Future<void> _editSample(Sample sample) async {
+    if (widget.readOnly) {
+      return;
+    }
     _handleSaved(await showSampleFormSheet(context, sample: sample));
   }
 
@@ -433,6 +514,9 @@ class _MasterDataPageState extends State<MasterDataPage> {
     required int id,
     required String name,
   }) async {
+    if (widget.readOnly) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
@@ -527,7 +611,7 @@ class _SectionSelector extends StatelessWidget {
   }
 }
 
-class _SearchRow extends StatelessWidget {
+class _SearchRow extends StatefulWidget {
   const _SearchRow({
     required this.controller,
     required this.onChanged,
@@ -541,94 +625,483 @@ class _SearchRow extends StatelessWidget {
   final VoidCallback onClear;
 
   @override
+  State<_SearchRow> createState() => _SearchRowState();
+}
+
+class _SearchRowState extends State<_SearchRow> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant _SearchRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      widget.controller.addListener(_onControllerChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  void _onControllerChanged() => setState(() {});
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = AppPalette.of(context);
+    final hasText = widget.controller.text.isNotEmpty;
 
-    return Row(
-      children: [
-        Expanded(
-          child: AppTextField(
-            controller: controller,
-            placeholder: l10n.masterDataSearchHint,
-            prefixIcon: Icons.search_rounded,
-            textInputAction: TextInputAction.search,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
+    return AppTextField(
+      controller: widget.controller,
+      placeholder: l10n.masterDataSearchHint,
+      prefixIcon: Icons.search_rounded,
+      textInputAction: TextInputAction.search,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      suffix: hasText
+          ? IconButton(
+              tooltip: l10n.masterDataClearSearch,
+              onPressed: widget.onClear,
+              icon: Icon(
+                Icons.close_rounded,
+                size: 20,
+                color: palette.textSecondary,
+              ),
+              visualDensity: VisualDensity.compact,
+            )
+          : null,
+    );
+  }
+}
+
+/// Opens the filter controls of one section in a Material bottom sheet.
+///
+/// Controls are built from the current store so a filter tapped in the sheet
+/// updates both the list behind it and the widgets inside the sheet.
+Future<void> showMasterDataFilterSheet(
+  BuildContext context, {
+  required MasterDataSection section,
+  required List<Widget> Function(MasterDataStore store, AppLocalizations l10n)
+  buildControls,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (sheetContext) =>
+        _MasterDataFilterSheet(section: section, buildControls: buildControls),
+  );
+}
+
+/// Compact trigger beside the search field. The active filter count stays
+/// visible as a badge so a filtered list is never shown without a hint.
+class _FilterTrigger extends StatelessWidget {
+  const _FilterTrigger({
+    required this.section,
+    required this.activeFilterCount,
+    required this.onTap,
+  });
+
+  final MasterDataSection section;
+  final int activeFilterCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = AppPalette.of(context);
+    final hasActiveFilters = activeFilterCount > 0;
+    final iconColor = hasActiveFilters ? palette.accent : palette.textSecondary;
+
+    return Tooltip(
+      message:
+          '${l10n.masterDataFilterLabel} · '
+          '${masterDataSectionLabel(l10n, section)}',
+      child: Material(
+        color: hasActiveFilters
+            ? palette.accent.withValues(alpha: 0.12)
+            : palette.surfaceRaised,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(
+            color: hasActiveFilters ? palette.accent : palette.border,
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
-        IconButton(
-          tooltip: l10n.masterDataClearSearch,
-          onPressed: onClear,
-          icon: const Icon(Icons.filter_alt_off_outlined),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: AppSpacing.xl * 2,
+            // Badge uses a Stack with Positioned.fill. Center keeps that Stack
+            // sized to the icon; otherwise tight constraints put the icon at
+            // the top-left and the badge at the top-right, looking detached.
+            child: Center(
+              child: hasActiveFilters
+                  ? Semantics(
+                      label: l10n.masterDataActiveFilterCount(
+                        activeFilterCount,
+                      ),
+                      child: Badge(
+                        label: Text('$activeFilterCount'),
+                        child: Icon(Icons.tune_rounded, color: iconColor),
+                      ),
+                    )
+                  : Icon(Icons.tune_rounded, color: iconColor),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MasterDataFilterSheet extends StatelessWidget {
+  const _MasterDataFilterSheet({
+    required this.section,
+    required this.buildControls,
+  });
+
+  final MasterDataSection section;
+  final List<Widget> Function(MasterDataStore store, AppLocalizations l10n)
+  buildControls;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = context.watch<MasterDataStore>();
+    final l10n = AppLocalizations.of(context);
+    final palette = AppPalette.of(context);
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.md,
+          AppSpacing.xl,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: palette.border,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${l10n.masterDataFilterLabel} · '
+                    '${masterDataSectionLabel(l10n, section)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.title.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.masterDataCloseAction,
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: buildControls(store, l10n),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: l10n.masterDataCloseAction,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Debounced text input for a backend filter such as `code` or `name`.
+class _FilterTextField extends StatefulWidget {
+  const _FilterTextField({
+    required this.label,
+    required this.hint,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String hint;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_FilterTextField> createState() => _FilterTextFieldState();
+}
+
+class _FilterTextFieldState extends State<_FilterTextField> {
+  static const Duration _debounce = Duration(milliseconds: 350);
+
+  late final TextEditingController _controller;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.value);
+  }
+
+  @override
+  void didUpdateWidget(covariant _FilterTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Only sync an external change (for example clearing all filters). An
+    // unrelated rebuild must not discard text the user is still typing.
+    if (widget.value != oldWidget.value && widget.value != _controller.text) {
+      _controller.text = widget.value;
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit(String value) {
+    _timer?.cancel();
+    widget.onChanged(value.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = AppPalette.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.label,
+          style: AppTextStyles.label.copyWith(color: palette.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            Expanded(
+              child: AppTextField(
+                controller: _controller,
+                placeholder: widget.hint,
+                prefixIcon: Icons.filter_alt_outlined,
+                textInputAction: TextInputAction.search,
+                onChanged: (value) {
+                  _timer?.cancel();
+                  _timer = Timer(_debounce, () => _submit(value));
+                },
+                onSubmitted: _submit,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            IconButton(
+              tooltip: l10n.masterDataClearFilter,
+              onPressed: _controller.text.isEmpty && widget.value.isEmpty
+                  ? null
+                  : () {
+                      _timer?.cancel();
+                      _controller.clear();
+                      widget.onChanged('');
+                    },
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ],
         ),
       ],
     );
   }
 }
 
-class _TeamFilterField extends StatelessWidget {
-  const _TeamFilterField({required this.onTap});
+class _FilterChoice<T> {
+  const _FilterChoice(this.value, this.label);
 
-  final VoidCallback onTap;
+  final T value;
+  final String label;
+}
+
+/// Multi-select chip row used for `is_active` and `answer_key`.
+///
+/// Values inside one filter are ORed by Laravel, so both states or both
+/// verdicts can be active at the same time. "All" clears the filter.
+class _FilterChoices<T> extends StatelessWidget {
+  const _FilterChoices({
+    required this.label,
+    required this.allLabel,
+    required this.selected,
+    required this.choices,
+    required this.onToggle,
+    required this.onClear,
+  });
+
+  final String label;
+  final String allLabel;
+  final Set<T> selected;
+  final List<_FilterChoice<T>> choices;
+  final ValueChanged<T> onToggle;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final store = context.watch<MasterDataStore>();
+    final palette = AppPalette.of(context);
 
-    return AppPickerField(
-      label: l10n.masterDataPlantFilterLabel,
-      valueLabel: _plantFilterValue(l10n, store),
-      icon: masterDataSectionIcon(MasterDataSection.plants),
-      onTap: onTap,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.label.copyWith(color: palette.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            _filterOption(
+              context,
+              label: allLabel,
+              checked: selected.isEmpty,
+              onTap: onClear,
+            ),
+            for (final choice in choices)
+              _filterOption(
+                context,
+                label: choice.label,
+                checked: selected.contains(choice.value),
+                onTap: () => onToggle(choice.value),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-String _plantFilterValue(AppLocalizations l10n, MasterDataStore store) {
-  final id = store.teamPlantFilterId;
-  if (id == null) {
-    return l10n.masterDataAllPlants;
-  }
-  for (final plant in store.plants) {
-    if (plant.id == id) {
-      return plant.name;
-    }
-  }
-  return l10n.masterDataAllPlants;
-}
+/// Multi-select chip row for a relation filter such as `plant_id`.
+class _FilterMultiSelectGroup<T> extends StatelessWidget {
+  const _FilterMultiSelectGroup({
+    required this.label,
+    required this.allLabel,
+    required this.items,
+    required this.selectedIds,
+    required this.idOf,
+    required this.labelOf,
+    required this.onToggle,
+    required this.onClear,
+  });
 
-class _SampleFilterField extends StatelessWidget {
-  const _SampleFilterField({required this.onTap});
-
-  final VoidCallback onTap;
+  final String label;
+  final String allLabel;
+  final List<T> items;
+  final Set<int> selectedIds;
+  final int Function(T) idOf;
+  final String Function(T) labelOf;
+  final ValueChanged<int> onToggle;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final store = context.watch<MasterDataStore>();
+    final palette = AppPalette.of(context);
 
-    return AppPickerField(
-      label: l10n.masterDataPartTypeFilterLabel,
-      valueLabel: _partTypeFilterValue(l10n, store),
-      icon: Icons.category_outlined,
-      onTap: onTap,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.label.copyWith(color: palette.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            _filterOption(
+              context,
+              label: allLabel,
+              checked: selectedIds.isEmpty,
+              onTap: onClear,
+            ),
+            for (final item in items)
+              _filterOption(
+                context,
+                label: labelOf(item),
+                checked: selectedIds.contains(idOf(item)),
+                onTap: () => onToggle(idOf(item)),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-String _partTypeFilterValue(AppLocalizations l10n, MasterDataStore store) {
-  final id = store.samplePartTypeFilterId;
-  if (id == null) {
-    return l10n.masterDataAllPartTypes;
-  }
-  for (final partType in store.partTypes) {
-    if (partType.id == id) {
-      return partType.name;
-    }
-  }
-  return l10n.masterDataAllPartTypes;
+Widget _filterOption(
+  BuildContext context, {
+  required String label,
+  required bool checked,
+  required VoidCallback onTap,
+}) {
+  final palette = AppPalette.of(context);
+
+  return Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: checked
+              ? palette.accent.withValues(alpha: 0.12)
+              : palette.surface,
+          border: Border.all(color: checked ? palette.accent : palette.border),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.caption.copyWith(
+            color: checked ? palette.accent : palette.textSecondary,
+            fontWeight: checked ? FontWeight.w600 : FontWeight.w400,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _ListHeader extends StatelessWidget {
@@ -640,7 +1113,7 @@ class _ListHeader extends StatelessWidget {
 
   final MasterDataSection section;
   final int count;
-  final VoidCallback onAdd;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -649,12 +1122,14 @@ class _ListHeader extends StatelessWidget {
     return DashboardSectionHeader(
       title: masterDataSectionLabel(l10n, section),
       subtitle: l10n.masterDataRecordCount(count),
-      trailing: AppButton(
-        label: masterDataAddLabel(l10n, section),
-        icon: Icons.add_rounded,
-        expand: false,
-        onPressed: onAdd,
-      ),
+      trailing: onAdd == null
+          ? null
+          : AppButton(
+              label: masterDataAddLabel(l10n, section),
+              icon: Icons.add_rounded,
+              expand: false,
+              onPressed: onAdd,
+            ),
     );
   }
 }
@@ -669,8 +1144,8 @@ class _PlantCard extends StatelessWidget {
 
   final Plant plant;
   final bool isBusy;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -705,8 +1180,8 @@ class _PartTypeCard extends StatelessWidget {
 
   final PartType partType;
   final bool isBusy;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -734,8 +1209,8 @@ class _TeamCard extends StatelessWidget {
 
   final Team team;
   final bool isBusy;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -763,9 +1238,9 @@ class _SampleCard extends StatelessWidget {
 
   final Sample sample;
   final bool isBusy;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
   final VoidCallback onHistory;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {

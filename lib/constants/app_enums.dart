@@ -112,11 +112,11 @@ enum SessionStatus {
   }
 }
 
-/// Gauge R&R judgement.
+/// Session-level Gauge R&R judgement returned by the backend.
 ///
-/// Mirrors `App\Enums\Judgement` in the Laravel application. The contract marks
-/// the thresholds and judgement values as provisional, so the client must not
-/// derive or display a judgement on its own.
+/// Mirrors `agreement.judgement` in the evaluation response. The client only
+/// displays the backend value; thresholds and per-participant judgement are not
+/// returned by the contract and must never be derived locally.
 enum Judgement {
   acceptable('acceptable'),
   marginal('marginal'),
@@ -164,6 +164,98 @@ enum Verdict {
     for (final verdict in Verdict.values) {
       if (verdict.apiValue == normalized) {
         return verdict;
+      }
+    }
+    return null;
+  }
+}
+
+/// Stored inspection outcome for one session sample.
+///
+/// Mirrors `App\Enums\Outcome`. A `timedOut` row has no verdict: it is missing
+/// data and never counts as `good` or `defect`.
+enum SessionOutcome {
+  answered('answered'),
+  timedOut('timed_out');
+
+  const SessionOutcome(this.apiValue);
+
+  /// Exact value sent to and received from the backend.
+  final String apiValue;
+
+  /// Parses a backend outcome value, returning `null` for unknown values.
+  static SessionOutcome? tryParse(Object? value) {
+    if (value is! String) {
+      return null;
+    }
+    final normalized = value.trim().toLowerCase();
+    for (final outcome in SessionOutcome.values) {
+      if (outcome.apiValue == normalized) {
+        return outcome;
+      }
+    }
+    return null;
+  }
+}
+
+/// Administrative activity recorded by Laravel.
+///
+/// Values are contract identifiers. They are never translated and only the
+/// presentation layer maps them to localized labels.
+enum ActivityLogAction {
+  userCreated('user.created'),
+  userUpdated('user.updated'),
+  userImported('user.imported'),
+  userApproved('user.approved'),
+  userReactivated('user.reactivated'),
+  userDeactivated('user.deactivated'),
+  userDeleted('user.deleted'),
+  userPasswordReset('user.password_reset'),
+  sessionCreated('session.created'),
+  sessionUpdated('session.updated'),
+  sessionStarted('session.started'),
+  sessionClosed('session.closed'),
+  sessionDeleted('session.deleted');
+
+  const ActivityLogAction(this.apiValue);
+
+  /// Exact value sent to and received from the backend.
+  final String apiValue;
+
+  /// Parses a backend action, returning `null` for unknown values.
+  static ActivityLogAction? tryParse(Object? value) {
+    if (value is! String) {
+      return null;
+    }
+    final normalized = value.trim().toLowerCase();
+    for (final action in ActivityLogAction.values) {
+      if (action.apiValue == normalized) {
+        return action;
+      }
+    }
+    return null;
+  }
+}
+
+/// Resource type addressed by an activity log entry's `subject_id`.
+enum ActivityLogSubjectType {
+  user('user'),
+  session('session');
+
+  const ActivityLogSubjectType(this.apiValue);
+
+  /// Exact value expected by the backend filter.
+  final String apiValue;
+
+  /// Parses a backend subject type, returning `null` for unknown values.
+  static ActivityLogSubjectType? tryParse(Object? value) {
+    if (value is! String) {
+      return null;
+    }
+    final normalized = value.trim().toLowerCase();
+    for (final type in ActivityLogSubjectType.values) {
+      if (type.apiValue == normalized) {
+        return type;
       }
     }
     return null;

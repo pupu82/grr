@@ -58,10 +58,3 @@ Future<void> confirmForceCloseSession({
     ).showSnackBar(SnackBar(content: Text(localizeAppException(l10n, error))));
   }
 }
-
-/// Feedback for session actions that have no route in this client yet.
-void showSessionFeatureComingSoon(BuildContext context) {
-  final l10n = AppLocalizations.of(context);
-  ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(l10n.featureComingSoon)));
-}

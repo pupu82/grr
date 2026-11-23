@@ -199,7 +199,7 @@ class _LoginPageState extends State<LoginPage> {
                                       AppTextField(
                                         controller: _employeeCodeController,
                                         placeholder:
-                                            'inspector01@taekwang.co.id',
+                                            l10n.employeeCodePlaceholder,
                                         errorText: _employeeCodeError,
                                         prefixIcon: Icons.badge_outlined,
                                         textInputAction: TextInputAction.next,

@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../../components/dashboard/dashboard_kpi_card.dart';
 import '../../../components/dashboard/dashboard_section_header.dart';
+import '../../../components/dashboard/dashboard_skeleton.dart';
 import '../../../components/dashboard/dashboard_state_card.dart';
 import '../../../constants/app_enums.dart';
 import '../../../generated/localization/app_localizations.dart';
 import '../../../model/report/session_summary.dart';
 import '../../../model/user/user.dart';
+import '../../../router/app_routes.dart';
 import '../../../store/sessions/dashboard_sessions_store.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/error_message.dart';
-import 'session_actions.dart';
 import 'session_status_chart.dart';
 import 'session_summary_card.dart';
 
@@ -51,6 +52,22 @@ class _InspectorDashboardState extends State<InspectorDashboard> {
     );
   }
 
+  Future<void> _openDetail(SessionSummary session) async {
+    await Navigator.of(context).pushNamed(AppRoutes.sessionDetail(session.id));
+    if (!mounted) {
+      return;
+    }
+    await widget.sessionsStore.refresh();
+  }
+
+  Future<void> _openRun(SessionSummary session) async {
+    await Navigator.of(context).pushNamed(AppRoutes.sessionRun(session.id));
+    if (!mounted) {
+      return;
+    }
+    await widget.sessionsStore.refresh();
+  }
+
   Widget _buildContent(BuildContext context) {
     final palette = AppPalette.of(context);
     final l10n = AppLocalizations.of(context);
@@ -64,11 +81,9 @@ class _InspectorDashboardState extends State<InspectorDashboard> {
         .toList(growable: false);
 
     if (store.status == DashboardSessionsStatus.loading && sessions.isEmpty) {
-      return DashboardStateCard(
-        icon: Icons.hourglass_empty,
-        isLoading: true,
-        title: l10n.dashboardLoadingSessions,
-        message: l10n.dashboardLoadingSessionsHint,
+      return DashboardSkeleton.overview(
+        semanticLabel:
+            '${l10n.dashboardLoadingSessions} ${l10n.dashboardLoadingSessionsHint}',
       );
     }
 
@@ -131,7 +146,8 @@ class _InspectorDashboardState extends State<InspectorDashboard> {
           else
             _SessionList(
               sessions: activeSessions,
-              onQuickStart: showSessionFeatureComingSoon,
+              onOpen: _openDetail,
+              onQuickStart: _openRun,
             ),
         ],
       ],
@@ -140,10 +156,11 @@ class _InspectorDashboardState extends State<InspectorDashboard> {
 }
 
 class _SessionList extends StatelessWidget {
-  const _SessionList({required this.sessions, this.onQuickStart});
+  const _SessionList({required this.sessions, this.onOpen, this.onQuickStart});
 
   final List<SessionSummary> sessions;
-  final void Function(BuildContext context)? onQuickStart;
+  final Future<void> Function(SessionSummary session)? onOpen;
+  final Future<void> Function(SessionSummary session)? onQuickStart;
 
   @override
   Widget build(BuildContext context) {
@@ -155,11 +172,14 @@ class _SessionList extends StatelessWidget {
           if (index > 0) const SizedBox(height: AppSpacing.md),
           SessionSummaryCard(
             session: sessions[index],
-            actionLabel: onQuickStart == null ? null : l10n.dashboardQuickStart,
+            onTap: onOpen == null ? null : () => onOpen!(sessions[index]),
+            actionLabel: onQuickStart == null
+                ? null
+                : l10n.inspectionRunStartAction,
             actionIcon: Icons.play_arrow_outlined,
             onAction: onQuickStart == null
                 ? null
-                : () => onQuickStart!(context),
+                : () => onQuickStart!(sessions[index]),
           ),
         ],
       ],

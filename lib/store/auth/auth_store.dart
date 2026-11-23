@@ -92,6 +92,39 @@ class AuthStore extends ChangeNotifier {
     }
   }
 
+  /// Refreshes the stored user from the backend's `GET /user`.
+  ///
+  /// Used at startup so a role, status, team or password-change flag changed
+  /// server-side is reflected locally. The token is unchanged. Failures are
+  /// exposed through [error] and never clear a still-valid session here; the
+  /// shared request client handles an `unauthenticated` response separately.
+  Future<void> refreshCurrentUser() async {
+    final session = _session;
+    if (session == null) {
+      return;
+    }
+
+    try {
+      final user = await _api.fetchCurrentUser();
+      final updated = AuthSession(token: session.token, user: user);
+      _session = updated;
+      _error = null;
+      notifyListeners();
+      try {
+        await _storage.write(updated);
+      } on Exception catch (error) {
+        debugPrint('[auth] Failed to persist the refreshed user: $error');
+      }
+    } on AppException catch (error) {
+      _error = error;
+      notifyListeners();
+    } on Exception catch (error) {
+      debugPrint('[auth] Failed to refresh the current user: $error');
+      _error = const AppException(kind: AppExceptionKind.invalidResponse);
+      notifyListeners();
+    }
+  }
+
   /// Registers a pending inspector account.
   ///
   /// A successful registration does not authenticate the user: the backend
@@ -198,6 +231,23 @@ class AuthStore extends ChangeNotifier {
       return;
     }
     await _clearLocalSession();
+    notifyListeners();
+  }
+
+  /// Marks the stored user as requiring a password change.
+  ///
+  /// Called when any endpoint returns `password_change_required`: the backend
+  /// may have changed the flag since login. No request is made here, so the
+  /// router can immediately redirect to the forced change-password flow.
+  void requirePasswordChange() {
+    final session = _session;
+    if (session == null || session.user.mustChangePassword) {
+      return;
+    }
+    _session = AuthSession(
+      token: session.token,
+      user: session.user.copyWith(mustChangePassword: true),
+    );
     notifyListeners();
   }
 

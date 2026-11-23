@@ -159,7 +159,10 @@ void main() {
         });
       });
 
-      final teams = await api.listTeams(search: 'line', plantId: 2);
+      final teams = await api.listTeams(
+        search: 'line',
+        plantIds: const <int>[2],
+      );
 
       expect(captured.uri.path, '/api/v1/teams');
       expect(captured.queryParameters, <String, dynamic>{
@@ -186,11 +189,77 @@ void main() {
         });
       });
 
-      final samples = await api.listSamples(partTypeId: 3);
+      final samples = await api.listSamples(partTypeIds: const <int>[3]);
 
       expect(captured.uri.path, '/api/v1/samples');
       expect(captured.queryParameters, <String, dynamic>{'part_type_id': 3});
       expect(samples.items.single.answerKey, Verdict.defect);
+    });
+
+    test(
+      'sends code and is_active filters for plants as contract values',
+      () async {
+        late RequestOptions captured;
+        final api = _api((options) async {
+          captured = options;
+          return jsonResponse(<String, dynamic>{
+            'data': <dynamic>[_plantJson()],
+          });
+        });
+
+        await api.listPlants(code: 'BCP', isActive: false);
+
+        expect(captured.queryParameters, <String, dynamic>{
+          'code': 'BCP',
+          'is_active': 0,
+        });
+      },
+    );
+
+    test('sends the part type name filter', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': <dynamic>[]});
+      });
+
+      await api.listPartTypes(name: 'Upper');
+
+      expect(captured.queryParameters, <String, dynamic>{'name': 'Upper'});
+    });
+
+    test('encodes several plant ids as bracketed query values', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': <dynamic>[]});
+      });
+
+      await api.listTeams(plantIds: const <int>[1, 2]);
+
+      expect(captured.queryParameters['plant_id'], <int>[1, 2]);
+      expect(captured.uri.queryParametersAll['plant_id[]'], <String>['1', '2']);
+    });
+
+    test('sends sample code, answer key and several part type ids', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': <dynamic>[]});
+      });
+
+      await api.listSamples(
+        code: 'SMP-01',
+        answerKey: Verdict.defect,
+        partTypeIds: const <int>[3, 4],
+      );
+
+      expect(captured.queryParameters['code'], 'SMP-01');
+      expect(captured.queryParameters['answer_key'], 'defect');
+      expect(captured.uri.queryParametersAll['part_type_id[]'], <String>[
+        '3',
+        '4',
+      ]);
     });
 
     test('lists the answer-key history of a sample', () async {
@@ -218,6 +287,157 @@ void main() {
       expect(histories.items.single.oldKey, Verdict.good);
       expect(histories.items.single.newKey, Verdict.defect);
       expect(histories.items.single.changedByName, 'Rina');
+    });
+  });
+
+  group('MasterDataApi multi-value filter syntax', () {
+    test('encodes one or several search terms', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': <dynamic>[]});
+      });
+
+      await api.listPlantsWithFilters(
+        const MasterDataListFilters(search: <String>['cik']),
+      );
+      expect(captured.queryParameters, <String, dynamic>{'search': 'cik'});
+
+      await api.listPlantsWithFilters(
+        const MasterDataListFilters(search: <String>['cik', 'bandung']),
+      );
+      expect(captured.queryParameters['search'], <String>['cik', 'bandung']);
+      expect(captured.uri.queryParametersAll['search[]'], <String>[
+        'cik',
+        'bandung',
+      ]);
+    });
+
+    test('encodes one or several plant codes and active states', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': <dynamic>[]});
+      });
+
+      await api.listPlantsWithFilters(
+        const MasterDataListFilters(
+          code: <String>['BCP'],
+          isActive: <bool>[true],
+        ),
+      );
+      expect(captured.queryParameters, <String, dynamic>{
+        'code': 'BCP',
+        'is_active': 1,
+      });
+
+      await api.listPlantsWithFilters(
+        MasterDataListFilters(
+          code: const <String>['BCP', 'UCP'],
+          isActive: const <bool>[true, false],
+        ),
+      );
+      expect(captured.queryParameters['code'], <String>['BCP', 'UCP']);
+      expect(captured.queryParameters['is_active'], <int>[1, 0]);
+      expect(captured.uri.queryParametersAll['code[]'], <String>['BCP', 'UCP']);
+      expect(captured.uri.queryParametersAll['is_active[]'], <String>[
+        '1',
+        '0',
+      ]);
+    });
+
+    test('encodes one or several part type and team names', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': <dynamic>[]});
+      });
+
+      await api.listPartTypesWithFilters(
+        const MasterDataListFilters(name: <String>['Upper']),
+      );
+      expect(captured.queryParameters, <String, dynamic>{'name': 'Upper'});
+
+      await api.listPartTypesWithFilters(
+        const MasterDataListFilters(name: <String>['Upper', 'Bracket']),
+      );
+      expect(captured.uri.queryParametersAll['name[]'], <String>[
+        'Upper',
+        'Bracket',
+      ]);
+
+      await api.listTeamsWithFilters(
+        const MasterDataListFilters(name: <String>['Line A']),
+      );
+      expect(captured.queryParameters, <String, dynamic>{'name': 'Line A'});
+
+      await api.listTeamsWithFilters(
+        const MasterDataListFilters(name: <String>['Line A', 'Line B']),
+      );
+      expect(captured.uri.queryParametersAll['name[]'], <String>[
+        'Line A',
+        'Line B',
+      ]);
+    });
+
+    test('encodes one or several sample codes and answer keys', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': <dynamic>[]});
+      });
+
+      await api.listSamplesWithFilters(
+        const MasterDataListFilters(
+          code: <String>['SMP-01'],
+          answerKey: <Verdict>[Verdict.good],
+        ),
+      );
+      expect(captured.queryParameters, <String, dynamic>{
+        'code': 'SMP-01',
+        'answer_key': 'good',
+      });
+
+      await api.listSamplesWithFilters(
+        const MasterDataListFilters(
+          code: <String>['SMP-01', 'SMP-02'],
+          answerKey: <Verdict>[Verdict.good, Verdict.defect],
+        ),
+      );
+      expect(captured.uri.queryParametersAll['code[]'], <String>[
+        'SMP-01',
+        'SMP-02',
+      ]);
+      expect(captured.uri.queryParametersAll['answer_key[]'], <String>[
+        'good',
+        'defect',
+      ]);
+    });
+
+    test('combines filters with page but never sends per_page', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': <dynamic>[]});
+      });
+
+      await api.listSamplesWithFilters(
+        const MasterDataListFilters(
+          search: <String>['bracket', 'upper'],
+          code: <String>['SMP-01', 'SMP-02'],
+          answerKey: <Verdict>[Verdict.defect],
+          partTypeIds: <int>[3, 4],
+          page: 3,
+        ),
+      );
+
+      expect(captured.queryParameters['page'], 3);
+      expect(captured.queryParameters.containsKey('per_page'), isFalse);
+      expect(captured.uri.queryParametersAll.containsKey('per_page'), isFalse);
+      expect(captured.uri.queryParametersAll['search[]'], <String>[
+        'bracket',
+        'upper',
+      ]);
     });
   });
 

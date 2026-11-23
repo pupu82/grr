@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/app_enums.dart';
+import '../../generated/assets/assets.gen.dart';
 import '../../generated/localization/app_localizations.dart';
 import '../../model/user/user.dart';
 import '../../store/master_data/master_data_store.dart';
@@ -21,6 +22,8 @@ class RoleSidebar extends StatelessWidget {
     required this.selectedSection,
     required this.onSelectMasterData,
     required this.onOpenUsers,
+    required this.onOpenActivityLogs,
+    required this.onCreateSession,
     required this.onOpenSettings,
     required this.onRefresh,
     required this.onLogout,
@@ -37,6 +40,12 @@ class RoleSidebar extends StatelessWidget {
   /// `null` for roles without access to user management.
   final VoidCallback? onOpenUsers;
 
+  /// `null` for roles without access to the activity log.
+  final VoidCallback? onOpenActivityLogs;
+
+  /// `null` for roles without access to session creation.
+  final VoidCallback? onCreateSession;
+
   final VoidCallback onOpenSettings;
   final VoidCallback onRefresh;
   final VoidCallback? onLogout;
@@ -47,71 +56,153 @@ class RoleSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = AppPalette.of(context);
+    final isLight = Theme.of(context).brightness == Brightness.light;
+
+    Widget sidebarTile({
+      required IconData icon,
+      required String label,
+      required VoidCallback? onTap,
+      bool selected = false,
+      bool danger = false,
+      Widget? trailing,
+    }) {
+      final enabled = onTap != null;
+      final iconColor = !enabled
+          ? palette.textSecondary
+          : selected
+          ? palette.accent
+          : danger
+          ? palette.danger
+          : palette.accent;
+      final textColor = !enabled
+          ? palette.textSecondary
+          : selected
+          ? palette.accent
+          : danger
+          ? palette.danger
+          : palette.textPrimary;
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xxs,
+        ),
+        child: ListTile(
+          enabled: enabled,
+          selected: selected,
+          selectedTileColor: palette.accent.withValues(alpha: 0.10),
+          leading: Container(
+            width: AppSpacing.xl + AppSpacing.md,
+            height: AppSpacing.xl + AppSpacing.md,
+            decoration: BoxDecoration(
+              color: selected
+                  ? palette.accent.withValues(alpha: 0.16)
+                  : isLight
+                  ? palette.surface
+                  : palette.surfaceRaised.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(icon, size: AppSpacing.xl, color: iconColor),
+          ),
+          title: Text(
+            label,
+            style: AppTextStyles.label.copyWith(color: textColor),
+          ),
+          trailing:
+              trailing ??
+              (enabled
+                  ? Icon(
+                      Icons.chevron_right_rounded,
+                      size: AppSpacing.xl,
+                      color: palette.textSecondary,
+                    )
+                  : null),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xxs,
+          ),
+          horizontalTitleGap: AppSpacing.sm,
+          minLeadingWidth: 0,
+          visualDensity: VisualDensity.compact,
+          onTap: enabled
+              ? () {
+                  Navigator.of(context).pop();
+                  onTap();
+                }
+              : null,
+        ),
+      );
+    }
 
     return Drawer(
+      backgroundColor: isLight ? palette.surfaceRaised : null,
       child: SafeArea(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
             _SidebarHeader(user: user),
-            if (_isAdmin && onOpenUsers != null) ...[
+            if (_isAdmin &&
+                (onOpenUsers != null ||
+                    onOpenActivityLogs != null ||
+                    onCreateSession != null)) ...[
               _SectionLabel(label: l10n.sidebarAdministration),
-              ListTile(
-                leading: const Icon(Icons.manage_accounts_outlined),
-                title: Text(l10n.sidebarUsers),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  onOpenUsers!();
-                },
-              ),
-              const Divider(),
+              if (onOpenUsers != null)
+                sidebarTile(
+                  icon: Icons.manage_accounts_outlined,
+                  label: l10n.sidebarUsers,
+                  onTap: onOpenUsers,
+                ),
+              if (onOpenActivityLogs != null)
+                sidebarTile(
+                  icon: Icons.history,
+                  label: l10n.sidebarActivityLogs,
+                  onTap: onOpenActivityLogs,
+                ),
+              if (onCreateSession != null)
+                sidebarTile(
+                  icon: Icons.add_circle_outline,
+                  label: l10n.sessionsCreateAction,
+                  onTap: onCreateSession,
+                ),
+              const _SidebarDivider(),
             ],
             if (_isAdmin && onSelectMasterData != null) ...[
               _SectionLabel(label: l10n.sidebarMasterData),
               for (final section in MasterDataSection.values)
-                ListTile(
-                  leading: Icon(masterDataSectionIcon(section)),
-                  title: Text(masterDataSectionLabel(l10n, section)),
+                sidebarTile(
+                  icon: masterDataSectionIcon(section),
+                  label: masterDataSectionLabel(l10n, section),
+                  onTap: () => onSelectMasterData!(section),
                   selected: selectedSection == section,
-                  selectedColor: palette.accent,
-                  selectedTileColor: palette.accent.withValues(alpha: 0.08),
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    onSelectMasterData!(section);
-                  },
+                  trailing: selectedSection == section
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: AppSpacing.xl,
+                          color: palette.accent,
+                        )
+                      : null,
                 ),
-              const Divider(),
+              const _SidebarDivider(),
             ],
             _SectionLabel(label: l10n.sidebarGeneral),
-            ListTile(
-              leading: const Icon(Icons.settings_outlined),
-              title: Text(l10n.settingsAction),
-              onTap: () {
-                Navigator.of(context).pop();
-                onOpenSettings();
-              },
+            sidebarTile(
+              icon: Icons.settings_outlined,
+              label: l10n.settingsAction,
+              onTap: onOpenSettings,
             ),
-            ListTile(
-              leading: const Icon(Icons.refresh_rounded),
-              title: Text(l10n.dashboardRefresh),
-              onTap: () {
-                Navigator.of(context).pop();
-                onRefresh();
-              },
+            sidebarTile(
+              icon: Icons.refresh_rounded,
+              label: l10n.dashboardRefresh,
+              onTap: onRefresh,
             ),
-            ListTile(
-              leading: Icon(Icons.logout_outlined, color: palette.danger),
-              title: Text(
-                l10n.dashboardLogout,
-                style: TextStyle(color: palette.danger),
-              ),
-              enabled: onLogout != null,
-              onTap: onLogout == null
-                  ? null
-                  : () {
-                      Navigator.of(context).pop();
-                      onLogout!();
-                    },
+            sidebarTile(
+              icon: Icons.logout_outlined,
+              label: l10n.dashboardLogout,
+              onTap: onLogout,
+              danger: true,
             ),
           ],
         ),
@@ -128,60 +219,115 @@ class _SidebarHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = AppPalette.of(context);
+    final name = user?.name.trim() ?? '';
+    final displayName = name.isEmpty ? l10n.unknownUser : name;
+    final initial = name.isEmpty ? '?' : name.substring(0, 1).toUpperCase();
 
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.xl,
+        AppSpacing.lg,
         AppSpacing.xl,
         AppSpacing.lg,
+        AppSpacing.lg,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.darkTeal, AppColors.teal],
+          colors: <Color>[palette.darkTeal, palette.teal],
+        ),
+        borderRadius: const BorderRadius.only(
+          bottomRight: Radius.circular(AppRadius.xl),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.companyName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.digitalGrrSystem,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.8),
-              fontSize: 10,
-            ),
+          Row(
+            children: [
+              Assets.images.logo.tkg.tkgWhite.image(
+                height: AppSpacing.xl,
+                fit: BoxFit.contain,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.companyName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      l10n.digitalGrrSystem,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        color: palette.lightTeal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.xl),
-          Text(
-            user?.name ?? l10n.unknownUser,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.sectionTitle.copyWith(color: Colors.white),
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(
-            '${localizeRole(l10n, user?.role)} · '
-            '${user?.employeeCode ?? l10n.unknownValue}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.caption.copyWith(
-              color: Colors.white.withValues(alpha: 0.85),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: AppSpacing.lg,
+                  backgroundColor: Colors.white.withValues(alpha: 0.16),
+                  child: Text(
+                    initial,
+                    style: AppTextStyles.label.copyWith(color: Colors.white),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        displayName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.label.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        '${localizeRole(l10n, user?.role)} · '
+                        '${user?.employeeCode ?? l10n.unknownValue}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.caption.copyWith(
+                          color: palette.lightTeal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -207,13 +353,27 @@ class _SectionLabel extends StatelessWidget {
         AppSpacing.xs,
       ),
       child: Text(
-        label.toUpperCase(),
-        style: AppTextStyles.caption.copyWith(
+        label,
+        style: AppTextStyles.label.copyWith(
           color: palette.textSecondary,
-          letterSpacing: 0.8,
-          fontWeight: FontWeight.w700,
+          letterSpacing: 0.6,
         ),
       ),
+    );
+  }
+}
+
+class _SidebarDivider extends StatelessWidget {
+  const _SidebarDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      child: Divider(height: AppSpacing.sm),
     );
   }
 }

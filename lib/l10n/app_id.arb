@@ -46,7 +46,7 @@
   "dashboardWelcome": "Selamat datang",
   "dashboardLogout": "Keluar",
   "dashboardSummaryTitle": "Ringkasan inspeksi",
-  "dashboardSummaryBody": "Metrik evaluasi, sesi inspeksi, dan laporan akan ditampilkan di sini setelah kontrak API-nya tersedia. Semua perhitungan tetap dilakukan oleh backend Laravel.",
+  "dashboardSummaryBody": "Ringkasan evaluasi, sesi inspeksi, dan laporan akan ditampilkan di sini bila tersedia untuk akun ini.",
   "unknownUser": "Pengguna",
   "unknownValue": "-",
   "roleUnknown": "Peran belum dikenali",
@@ -61,6 +61,13 @@
   "settingsPageTitle": "Pengaturan",
   "settingsLanguageSection": "Bahasa",
   "settingsLanguageDescription": "Pilih bahasa antarmuka aplikasi.",
+  "settingsThemeSection": "Tampilan",
+  "settingsThemeDescription": "Pilih tema antarmuka aplikasi.",
+  "themeModeSystem": "Ikuti sistem",
+  "themeModeLight": "Terang",
+  "themeModeDark": "Gelap",
+  "themeToggleToLight": "Alihkan ke tema terang",
+  "themeToggleToDark": "Alihkan ke tema gelap",
   "settingsSecuritySection": "Keamanan",
   "settingsChangePasswordDescription": "Konfirmasi kata sandi saat ini, lalu tetapkan kata sandi baru.",
   "languageIndonesian": "Bahasa Indonesia",
@@ -78,10 +85,10 @@
   "componentsDisabledAction": "Nonaktif tanpa aksi",
   "componentsInputsTitle": "Input teks",
   "componentsInputsDescription": "Label, helper, error, kata sandi, dan status nonaktif.",
-  "componentsHelperText": "Hanya untuk contoh, tidak dikirim ke API.",
+  "componentsHelperText": "Hanya untuk contoh; tidak ada data yang dikirim.",
   "componentsErrorFieldLabel": "Input dengan error",
   "componentsErrorFieldPlaceholder": "Coba ketik sesuatu",
-  "componentsErrorFieldMessage": "Contoh pesan validasi dari backend.",
+  "componentsErrorFieldMessage": "Contoh pesan validasi untuk kolom ini.",
   "componentsPasswordFieldLabel": "Kata sandi",
   "componentsDisabledFieldLabel": "Input nonaktif",
   "componentsDisabledFieldValue": "Tidak aktif",
@@ -90,15 +97,15 @@
   "componentsShowDetails": "Tampilkan detail",
   "componentsHideDetails": "Sembunyikan detail",
   "componentsInteractionBody": "Konten ini muncul dari state nyata, bukan animasi statis. Gunakan Tab untuk berpindah fokus dan Enter untuk mengaktifkan tombol.",
-  "errorNetwork": "Tidak dapat terhubung ke server. Periksa koneksi Anda.",
-  "errorTimeout": "Koneksi ke server melebihi batas waktu. Silakan coba lagi.",
+  "errorNetwork": "Tidak dapat terhubung. Periksa koneksi Anda.",
+  "errorTimeout": "Permintaan memakan waktu terlalu lama. Silakan coba lagi.",
   "errorUnauthorized": "Sesi Anda telah berakhir. Silakan masuk kembali.",
   "errorForbidden": "Anda tidak memiliki akses untuk tindakan ini.",
   "errorValidation": "Data yang dikirim belum valid. Periksa kembali isian Anda.",
   "errorNotFound": "Data yang diminta tidak ditemukan.",
   "errorConflict": "Permintaan bertentangan dengan data saat ini.",
-  "errorServer": "Server sedang bermasalah. Silakan coba lagi nanti.",
-  "errorInvalidResponse": "Respons server tidak dikenali. Hubungi administrator bila masalah berlanjut.",
+  "errorServer": "Terjadi kendala. Silakan coba lagi nanti.",
+  "errorInvalidResponse": "Hasil yang diterima tidak dikenali. Hubungi administrator bila masalah berlanjut.",
   "errorCancelled": "Permintaan dibatalkan.",
   "errorUnknown": "Terjadi kesalahan yang tidak terduga. Silakan coba lagi.",
   "errorSessionRestoreFailed": "Sesi tersimpan tidak dapat dibaca. Silakan masuk kembali.",
@@ -111,6 +118,14 @@
   "errorPasswordChangeRequired": "Anda harus mengganti kata sandi sebelum melanjutkan.",
   "errorMethodNotAllowed": "Permintaan ini tidak didukung.",
   "errorTooManyRequests": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+  "errorTooManyRequestsRetry": "Terlalu banyak percobaan. Tunggu {seconds} detik lalu coba lagi.",
+  "@errorTooManyRequestsRetry": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "errorHttpError": "Terjadi kesalahan yang tidak terduga. Silakan coba lagi.",
   "companyName": "PT TKG TAEKWANG INDONESIA",
   "digitalGrrSystem": "Digital Gauge R&R System",
@@ -145,6 +160,8 @@
   "evaluationMissRate": "Tingkat lolos",
   "evaluationFalseAlarmRate": "Tingkat alarm palsu",
   "evaluationStatusHint": "Status",
+  "evaluationPartTypesTitle": "Evaluasi per tipe part",
+  "evaluationPartTypePrimary": "Utama",
   "statusIncomplete": "Belum selesai",
   "sessionStatusDraft": "Draf",
   "sessionStatusInProgress": "Berlangsung",
@@ -193,11 +210,11 @@
   "dashboardRefresh": "Muat ulang",
   "dashboardLoadFailed": "Gagal memuat sesi",
   "dashboardLoadingSessions": "Memuat sesi…",
-  "dashboardLoadingSessionsHint": "Mengambil sesi inspeksi terbaru dari server.",
+  "dashboardLoadingSessionsHint": "Mengambil sesi inspeksi terbaru.",
   "dashboardLoadingEvaluation": "Memuat evaluasi…",
-  "dashboardLoadingEvaluationHint": "Backend sedang menghitung kesesuaian sesi terbaru.",
+  "dashboardLoadingEvaluationHint": "Sedang menyiapkan kesesuaian sesi terbaru.",
   "dashboardLatestEvaluation": "Evaluasi terbaru",
-  "dashboardLatestEvaluationHint": "Nilai diambil dari backend untuk sesi selesai terbaru.",
+  "dashboardLatestEvaluationHint": "Menampilkan nilai untuk sesi selesai terbaru.",
   "dashboardOpenEvaluation": "Buka evaluasi",
   "dashboardForceCloseSuccess": "Sesi ditutup.",
   "featureComingSoon": "Fitur ini belum tersedia.",
@@ -219,6 +236,10 @@
   "sessionsTabTitle": "Sesi inspeksi",
   "sessionsTabSubtitle": "Telusuri sesi sesuai peran dan status Anda.",
   "sessionsFilterAll": "Semua",
+  "sessionsFilterTeam": "Tim",
+  "sessionsFilterPartType": "Tipe part",
+  "sessionsAllTeams": "Semua tim",
+  "sessionsAllPartTypes": "Semua tipe part",
   "sessionsEmptyFilterTitle": "Tidak ada sesi dengan status ini",
   "sessionsEmptyFilterMessage": "Pilih status lain atau tampilkan semua sesi.",
   "settingsHeroEyebrow": "PREFERENSI",
@@ -226,7 +247,7 @@
   "chartAgreementStandardAxis": "Standar",
   "chartAgreementBetweenAxis": "Antar peserta",
   "dashboardSessionComposition": "Komposisi sesi",
-  "dashboardSessionCompositionHint": "Dihitung dari daftar sesi yang dikembalikan backend.",
+  "dashboardSessionCompositionHint": "Dihitung dari daftar sesi saat ini.",
   "dashboardSessionTotal": "TOTAL",
   "navMasterData": "Master Data",
   "dashboardOpenMenu": "Buka menu",
@@ -268,6 +289,21 @@
   "masterDataPartTypeFilterLabel": "Filter tipe part",
   "masterDataAllPlants": "Semua plant",
   "masterDataAllPartTypes": "Semua tipe part",
+  "masterDataFilterLabel": "Filter",
+  "masterDataFilterAll": "Semua",
+  "masterDataActiveFilterCount": "{count} filter aktif",
+  "@masterDataActiveFilterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterDataClearFilter": "Hapus filter",
+  "masterDataPlantCodeFilterHint": "Kode plant",
+  "masterDataPartTypeNameFilterHint": "Nama tipe part",
+  "masterDataTeamNameFilterHint": "Nama tim",
+  "masterDataSampleCodeFilterHint": "Kode sampel",
   "masterDataSelectPlant": "Pilih plant",
   "masterDataSelectPartType": "Pilih tipe part",
   "masterDataCodeRequired": "Kode wajib diisi.",
@@ -294,7 +330,7 @@
   "masterDataNoPlantsAvailable": "Belum ada plant. Tambahkan plant terlebih dahulu.",
   "masterDataNoPartTypesAvailable": "Belum ada tipe part. Tambahkan tipe part terlebih dahulu.",
   "masterDataLoading": "Memuat master data…",
-  "masterDataLoadingHint": "Mengambil data terbaru dari server.",
+  "masterDataLoadingHint": "Mengambil data terbaru.",
   "masterDataLoadFailed": "Gagal memuat master data",
   "masterDataEmptyTitle": "Belum ada data",
   "masterDataEmptyPlants": "Tambahkan plant untuk mulai mengelola data master.",
@@ -348,7 +384,7 @@
   },
   "masterDataKeyHistoryTitle": "Riwayat kunci jawaban",
   "masterDataLoadingHistory": "Memuat riwayat…",
-  "masterDataLoadingHistoryHint": "Mengambil riwayat perubahan kunci jawaban dari server.",
+  "masterDataLoadingHistoryHint": "Mengambil riwayat perubahan kunci jawaban.",
   "masterDataKeyHistoryEmptyTitle": "Belum ada riwayat",
   "masterDataKeyHistoryEmpty": "Perubahan kunci jawaban sampel ini akan tampil di sini.",
   "masterDataKeyHistoryChangedBy": "Diubah oleh {name}",
@@ -365,6 +401,58 @@
   "actionSelect": "Pilih",
   "sidebarAdministration": "Administrasi",
   "sidebarUsers": "Pengguna",
+  "sidebarActivityLogs": "Log aktivitas",
+  "activityLogsTitle": "Log aktivitas",
+  "activityLogsSubtitle": "Catatan administratif hanya-baca.",
+  "activityLogsRecordCount": "{count} catatan",
+  "@activityLogsRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityLogsLoading": "Memuat log aktivitas",
+  "activityLogsLoadingHint": "Menyiapkan catatan terbaru.",
+  "activityLogsLoadFailed": "Log aktivitas gagal dimuat",
+  "activityLogsEmptyTitle": "Belum ada aktivitas",
+  "activityLogsEmptyMessage": "Tidak ada catatan yang cocok dengan filter saat ini.",
+  "activityLogsLoadMore": "Muat lebih banyak",
+  "activityLogsFilter": "Filter",
+  "activityLogsAllActions": "Semua aksi",
+  "activityLogsFilterAction": "Aksi",
+  "activityLogsFilterActor": "ID pelaku",
+  "activityLogsFilterActorHint": "UUID pengguna, dipisah koma untuk beberapa",
+  "activityLogsFilterSubjectType": "Jenis subjek",
+  "activityLogsAllSubjectTypes": "Semua jenis",
+  "activityLogsFilterSubject": "ID subjek",
+  "activityLogsFilterSubjectHint": "UUID pengguna atau sesi, dipisah koma",
+  "activityLogsFilterDateFrom": "Tanggal mulai",
+  "activityLogsFilterDateTo": "Tanggal akhir",
+  "activityLogsDateHint": "YYYY-MM-DD",
+  "activityLogsClearFilters": "Hapus filter",
+  "activityLogsApplyFilters": "Terapkan filter",
+  "activityLogsActionLabel": "Aksi",
+  "activityLogsActorLabel": "Pelaku",
+  "activityLogsSubjectLabel": "Subjek",
+  "activityLogsTimeLabel": "Waktu",
+  "activityLogsSystemActor": "Sistem",
+  "activityLogsUnknownSubject": "Subjek tidak diketahui",
+  "activityLogsSubjectUser": "Pengguna",
+  "activityLogsSubjectSession": "Sesi",
+  "activityLogActionUserCreated": "Pengguna dibuat",
+  "activityLogActionUserUpdated": "Pengguna diperbarui",
+  "activityLogActionUserImported": "Pengguna diimpor",
+  "activityLogActionUserApproved": "Pengguna disetujui",
+  "activityLogActionUserReactivated": "Pengguna diaktifkan kembali",
+  "activityLogActionUserDeactivated": "Pengguna dinonaktifkan",
+  "activityLogActionUserDeleted": "Pengguna dihapus",
+  "activityLogActionUserPasswordReset": "Kata sandi pengguna diatur ulang",
+  "activityLogActionSessionCreated": "Sesi dibuat",
+  "activityLogActionSessionUpdated": "Sesi diperbarui",
+  "activityLogActionSessionStarted": "Sesi dimulai",
+  "activityLogActionSessionClosed": "Sesi ditutup",
+  "activityLogActionSessionDeleted": "Sesi dihapus",
   "usersTitle": "Pengguna",
   "usersSubtitle": "Kelola akun, peran, status, dan tim pengguna.",
   "usersAddAction": "Tambah pengguna",
@@ -404,7 +492,7 @@
   "usersFilterStatus": "Status",
   "usersFilterRole": "Peran",
   "usersLoading": "Memuat pengguna...",
-  "usersLoadingHint": "Mengambil data pengguna dari server.",
+  "usersLoadingHint": "Mengambil data pengguna.",
   "usersLoadFailed": "Gagal memuat pengguna.",
   "usersEmptyTitle": "Belum ada pengguna.",
   "usersEmptyMessage": "Tambahkan pengguna untuk mulai mengelola akun.",
@@ -502,11 +590,13 @@
   "sessionsSelectTeam": "Pilih tim",
   "sessionsTeamRequired": "Tim wajib dipilih.",
   "sessionsPartTypeLabel": "Tipe Part",
+  "sessionsDetailPartTypes": "Daftar tipe part",
   "sessionsSelectPartType": "Pilih tipe part",
   "sessionsPartTypeRequired": "Tipe part wajib dipilih.",
   "sessionsSampleRequired": "Minimal satu sampel wajib dipilih.",
+  "sessionsPrimarySampleRequired": "Pilih minimal satu sampel dari tipe part utama.",
   "sessionsNoActiveInspectors": "Tidak ada inspektur aktif di tim ini.",
-  "sessionsResponseTimeLabel": "Response Time Limit ({seconds}s)",
+  "sessionsResponseTimeLabel": "Batas waktu respons ({seconds} detik)",
   "@sessionsResponseTimeLabel": {
     "placeholders": {
       "seconds": {
@@ -514,7 +604,7 @@
       }
     }
   },
-  "sessionsSampleCount": "{count} samples available",
+  "sessionsSampleCount": "{count} sampel tersedia",
   "@sessionsSampleCount": {
     "placeholders": {
       "count": {
@@ -522,7 +612,9 @@
       }
     }
   },
-  "sessionsParticipantsLabel": "{count} active inspectors in team",
+  "sessionsSampleOrderHint": "Urutan inspeksi mengikuti urutan pemilihan sampel.",
+  "sessionsPrimaryPartTypeBadge": "Utama",
+  "sessionsParticipantsLabel": "{count} inspektur aktif di tim",
   "@sessionsParticipantsLabel": {
     "placeholders": {
       "count": {
@@ -530,9 +622,221 @@
       }
     }
   },
-  "sessionsNoSamples": "No samples found for this part type. Add samples in Master Data first.",
+  "sessionsNoSamples": "Tidak ada sampel tersedia. Tambahkan sampel di Master Data terlebih dahulu.",
   "sessionsCreating": "Membuat sesi...",
   "sessionsNoReferenceData": "Data referensi (tim, part type, inspektur) belum lengkap. Isi master data terlebih dahulu.",
   "sessionsCreateAction": "Buat sesi baru",
-  "sessionsCreateDescription": "Siap membuat sesi inspeksi. Isi master data terlebih dahulu (tim, part type, sampel, dan inspektur)."
+  "sessionsCreateDescription": "Siap membuat sesi inspeksi. Isi master data terlebih dahulu (tim, part type, sampel, dan inspektur).",
+  "sessionsEditTitle": "Ubah draf sesi",
+  "sessionsImmutableHint": "Tim dan tipe part utama tidak dapat diubah. Tipe part tambahan mengikuti sampel yang dipilih.",
+  "sessionsDetailEditAction": "Ubah sesi",
+  "sessionsDetailEditSuccess": "Draf sesi diperbarui.",
+  "sessionsDetailTitle": "Detail sesi",
+  "sessionsDetailDate": "Tanggal",
+  "sessionsDetailTimeLimit": "Batas waktu",
+  "sessionsDetailSeconds": "{seconds} detik",
+  "@sessionsDetailSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsDetailSamples": "{count} sampel",
+  "@sessionsDetailSamples": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsDetailParticipants": "{count} peserta",
+  "@sessionsDetailParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsDetailAnswerKey": "Kunci jawaban",
+  "sessionsDetailComplete": "Selesai",
+  "sessionsDetailInProgress": "Sedang berjalan",
+  "sessionsDetailNoSamples": "Belum ada sampel.",
+  "sessionsDetailNoParticipants": "Belum ada peserta.",
+  "sessionsDetailNotFound": "Sesi tidak ditemukan.",
+  "sessionsDetailStartAction": "Mulai sesi",
+  "sessionsDetailStartTitle": "Mulai sesi ini?",
+  "sessionsDetailStartMessage": "Setelah dimulai, sampel, peserta, dan batas waktu tidak dapat diubah.",
+  "sessionsDetailStartSuccess": "Sesi dimulai.",
+  "sessionsDetailDeleteAction": "Hapus sesi",
+  "sessionsDetailDeleteTitle": "Hapus sesi ini?",
+  "sessionsDetailDeleteMessage": "Draf sesi akan dihapus permanen.",
+  "outcomeAnswered": "Dijawab",
+  "outcomeTimedOut": "Waktu habis",
+  "outcomeUnknown": "Hasil belum dikenali",
+  "resultsPageTitle": "Hasil inspeksi",
+  "resultsOpenAction": "Lihat hasil",
+  "resultsEmpty": "Belum ada hasil tersimpan. Sesi draf atau sesi yang belum dimulai tidak memiliki hasil.",
+  "resultsNoResults": "Peserta ini belum menyimpan hasil.",
+  "resultsStoredCount": "{count} hasil tersimpan",
+  "@resultsStoredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsTimedOutCount": "{count} waktu habis",
+  "@resultsTimedOutCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsVerdict": "Keputusan",
+  "resultsResponseTime": "Waktu respons",
+  "resultsAnsweredAt": "Waktu jawab",
+  "resultsResponseTimeValue": "{seconds} detik",
+  "@resultsResponseTimeValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectionRunTitle": "Inspeksi",
+  "inspectionRunPreparing": "Menyiapkan inspeksi...",
+  "inspectionRunLoadFailed": "Inspeksi tidak dapat dimuat",
+  "inspectionRunProgress": "{answered} dari {total} sampel dijawab",
+  "@inspectionRunProgress": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inspectionRunSamplePosition": "Sampel {position} dari {total}",
+  "@inspectionRunSamplePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inspectionRunSamplePositionOnly": "Sampel {position}",
+  "@inspectionRunSamplePositionOnly": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "inspectionRunElapsed": "Waktu respons {seconds} detik",
+  "@inspectionRunElapsed": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectionRunRemaining": "Sisa waktu {seconds} detik",
+  "@inspectionRunRemaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectionRunAnswerPrompt": "Tentukan hasil inspeksi sampel ini.",
+  "inspectionRunTimeLimitNote": "Saat batas waktu tercapai, sampel otomatis dicatat sebagai waktu habis.",
+  "inspectionRunSaving": "Menyimpan jawaban...",
+  "inspectionRunSubmitFailed": "Jawaban belum tersimpan. Kirim ulang jawaban yang sama atau muat ulang sampel.",
+  "inspectionRunRetrySubmit": "Kirim ulang",
+  "inspectionRunReload": "Muat ulang sampel",
+  "inspectionRunFinishedTitle": "Inspeksi selesai",
+  "inspectionRunFinishedMessage": "Semua sampel sudah dijawab dan tersimpan.",
+  "inspectionRunClosedTitle": "Tidak ada sampel berikutnya",
+  "inspectionRunClosedMessage": "Sesi sudah selesai atau ditutup. Sampel baru tidak dapat dijawab.",
+  "inspectionRunOpenResults": "Lihat hasil saya",
+  "inspectionRunStartAction": "Mulai inspeksi",
+  "sessionsDetailDeleteSuccess": "Sesi dihapus.",
+  "usersImportAction": "Impor pengguna",
+  "usersImportTitle": "Impor pengguna",
+  "usersImportSubtitle": "Pilih berkas CSV atau XLSX untuk meninjau perubahan sebelum diterapkan.",
+  "usersImportTemplateTitle": "Unduh templat",
+  "usersImportTemplateSubtitle": "Unduh templat kosong, lalu isi dengan data pengguna.",
+  "usersImportTemplateFormatXlsx": "Excel (.xlsx)",
+  "usersImportTemplateFormatCsv": "CSV (.csv)",
+  "usersImportTemplateDownload": "Unduh templat",
+  "usersImportTemplateLoading": "Mengunduh templat...",
+  "usersImportTemplateOpened": "Templat dibuka: {fileName}",
+  "@usersImportTemplateOpened": {"placeholders": {"fileName": {"type": "String"}}},
+  "usersImportPickFile": "Pilih berkas",
+  "usersImportSelectedFile": "Berkas: {fileName}",
+  "@usersImportSelectedFile": {"placeholders": {"fileName": {"type": "String"}}},
+  "usersImportPreviewAction": "Tinjau",
+  "usersImportPreviewLoading": "Membuat tinjauan...",
+  "usersImportPreviewTitle": "Tinjauan impor",
+  "usersImportExpiresAt": "Berlaku sampai {time}",
+  "@usersImportExpiresAt": {"placeholders": {"time": {"type": "String"}}},
+  "usersImportCounts": "Buat {create}, perbarui {update}, lewati {skip}",
+  "@usersImportCounts": {"placeholders": {"create": {"type": "int"}, "update": {"type": "int"}, "skip": {"type": "int"}}},
+  "usersImportRow": "Baris {row}",
+  "@usersImportRow": {"placeholders": {"row": {"type": "int"}}},
+  "usersImportActionCreate": "Buat",
+  "usersImportActionUpdate": "Perbarui",
+  "usersImportActionSkip": "Lewati",
+  "usersImportActionCreated": "Dibuat",
+  "usersImportActionUpdated": "Diperbarui",
+  "usersImportActionReset": "Kata sandi diatur ulang",
+  "usersImportActionSkipped": "Dilewati",
+  "usersImportConfirm": "Terapkan impor",
+  "usersImportConfirming": "Menerapkan impor...",
+  "usersImportConfirmTitle": "Hasil impor",
+  "usersImportConfirmCounts": "Dibuat {created}, diperbarui {updated}, diatur ulang {reset}, dilewati {skipped}",
+  "@usersImportConfirmCounts": {"placeholders": {"created": {"type": "int"}, "updated": {"type": "int"}, "reset": {"type": "int"}, "skipped": {"type": "int"}}},
+  "usersImportTemporaryPassword": "Kata sandi sementara: {password}",
+  "@usersImportTemporaryPassword": {"placeholders": {"password": {"type": "String"}}},
+  "usersImportCopyPassword": "Salin kata sandi",
+  "usersImportPasswordNotice": "Kata sandi sementara hanya ditampilkan sekali. Salin sekarang.",
+  "usersImportClose": "Tutup",
+  "usersImportInvalidFile": "Pilih berkas CSV atau XLSX.",
+  "usersImportSuccess": "Impor diterapkan.",
+  "usersImportIssueEmployeeCodeRequired": "Kode karyawan wajib diisi.",
+  "usersImportIssueEmployeeCodeTooLong": "Kode karyawan terlalu panjang.",
+  "usersImportIssueNameRequired": "Nama wajib diisi.",
+  "usersImportIssueNameTooLong": "Nama terlalu panjang.",
+  "usersImportIssueResetPasswordInvalid": "Nilai atur ulang kata sandi tidak valid.",
+  "usersImportIssueTeamNotFound": "Tim tidak ditemukan.",
+  "usersImportIssueTeamNameAmbiguous": "Nama tim tidak unik.",
+  "usersImportIssueDuplicateInFile": "Kode karyawan duplikat dalam berkas.",
+  "usersImportIssueEmployeeCodeDeleted": "Kode karyawan tidak dapat dipakai kembali.",
+  "reportExportAction": "Ekspor evaluasi",
+  "reportExportTitle": "Ekspor evaluasi",
+  "reportExportFormatLabel": "Format",
+  "reportExportFormatXlsx": "XLSX",
+  "reportExportFormatCsv": "CSV",
+  "reportExportQueue": "Buat berkas",
+  "reportExportQueueing": "Membuat berkas...",
+  "reportExportQueued": "Berkas sedang dibuat.",
+  "reportExportStatusPending": "Menunggu",
+  "reportExportStatusProcessing": "Memproses",
+  "reportExportStatusCompleted": "Selesai",
+  "reportExportStatusFailed": "Gagal",
+  "reportExportFileName": "Nama berkas: {fileName}",
+  "@reportExportFileName": {"placeholders": {"fileName": {"type": "String"}}},
+  "reportExportOpen": "Buka berkas",
+  "reportExportRefresh": "Perbarui status",
+  "reportExportUnavailable": "Berkas belum tersedia.",
+  "reportExportFailed": "Ekspor gagal. Coba lagi.",
+  "reportExportUnknownStatus": "Status tidak diketahui",
+  "reportExportPollingStopped": "Pemeriksaan status dihentikan setelah batas polling. Gunakan \"Perbarui status\" untuk mencoba lagi.",
+  "agreementJudgement": "Penilaian"
 }

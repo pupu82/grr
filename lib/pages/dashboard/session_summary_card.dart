@@ -27,6 +27,7 @@ class SessionSummaryCard extends StatelessWidget {
   const SessionSummaryCard({
     super.key,
     required this.session,
+    this.onTap,
     this.actionLabel,
     this.actionIcon,
     this.onAction,
@@ -34,6 +35,11 @@ class SessionSummaryCard extends StatelessWidget {
   });
 
   final SessionSummary session;
+
+  /// Opens the session detail. Tapping the action button only triggers
+  /// [onAction].
+  final VoidCallback? onTap;
+
   final String? actionLabel;
   final IconData? actionIcon;
   final VoidCallback? onAction;
@@ -53,104 +59,107 @@ class SessionSummaryCard extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(left: BorderSide(color: statusTint, width: 4)),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      color: statusTint.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        color: statusTint.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                      child: Icon(
+                        _statusIcon(status),
+                        size: 20,
+                        color: statusTint,
+                      ),
                     ),
-                    child: Icon(
-                      _statusIcon(status),
-                      size: 20,
-                      color: statusTint,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          token,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.sectionTitle.copyWith(
-                            color: palette.textPrimary,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            token,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.sectionTitle.copyWith(
+                              color: palette.textPrimary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.xs,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            DashboardStatusChip(
-                              label: localizeSessionStatus(l10n, status),
-                              color: statusTint,
-                            ),
-                            Text(
-                              formatDate(context, session.sessionDate),
-                              style: AppTextStyles.caption.copyWith(
-                                color: palette.textSecondary,
+                          const SizedBox(height: AppSpacing.xs),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.xs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              DashboardStatusChip(
+                                label: localizeSessionStatus(l10n, status),
+                                color: statusTint,
                               ),
-                            ),
-                          ],
+                              Text(
+                                formatDate(context, session.sessionDate),
+                                style: AppTextStyles.caption.copyWith(
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (session.samplesCount != null ||
+                    session.participantsCount != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      if (session.samplesCount != null)
+                        DashboardStatusChip(
+                          icon: Icons.inventory_2_outlined,
+                          label: l10n.dashboardSamplesCount(
+                            session.samplesCount!,
+                          ),
+                          color: palette.textSecondary,
                         ),
-                      ],
+                      if (session.participantsCount != null)
+                        DashboardStatusChip(
+                          icon: Icons.groups_outlined,
+                          label: l10n.dashboardParticipantsCount(
+                            session.participantsCount!,
+                          ),
+                          color: palette.textSecondary,
+                        ),
+                    ],
+                  ),
+                ],
+                if (actionLabel != null && onAction != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: AppButton(
+                      label: actionLabel!,
+                      variant: AppButtonVariant.outline,
+                      icon: actionIcon,
+                      expand: false,
+                      isLoading: isActionLoading,
+                      onPressed: onAction,
                     ),
                   ),
                 ],
-              ),
-              if (session.samplesCount != null ||
-                  session.participantsCount != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    if (session.samplesCount != null)
-                      DashboardStatusChip(
-                        icon: Icons.inventory_2_outlined,
-                        label: l10n.dashboardSamplesCount(
-                          session.samplesCount!,
-                        ),
-                        color: palette.textSecondary,
-                      ),
-                    if (session.participantsCount != null)
-                      DashboardStatusChip(
-                        icon: Icons.groups_outlined,
-                        label: l10n.dashboardParticipantsCount(
-                          session.participantsCount!,
-                        ),
-                        color: palette.textSecondary,
-                      ),
-                  ],
-                ),
               ],
-              if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: AppButton(
-                    label: actionLabel!,
-                    variant: AppButtonVariant.outline,
-                    icon: actionIcon,
-                    expand: false,
-                    isLoading: isActionLoading,
-                    onPressed: onAction,
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

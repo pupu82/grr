@@ -8,7 +8,7 @@ import '../../utils/app_exception.dart';
 /// Explicit lifecycle for an admin session creation or detail load.
 enum SessionDetailStatus { idle, loading, success, error }
 
-/// Coordinates admin session creation, detail loading and start actions.
+/// Coordinates admin session creation, detail loading and lifecycle actions.
 ///
 /// The store never validates business rules or decides access; Laravel remains
 /// the authority. It exposes typed state so pages can render loading, empty
@@ -35,10 +35,25 @@ class SessionDetailStore extends ChangeNotifier {
 
   bool get isCreating => _isCreating;
 
+  /// Whether a draft update request is in flight.
+  bool _isUpdating = false;
+
+  bool get isUpdating => _isUpdating;
+
   /// Whether a start request is in flight.
   bool _isStarting = false;
 
   bool get isStarting => _isStarting;
+
+  /// Whether a force-close request is in flight.
+  bool _isClosing = false;
+
+  bool get isClosing => _isClosing;
+
+  /// Whether a delete request is in flight.
+  bool _isDeleting = false;
+
+  bool get isDeleting => _isDeleting;
 
   /// Creates a new draft session. Rethrows [AppException] for the caller.
   Future<SessionDetail> createSession(CreateSessionRequest request) async {
@@ -88,78 +103,88 @@ class SessionDetailStore extends ChangeNotifier {
     }
   }
 
-  /// Starts the draft session and updates [session] with the live state.
-  Future<SessionDetail> startSession(String sessionId) async {
+  /// Updates a draft session and reloads the authoritative detail.
+  ///
+  /// Rethrows [AppException] so the sheet can localize the backend `code`.
+  Future<void> updateSession(
+    String sessionId,
+    UpdateSessionRequest request,
+  ) async {
+    if (_isUpdating) {
+      return;
+    }
+
+    _isUpdating = true;
+    notifyListeners();
+
+    try {
+      await _api.updateSession(sessionId, request);
+      await loadSession(sessionId);
+    } finally {
+      _isUpdating = false;
+      notifyListeners();
+    }
+  }
+
+  /// Starts the draft session and reloads the authoritative detail.
+  ///
+  /// Rethrows [AppException] so the page can localize the backend `code`.
+  Future<void> startSession(String sessionId) async {
     if (_isStarting) {
-      throw const AppException(kind: AppExceptionKind.unknown);
+      return;
     }
 
     _isStarting = true;
     notifyListeners();
 
     try {
-      final started = await _api.startSession(sessionId);
-      _session = started;
-      _status = SessionDetailStatus.success;
-      _error = null;
-      return started;
+      await _api.startSession(sessionId);
+      await loadSession(sessionId);
     } finally {
       _isStarting = false;
       notifyListeners();
     }
   }
 
-  /// Force-closes an in-progress session. Admin only.
+  /// Force-closes an in-progress session and reloads its detail. Admin only.
+  ///
+  /// Rethrows [AppException] so the page can localize the backend `code`.
   Future<void> closeSession(String sessionId) async {
-    final requestId = ++_requestId;
-    _status = SessionDetailStatus.loading;
-    _error = null;
+    if (_isClosing) {
+      return;
+    }
+
+    _isClosing = true;
     notifyListeners();
 
     try {
       await _api.closeSession(sessionId);
-      if (requestId != _requestId) {
-        return;
-      }
-      _session = _session; // keep current session
-      _status = SessionDetailStatus.success;
-    } on AppException catch (error) {
-      if (requestId != _requestId) {
-        return;
-      }
-      _error = error;
-      _status = SessionDetailStatus.error;
+      await loadSession(sessionId);
     } finally {
-      if (requestId == _requestId) {
-        notifyListeners();
-      }
+      _isClosing = false;
+      notifyListeners();
     }
   }
 
-  /// Deletes a draft session. Rethrows [AppException] for the caller.
+  /// Deletes a draft session and clears the loaded detail.
+  ///
+  /// Rethrows [AppException] so the page can localize the backend `code`.
   Future<void> deleteSession(String sessionId) async {
-    final requestId = ++_requestId;
-    _status = SessionDetailStatus.loading;
-    _error = null;
+    if (_isDeleting) {
+      return;
+    }
+
+    _isDeleting = true;
     notifyListeners();
 
     try {
       await _api.deleteSession(sessionId);
-      if (requestId != _requestId) {
-        return;
-      }
       _session = null;
+      _error = null;
       _status = SessionDetailStatus.idle;
-    } on AppException catch (error) {
-      if (requestId != _requestId) {
-        return;
-      }
-      _error = error;
-      _status = SessionDetailStatus.error;
     } finally {
-      if (requestId == _requestId) {
-        notifyListeners();
-      }
+      _isDeleting = false;
+      notifyListeners();
     }
   }
 
@@ -170,7 +195,10 @@ class SessionDetailStore extends ChangeNotifier {
     _error = null;
     _status = SessionDetailStatus.idle;
     _isCreating = false;
+    _isUpdating = false;
     _isStarting = false;
+    _isClosing = false;
+    _isDeleting = false;
     notifyListeners();
   }
 }

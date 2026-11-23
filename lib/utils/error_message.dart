@@ -19,7 +19,10 @@ String localizeAppException(AppLocalizations l10n, AppException error) {
       ErrorCode.notFound => l10n.errorNotFound,
       ErrorCode.methodNotAllowed => l10n.errorMethodNotAllowed,
       ErrorCode.validationFailed => l10n.errorValidation,
-      ErrorCode.tooManyRequests => l10n.errorTooManyRequests,
+      ErrorCode.tooManyRequests =>
+        error.retryAfterSeconds == null
+            ? l10n.errorTooManyRequests
+            : l10n.errorTooManyRequestsRetry(error.retryAfterSeconds!),
       ErrorCode.httpError => l10n.errorHttpError,
     };
   }
@@ -33,7 +36,10 @@ String localizeAppException(AppLocalizations l10n, AppException error) {
     AppExceptionKind.notFound => l10n.errorNotFound,
     AppExceptionKind.conflict => l10n.errorConflict,
     AppExceptionKind.methodNotAllowed => l10n.errorMethodNotAllowed,
-    AppExceptionKind.tooManyRequests => l10n.errorTooManyRequests,
+    AppExceptionKind.tooManyRequests =>
+      error.retryAfterSeconds == null
+          ? l10n.errorTooManyRequests
+          : l10n.errorTooManyRequestsRetry(error.retryAfterSeconds!),
     AppExceptionKind.server => l10n.errorServer,
     AppExceptionKind.invalidResponse => l10n.errorInvalidResponse,
     AppExceptionKind.cancelled => l10n.errorCancelled,

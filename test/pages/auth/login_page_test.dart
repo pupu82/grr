@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grr/components/buttons/app_button.dart';
+import 'package:grr/components/common/language_dropdown.dart';
 import 'package:grr/constants/app_enums.dart';
 import 'package:grr/generated/localization/app_localizations.dart';
 import 'package:grr/model/auth/auth_session.dart';
@@ -46,6 +47,43 @@ AuthSession _session() {
 }
 
 void main() {
+  testWidgets('keeps the language selector on the login screen', (
+    tester,
+  ) async {
+    _useLargeSurface(tester);
+    final store = AuthStore(
+      api: FakeAuthApi(),
+      storage: InMemorySessionStorage(),
+    );
+    await store.restoreSession();
+
+    await tester.pumpWidget(_app(store));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LanguageDropdown), findsOneWidget);
+    expect(find.text('PT TKG TAEKWANG INDONESIA'), findsOneWidget);
+    expect(find.text('Digital Gauge R&R System'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/images/logo/TKG/TKG_WHITE.png')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('uses the localized employee-code placeholder', (tester) async {
+    _useLargeSurface(tester);
+    final store = AuthStore(
+      api: FakeAuthApi(),
+      storage: InMemorySessionStorage(),
+    );
+    await store.restoreSession();
+
+    await tester.pumpWidget(_app(store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Contoh: EMP-0001'), findsOneWidget);
+    expect(find.text('inspector01@taekwang.co.id'), findsNothing);
+  });
+
   testWidgets('validates empty credentials before calling the API', (
     tester,
   ) async {

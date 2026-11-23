@@ -17,6 +17,8 @@ class SessionSample {
     required this.sampleId,
     required this.code,
     required this.position,
+    this.partTypeId,
+    this.partTypeName,
     this.answerKey,
   });
 
@@ -26,6 +28,8 @@ class SessionSample {
       sampleId: requireInt(json, 'sample_id'),
       code: requireString(json, 'code'),
       position: requireInt(json, 'position'),
+      partTypeId: readInt(json, 'part_type_id'),
+      partTypeName: readString(json, 'part_type_name'),
       answerKey: Verdict.tryParse(json['answer_key']),
     );
   }
@@ -41,6 +45,11 @@ class SessionSample {
   /// Strict 1-based position; the inspector must answer in this order.
   final int position;
 
+  /// Part type snapshot copied into the session when the draft was created or
+  /// edited. It stays historical even when master data changes later.
+  final int? partTypeId;
+  final String? partTypeName;
+
   /// The backend answer key, omitted for inspector responses.
   final Verdict? answerKey;
 
@@ -51,6 +60,8 @@ class SessionSample {
       'code': code,
       'position': position,
     };
+    putIfNotNull(json, 'part_type_id', partTypeId);
+    putIfNotNull(json, 'part_type_name', partTypeName);
     putIfNotNull(json, 'answer_key', answerKey?.apiValue);
     return json;
   }
@@ -115,9 +126,14 @@ class SessionDetail {
   const SessionDetail({
     required this.id,
     this.token,
+    this.plantId,
     this.plant,
+    this.teamId,
     this.team,
+    this.partTypeId,
     this.partType,
+    this.partTypeIds = const <int>[],
+    this.partTypes = const <PartType>[],
     this.sessionDate,
     this.status,
     this.responseTimeLimitMs,
@@ -141,9 +157,16 @@ class SessionDetail {
     return SessionDetail(
       id: requireString(json, 'id'),
       token: readString(json, 'token'),
+      plantId: readInt(json, 'plant_id'),
       plant: _readOptional<Plant>(json, 'plant'),
+      teamId: readInt(json, 'team_id'),
       team: _readOptional<Team>(json, 'team'),
+      partTypeId: readInt(json, 'part_type_id'),
       partType: _readOptional<PartType>(json, 'part_type'),
+      partTypeIds: readIntList(json, 'part_type_ids'),
+      partTypes: asJsonMapList(json['part_types'])
+          .map(PartType.fromJson)
+          .toList(growable: false),
       sessionDate: readDateTime(json, 'session_date'),
       status: SessionStatus.tryParse(json['status']),
       responseTimeLimitMs: readInt(json, 'response_time_limit_ms'),
@@ -182,9 +205,19 @@ class SessionDetail {
 
   final String? token;
 
+  /// Relation ids from the session resource. They are kept alongside the
+  /// nested objects so a typed model mirrors every field in the contract.
+  final int? plantId;
   final Plant? plant;
+  final int? teamId;
   final Team? team;
+  final int? partTypeId;
   final PartType? partType;
+
+  /// Every part type in the session, primary first. `partTypeId`/`partType`
+  /// remain the immutable primary part type for backward compatibility.
+  final List<int> partTypeIds;
+  final List<PartType> partTypes;
 
   final DateTime? sessionDate;
 

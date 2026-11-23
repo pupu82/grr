@@ -3,7 +3,9 @@ import 'package:dio/dio.dart';
 import '../constants/app_constants.dart';
 import '../model/model_json.dart';
 import '../model/report/session_evaluation_result.dart';
+import '../model/report/session_results.dart';
 import '../model/report/session_summary.dart';
+import '../model/session/inspection_progress.dart';
 import '../model/session/session_detail.dart';
 import '../model/session/session_requests.dart';
 import '../utils/app_exception.dart';
@@ -11,9 +13,9 @@ import '../utils/request.dart';
 
 /// Inspection session endpoints exposed by the Laravel API.
 ///
-/// The dashboard uses the read-only session list, the Admin force-close action
-/// and the Admin/Manager evaluation endpoint. Admin session creation and detail
-/// are also available here.
+/// The dashboard uses the read-only session list, the Admin force-close action,
+/// the Admin/Manager evaluation endpoint and the stored results. Admin session
+/// creation and detail, plus the Inspector run flow, are also available here.
 class SessionApi {
   SessionApi(this._dio);
 
@@ -35,11 +37,21 @@ class SessionApi {
   /// Lists all sessions for Admin/Manager, or the current user's sessions for Inspector.
   ///
   /// Supports optional filters: `status`, `team_id`, `part_type_id`.
-  Future<List<SessionSummary>> listSessions({String? status}) {
+  Future<List<SessionSummary>> listSessions({
+    String? status,
+    int? teamId,
+    int? partTypeId,
+  }) {
     return mapRequestErrors(() async {
       final query = <String, dynamic>{};
       if (status != null && status.isNotEmpty) {
         query['status'] = status;
+      }
+      if (teamId != null) {
+        query['team_id'] = teamId;
+      }
+      if (partTypeId != null) {
+        query['part_type_id'] = partTypeId;
       }
       final response = await _dio.get<Object?>(
         ApiEndpoints.sessions(),
@@ -53,6 +65,19 @@ class SessionApi {
   Future<void> closeSession(String sessionId) {
     return mapRequestErrors(() async {
       await _dio.post<Object?>(ApiEndpoints.sessionClose(sessionId));
+    });
+  }
+
+  /// Loads the stored outcomes of one session, grouped by participant.
+  ///
+  /// Admin and Manager receive every participant; an inspector receives only
+  /// their own row, so the same call is safe for all three roles.
+  Future<SessionResults> fetchResults(String sessionId) {
+    return mapRequestErrors(() async {
+      final response = await _dio.get<Object?>(
+        ApiEndpoints.sessionResults(sessionId),
+      );
+      return _parseResults(response.data);
     });
   }
 
@@ -77,13 +102,72 @@ class SessionApi {
     });
   }
 
-  /// Starts a draft session. Admin only. Returns the updated session.
-  Future<SessionDetail> startSession(String sessionId) {
+  /// Edits a draft session. Admin only.
+  ///
+  /// The contract does not document a response body for this action, so the
+  /// caller reloads the session through `GET /sessions/{session}` instead of
+  /// parsing an undocumented shape.
+  Future<void> updateSession(String sessionId, UpdateSessionRequest request) {
+    return mapRequestErrors(() async {
+      await _dio.patch<Object?>(
+        ApiEndpoints.session(sessionId),
+        data: request.toJson(),
+      );
+    });
+  }
+
+  /// Starts a draft session. Admin only.
+  ///
+  /// The contract does not document a response body for this endpoint, so the
+  /// caller reloads the session through `GET /sessions/{session}` instead of
+  /// parsing an undocumented shape.
+  Future<void> startSession(String sessionId) {
+    return mapRequestErrors(() async {
+      await _dio.post<Object?>(ApiEndpoints.sessionStart(sessionId));
+    });
+  }
+
+  /// Starts the signed-in inspector's run and returns the first sample.
+  ///
+  /// Repeating the call is harmless: the backend returns the current progress
+  /// without creating a second run.
+  Future<InspectionProgress> startRun(String sessionId) {
     return mapRequestErrors(() async {
       final response = await _dio.post<Object?>(
-        '/sessions/${Uri.encodeComponent(sessionId)}/start',
+        ApiEndpoints.sessionStartRun(sessionId),
       );
-      return _parseSessionDetail(response.data);
+      return _parseProgress(response.data);
+    });
+  }
+
+  /// Returns the next sample the signed-in inspector must answer.
+  ///
+  /// `current_sample` is `null` when the inspector finished or the session no
+  /// longer accepts answers.
+  Future<InspectionProgress> fetchCurrentSample(String sessionId) {
+    return mapRequestErrors(() async {
+      final response = await _dio.get<Object?>(
+        ApiEndpoints.sessionCurrentSample(sessionId),
+      );
+      return _parseProgress(response.data);
+    });
+  }
+
+  /// Submits one outcome for the current sample.
+  ///
+  /// Repeating an identical payload for an already accepted sample returns the
+  /// stored row instead of creating a second one, so a failed request can be
+  /// retried safely.
+  Future<InspectionProgress> submitResult(
+    String sessionId,
+    SubmitResultRequest request,
+  ) {
+    return mapRequestErrors(() async {
+      final response = await _dio.post<Object?>(
+        ApiEndpoints.sessionResults(sessionId),
+        data: request.toJson(),
+      );
+      return _parseProgress(response.data);
     });
   }
 
@@ -98,6 +182,22 @@ class SessionApi {
   SessionEvaluationResult _parseEvaluation(Object? body) {
     try {
       return SessionEvaluationResult.fromResponse(body);
+    } on FormatException {
+      throw const AppException(kind: AppExceptionKind.invalidResponse);
+    }
+  }
+
+  SessionResults _parseResults(Object? body) {
+    try {
+      return SessionResults.fromResponse(body);
+    } on FormatException {
+      throw const AppException(kind: AppExceptionKind.invalidResponse);
+    }
+  }
+
+  InspectionProgress _parseProgress(Object? body) {
+    try {
+      return InspectionProgress.fromResponse(body);
     } on FormatException {
       throw const AppException(kind: AppExceptionKind.invalidResponse);
     }
@@ -125,12 +225,15 @@ class SessionApi {
 
   SessionDetail _parseSessionDetail(Object? body) {
     try {
-      final json = asJsonMap(body);
-      if (json == null) {
+      final envelope = asJsonMap(body);
+      if (envelope == null) {
         throw const FormatException(
           'Session detail response is not an object.',
         );
       }
+      // Single models are wrapped in `data` by the contract. The fallback keeps
+      // older payloads readable.
+      final json = asJsonMap(envelope['data']) ?? envelope;
       return SessionDetail.fromJson(json);
     } on FormatException {
       throw const AppException(kind: AppExceptionKind.invalidResponse);

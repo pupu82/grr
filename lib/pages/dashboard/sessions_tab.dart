@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../components/buttons/app_button.dart';
+import '../../components/dashboard/dashboard_skeleton.dart';
 import '../../components/dashboard/dashboard_state_card.dart';
+import '../../components/forms/selection_picker.dart';
 import '../../constants/app_enums.dart';
 import '../../generated/localization/app_localizations.dart';
 import '../../model/report/session_summary.dart';
 import '../../model/user/user.dart';
 import '../../router/app_routes.dart';
+import '../../store/master_data/master_data_store.dart';
 import '../../store/sessions/dashboard_sessions_store.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/error_message.dart';
@@ -35,6 +40,140 @@ class _SessionsTabState extends State<SessionsTab> {
   /// `null` shows every session returned by the backend.
   SessionStatus? _statusFilter;
 
+  // Team and part type are backend filters, so their selection follows the
+  // store state. The labels are kept locally to avoid reading another store in
+  // build() and to keep this page usable without a MasterDataStore provider.
+  int? _teamIdFilter;
+  int? _partTypeIdFilter;
+  String? _teamFilterLabel;
+  String? _partTypeFilterLabel;
+
+  bool get _isAdmin => widget.user?.role == UserRole.admin;
+
+  /// Opens the Cupertino picker for the team filter.
+  Future<void> _pickTeamFilter() async {
+    final l10n = AppLocalizations.of(context);
+    final masterDataStore = context.read<MasterDataStore>();
+    if (masterDataStore.teams.isEmpty) {
+      await masterDataStore.ensureLoaded();
+      // The picker needs the complete, unfiltered team list.
+      await masterDataStore.ensureSectionLoaded(MasterDataSection.teams);
+    }
+    if (!mounted) {
+      return;
+    }
+
+    final teamNames = <int, String>{
+      for (final team in masterDataStore.teams) team.id: team.name,
+    };
+    final selection = await showAppFilterPicker<int>(
+      context: context,
+      title: l10n.sessionsFilterTeam,
+      items: teamNames.keys.toList(growable: false),
+      selected: _teamIdFilter,
+      labelOf: (id) => teamNames[id] ?? '',
+      allLabel: l10n.sessionsAllTeams,
+      cancelLabel: l10n.actionCancel,
+      doneLabel: l10n.actionSelect,
+    );
+    if (selection == null || !mounted) {
+      return;
+    }
+
+    final teamId = selection.value;
+    setState(() {
+      _teamIdFilter = teamId;
+      _teamFilterLabel = teamId == null ? null : teamNames[teamId];
+    });
+    await widget.sessionsStore.load(
+      status: widget.sessionsStore.statusFilter,
+      teamId: teamId,
+      partTypeId: widget.sessionsStore.partTypeIdFilter,
+    );
+  }
+
+  /// Opens the Cupertino picker for the part type filter.
+  Future<void> _pickPartTypeFilter() async {
+    final l10n = AppLocalizations.of(context);
+    final masterDataStore = context.read<MasterDataStore>();
+    if (masterDataStore.partTypes.isEmpty) {
+      await masterDataStore.ensureLoaded();
+      // The picker needs the complete, unfiltered part type list.
+      await masterDataStore.ensureSectionLoaded(MasterDataSection.partTypes);
+    }
+    if (!mounted) {
+      return;
+    }
+
+    final partTypeNames = <int, String>{
+      for (final partType in masterDataStore.partTypes)
+        partType.id: partType.name,
+    };
+    final selection = await showAppFilterPicker<int>(
+      context: context,
+      title: l10n.sessionsFilterPartType,
+      items: partTypeNames.keys.toList(growable: false),
+      selected: _partTypeIdFilter,
+      labelOf: (id) => partTypeNames[id] ?? '',
+      allLabel: l10n.sessionsAllPartTypes,
+      cancelLabel: l10n.actionCancel,
+      doneLabel: l10n.actionSelect,
+    );
+    if (selection == null || !mounted) {
+      return;
+    }
+
+    final partTypeId = selection.value;
+    setState(() {
+      _partTypeIdFilter = partTypeId;
+      _partTypeFilterLabel = partTypeId == null
+          ? null
+          : partTypeNames[partTypeId];
+    });
+    await widget.sessionsStore.load(
+      status: widget.sessionsStore.statusFilter,
+      teamId: widget.sessionsStore.teamIdFilter,
+      partTypeId: partTypeId,
+    );
+  }
+
+  /// Opens the create flow, then the detail page of the new session.
+  Future<void> _openCreateSession() async {
+    // The router builds untyped MaterialPageRoutes, so push without a type
+    // argument and cast the popped value instead. pushNamed<String> makes the
+    // Navigator cast the route itself and fails at runtime.
+    final createdId = await Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.sessionCreate) as String?;
+    if (!mounted) {
+      return;
+    }
+    if (createdId != null) {
+      await Navigator.of(context).pushNamed(AppRoutes.sessionDetail(createdId));
+    }
+    if (!mounted) {
+      return;
+    }
+    await widget.sessionsStore.refresh();
+  }
+
+  Future<void> _openDetail(SessionSummary session) async {
+    await Navigator.of(context).pushNamed(AppRoutes.sessionDetail(session.id));
+    if (!mounted) {
+      return;
+    }
+    await widget.sessionsStore.refresh();
+  }
+
+  /// Opens the inspector run and refreshes the list when it closes.
+  Future<void> _openRun(SessionSummary session) async {
+    await Navigator.of(context).pushNamed(AppRoutes.sessionRun(session.id));
+    if (!mounted) {
+      return;
+    }
+    await widget.sessionsStore.refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -51,11 +190,9 @@ class _SessionsTabState extends State<SessionsTab> {
 
     if (store.status == DashboardSessionsStatus.loading && sessions.isEmpty) {
       return _scrollable(
-        DashboardStateCard(
-          icon: Icons.hourglass_empty,
-          isLoading: true,
-          title: l10n.dashboardLoadingSessions,
-          message: l10n.dashboardLoadingSessionsHint,
+        DashboardSkeleton.list(
+          semanticLabel:
+              '${l10n.dashboardLoadingSessions} ${l10n.dashboardLoadingSessionsHint}',
         ),
       );
     }
@@ -79,6 +216,9 @@ class _SessionsTabState extends State<SessionsTab> {
           icon: Icons.inbox_outlined,
           title: l10n.dashboardNoSessionsTitle,
           message: l10n.dashboardNoSessionsMessage,
+          actionLabel: _isAdmin ? l10n.sessionsCreateAction : null,
+          actionIcon: Icons.add_rounded,
+          onAction: _isAdmin ? _openCreateSession : null,
         ),
       );
     }
@@ -105,6 +245,26 @@ class _SessionsTabState extends State<SessionsTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_isAdmin) ...[
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: AppButton(
+                      label: l10n.sessionsCreateAction,
+                      icon: Icons.add_rounded,
+                      expand: false,
+                      onPressed: _openCreateSession,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                _SessionResourceFilterBar(
+                  teamLabel: _teamFilterLabel ?? l10n.sessionsAllTeams,
+                  partTypeLabel:
+                      _partTypeFilterLabel ?? l10n.sessionsAllPartTypes,
+                  onPickTeam: _pickTeamFilter,
+                  onPickPartType: _pickPartTypeFilter,
+                ),
+                const SizedBox(height: AppSpacing.md),
                 _SessionFilterBar(
                   selected: _statusFilter,
                   onChanged: (status) => setState(() => _statusFilter = status),
@@ -156,6 +316,7 @@ class _SessionsTabState extends State<SessionsTab> {
         (role == UserRole.admin || role == UserRole.manager)) {
       return SessionSummaryCard(
         session: session,
+        onTap: () => _openDetail(session),
         actionLabel: l10n.dashboardOpenEvaluation,
         actionIcon: Icons.insights_outlined,
         onAction: () =>
@@ -167,6 +328,7 @@ class _SessionsTabState extends State<SessionsTab> {
     if (session.status == SessionStatus.inProgress && role == UserRole.admin) {
       return SessionSummaryCard(
         session: session,
+        onTap: () => _openDetail(session),
         actionLabel: l10n.dashboardForceClose,
         actionIcon: Icons.stop_circle_outlined,
         isActionLoading: widget.sessionsStore.isClosing(session.id),
@@ -182,13 +344,70 @@ class _SessionsTabState extends State<SessionsTab> {
         role == UserRole.inspector) {
       return SessionSummaryCard(
         session: session,
-        actionLabel: l10n.dashboardQuickStart,
+        onTap: () => _openDetail(session),
+        actionLabel: l10n.inspectionRunStartAction,
         actionIcon: Icons.play_arrow_outlined,
-        onAction: () => showSessionFeatureComingSoon(context),
+        onAction: () => _openRun(session),
       );
     }
 
-    return SessionSummaryCard(session: session);
+    return SessionSummaryCard(
+      session: session,
+      onTap: () => _openDetail(session),
+    );
+  }
+}
+
+/// Backend filters shown next to the client-side status chips.
+class _SessionResourceFilterBar extends StatelessWidget {
+  const _SessionResourceFilterBar({
+    required this.teamLabel,
+    required this.partTypeLabel,
+    required this.onPickTeam,
+    required this.onPickPartType,
+  });
+
+  final String teamLabel;
+  final String partTypeLabel;
+  final VoidCallback onPickTeam;
+  final VoidCallback onPickPartType;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final teamField = AppPickerField(
+      label: l10n.sessionsFilterTeam,
+      valueLabel: teamLabel,
+      icon: Icons.groups_outlined,
+      onTap: onPickTeam,
+    );
+    final partTypeField = AppPickerField(
+      label: l10n.sessionsFilterPartType,
+      valueLabel: partTypeLabel,
+      icon: Icons.category_outlined,
+      onTap: onPickPartType,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 520) {
+          return Column(
+            children: [
+              teamField,
+              const SizedBox(height: AppSpacing.md),
+              partTypeField,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: teamField),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: partTypeField),
+          ],
+        );
+      },
+    );
   }
 }
 

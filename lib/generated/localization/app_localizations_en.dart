@@ -154,7 +154,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardSummaryBody =>
-      'Evaluation metrics, inspection sessions, and reports will appear here once their API contracts are available. All calculations remain on the Laravel backend.';
+      'Evaluation metrics, inspection sessions, and reports will appear here when available for this account.';
 
   @override
   String get unknownUser => 'User';
@@ -198,6 +198,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsLanguageDescription =>
       'Choose the application interface language.';
+
+  @override
+  String get settingsThemeSection => 'Appearance';
+
+  @override
+  String get settingsThemeDescription =>
+      'Choose the application interface theme.';
+
+  @override
+  String get themeModeSystem => 'Follow system';
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
+  String get themeModeDark => 'Dark';
+
+  @override
+  String get themeToggleToLight => 'Switch to light theme';
+
+  @override
+  String get themeToggleToDark => 'Switch to dark theme';
 
   @override
   String get settingsSecuritySection => 'Security';
@@ -254,7 +276,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Label, helper, error, password, and disabled states.';
 
   @override
-  String get componentsHelperText => 'Demo only, nothing is sent to the API.';
+  String get componentsHelperText => 'Demo only; no data is submitted.';
 
   @override
   String get componentsErrorFieldLabel => 'Input with error';
@@ -264,7 +286,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get componentsErrorFieldMessage =>
-      'Example backend validation message.';
+      'Example validation message for this field.';
 
   @override
   String get componentsPasswordFieldLabel => 'Password';
@@ -293,11 +315,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This content comes from real state, not a static animation. Use Tab to move focus and Enter to activate buttons.';
 
   @override
-  String get errorNetwork => 'Cannot reach the server. Check your connection.';
+  String get errorNetwork => 'Cannot connect. Check your connection.';
 
   @override
-  String get errorTimeout =>
-      'The server took too long to respond. Please try again.';
+  String get errorTimeout => 'The request took too long. Please try again.';
 
   @override
   String get errorUnauthorized =>
@@ -317,12 +338,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorConflict => 'The request conflicts with the current data.';
 
   @override
-  String get errorServer =>
-      'The server is having trouble. Please try again later.';
+  String get errorServer => 'Something went wrong. Please try again later.';
 
   @override
   String get errorInvalidResponse =>
-      'The server response was not recognized. Contact an administrator if the problem continues.';
+      'The result received was not recognized. Contact an administrator if the problem continues.';
 
   @override
   String get errorCancelled => 'The request was cancelled.';
@@ -368,6 +388,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorTooManyRequests =>
       'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String errorTooManyRequestsRetry(int seconds) {
+    return 'Too many attempts. Wait $seconds seconds and try again.';
+  }
 
   @override
   String get errorHttpError =>
@@ -475,6 +500,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get evaluationStatusHint => 'Status';
+
+  @override
+  String get evaluationPartTypesTitle => 'Part type evaluation';
+
+  @override
+  String get evaluationPartTypePrimary => 'Primary';
 
   @override
   String get statusIncomplete => 'Incomplete';
@@ -589,21 +620,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardLoadingSessionsHint =>
-      'Fetching the latest inspection sessions from the server.';
+      'Fetching the latest inspection sessions.';
 
   @override
   String get dashboardLoadingEvaluation => 'Loading evaluation…';
 
   @override
   String get dashboardLoadingEvaluationHint =>
-      'The backend is computing the latest session agreement.';
+      'Preparing the latest session agreement.';
 
   @override
   String get dashboardLatestEvaluation => 'Latest evaluation';
 
   @override
   String get dashboardLatestEvaluationHint =>
-      'Values come from the backend for the most recent completed session.';
+      'Values for the most recently completed session.';
 
   @override
   String get dashboardOpenEvaluation => 'Open evaluation';
@@ -652,6 +683,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionsFilterAll => 'All';
 
   @override
+  String get sessionsFilterTeam => 'Team';
+
+  @override
+  String get sessionsFilterPartType => 'Part type';
+
+  @override
+  String get sessionsAllTeams => 'All teams';
+
+  @override
+  String get sessionsAllPartTypes => 'All part types';
+
+  @override
   String get sessionsEmptyFilterTitle => 'No sessions with this status';
 
   @override
@@ -676,7 +719,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardSessionCompositionHint =>
-      'Counted from the session list returned by the backend.';
+      'Counted from the current session list.';
 
   @override
   String get dashboardSessionTotal => 'TOTAL';
@@ -804,6 +847,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get masterDataAllPartTypes => 'All part types';
 
   @override
+  String get masterDataFilterLabel => 'Filter';
+
+  @override
+  String get masterDataFilterAll => 'All';
+
+  @override
+  String masterDataActiveFilterCount(int count) {
+    return '$count active filters';
+  }
+
+  @override
+  String get masterDataClearFilter => 'Clear filter';
+
+  @override
+  String get masterDataPlantCodeFilterHint => 'Plant code';
+
+  @override
+  String get masterDataPartTypeNameFilterHint => 'Part type name';
+
+  @override
+  String get masterDataTeamNameFilterHint => 'Team name';
+
+  @override
+  String get masterDataSampleCodeFilterHint => 'Sample code';
+
+  @override
   String get masterDataSelectPlant => 'Select plant';
 
   @override
@@ -845,8 +914,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get masterDataLoading => 'Loading master data…';
 
   @override
-  String get masterDataLoadingHint =>
-      'Fetching the latest data from the server.';
+  String get masterDataLoadingHint => 'Fetching the latest data.';
 
   @override
   String get masterDataLoadFailed => 'Failed to load master data';
@@ -915,8 +983,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get masterDataLoadingHistory => 'Loading history…';
 
   @override
-  String get masterDataLoadingHistoryHint =>
-      'Fetching answer-key changes from the server.';
+  String get masterDataLoadingHistoryHint => 'Fetching answer-key changes.';
 
   @override
   String get masterDataKeyHistoryEmptyTitle => 'No history yet';
@@ -947,6 +1014,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sidebarUsers => 'Users';
+
+  @override
+  String get sidebarActivityLogs => 'Activity log';
+
+  @override
+  String get activityLogsTitle => 'Activity log';
+
+  @override
+  String get activityLogsSubtitle => 'Read-only administrative record.';
+
+  @override
+  String activityLogsRecordCount(int count) {
+    return '$count entries';
+  }
+
+  @override
+  String get activityLogsLoading => 'Loading activity log';
+
+  @override
+  String get activityLogsLoadingHint => 'Preparing the latest entries.';
+
+  @override
+  String get activityLogsLoadFailed => 'Activity log could not be loaded';
+
+  @override
+  String get activityLogsEmptyTitle => 'No activity yet';
+
+  @override
+  String get activityLogsEmptyMessage =>
+      'No entries match the current filters.';
+
+  @override
+  String get activityLogsLoadMore => 'Load more';
+
+  @override
+  String get activityLogsFilter => 'Filter';
+
+  @override
+  String get activityLogsAllActions => 'All actions';
+
+  @override
+  String get activityLogsFilterAction => 'Action';
+
+  @override
+  String get activityLogsFilterActor => 'Actor ID';
+
+  @override
+  String get activityLogsFilterActorHint =>
+      'User UUID, comma-separated for several';
+
+  @override
+  String get activityLogsFilterSubjectType => 'Subject type';
+
+  @override
+  String get activityLogsAllSubjectTypes => 'All types';
+
+  @override
+  String get activityLogsFilterSubject => 'Subject ID';
+
+  @override
+  String get activityLogsFilterSubjectHint =>
+      'User or session UUID, comma-separated';
+
+  @override
+  String get activityLogsFilterDateFrom => 'From date';
+
+  @override
+  String get activityLogsFilterDateTo => 'To date';
+
+  @override
+  String get activityLogsDateHint => 'YYYY-MM-DD';
+
+  @override
+  String get activityLogsClearFilters => 'Clear filters';
+
+  @override
+  String get activityLogsApplyFilters => 'Apply filters';
+
+  @override
+  String get activityLogsActionLabel => 'Action';
+
+  @override
+  String get activityLogsActorLabel => 'Actor';
+
+  @override
+  String get activityLogsSubjectLabel => 'Subject';
+
+  @override
+  String get activityLogsTimeLabel => 'Time';
+
+  @override
+  String get activityLogsSystemActor => 'System';
+
+  @override
+  String get activityLogsUnknownSubject => 'Unknown subject';
+
+  @override
+  String get activityLogsSubjectUser => 'User';
+
+  @override
+  String get activityLogsSubjectSession => 'Session';
+
+  @override
+  String get activityLogActionUserCreated => 'User created';
+
+  @override
+  String get activityLogActionUserUpdated => 'User updated';
+
+  @override
+  String get activityLogActionUserImported => 'User imported';
+
+  @override
+  String get activityLogActionUserApproved => 'User approved';
+
+  @override
+  String get activityLogActionUserReactivated => 'User reactivated';
+
+  @override
+  String get activityLogActionUserDeactivated => 'User deactivated';
+
+  @override
+  String get activityLogActionUserDeleted => 'User deleted';
+
+  @override
+  String get activityLogActionUserPasswordReset => 'User password reset';
+
+  @override
+  String get activityLogActionSessionCreated => 'Session created';
+
+  @override
+  String get activityLogActionSessionUpdated => 'Session updated';
+
+  @override
+  String get activityLogActionSessionStarted => 'Session started';
+
+  @override
+  String get activityLogActionSessionClosed => 'Session closed';
+
+  @override
+  String get activityLogActionSessionDeleted => 'Session deleted';
 
   @override
   String get usersTitle => 'Users';
@@ -1029,7 +1236,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usersLoading => 'Loading users...';
 
   @override
-  String get usersLoadingHint => 'Fetching users from the server.';
+  String get usersLoadingHint => 'Fetching users.';
 
   @override
   String get usersLoadFailed => 'Failed to load users.';
@@ -1171,6 +1378,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionsPartTypeLabel => 'Part Type';
 
   @override
+  String get sessionsDetailPartTypes => 'Part types';
+
+  @override
   String get sessionsSelectPartType => 'Select part type';
 
   @override
@@ -1178,6 +1388,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionsSampleRequired => 'At least one sample must be selected.';
+
+  @override
+  String get sessionsPrimarySampleRequired =>
+      'Select at least one sample from the primary part type.';
 
   @override
   String get sessionsNoActiveInspectors => 'No active inspectors in this team.';
@@ -1193,13 +1407,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sessionsSampleOrderHint =>
+      'Inspection order follows the order in which samples are selected.';
+
+  @override
+  String get sessionsPrimaryPartTypeBadge => 'Primary';
+
+  @override
   String sessionsParticipantsLabel(int count) {
     return '$count active inspectors in team';
   }
 
   @override
   String get sessionsNoSamples =>
-      'No samples found for this part type. Add samples in Master Data first.';
+      'No samples available. Add samples in Master Data first.';
 
   @override
   String get sessionsCreating => 'Creating session...';
@@ -1214,4 +1435,429 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sessionsCreateDescription =>
       'Ready to create an inspection session. Fill in Master Data first (teams, part types, samples, and inspectors).';
+
+  @override
+  String get sessionsEditTitle => 'Edit draft session';
+
+  @override
+  String get sessionsImmutableHint =>
+      'Team and primary part type cannot be changed. Additional part types follow the selected samples.';
+
+  @override
+  String get sessionsDetailEditAction => 'Edit session';
+
+  @override
+  String get sessionsDetailEditSuccess => 'Draft session updated.';
+
+  @override
+  String get sessionsDetailTitle => 'Session details';
+
+  @override
+  String get sessionsDetailDate => 'Date';
+
+  @override
+  String get sessionsDetailTimeLimit => 'Time limit';
+
+  @override
+  String sessionsDetailSeconds(int seconds) {
+    return '$seconds seconds';
+  }
+
+  @override
+  String sessionsDetailSamples(int count) {
+    return '$count samples';
+  }
+
+  @override
+  String sessionsDetailParticipants(int count) {
+    return '$count participants';
+  }
+
+  @override
+  String get sessionsDetailAnswerKey => 'Answer key';
+
+  @override
+  String get sessionsDetailComplete => 'Complete';
+
+  @override
+  String get sessionsDetailInProgress => 'In progress';
+
+  @override
+  String get sessionsDetailNoSamples => 'No samples yet.';
+
+  @override
+  String get sessionsDetailNoParticipants => 'No participants yet.';
+
+  @override
+  String get sessionsDetailNotFound => 'Session not found.';
+
+  @override
+  String get sessionsDetailStartAction => 'Start session';
+
+  @override
+  String get sessionsDetailStartTitle => 'Start this session?';
+
+  @override
+  String get sessionsDetailStartMessage =>
+      'Once started, the samples, participants and time limit can no longer be changed.';
+
+  @override
+  String get sessionsDetailStartSuccess => 'Session started.';
+
+  @override
+  String get sessionsDetailDeleteAction => 'Delete session';
+
+  @override
+  String get sessionsDetailDeleteTitle => 'Delete this session?';
+
+  @override
+  String get sessionsDetailDeleteMessage =>
+      'The draft session will be permanently deleted.';
+
+  @override
+  String get outcomeAnswered => 'Answered';
+
+  @override
+  String get outcomeTimedOut => 'Timed out';
+
+  @override
+  String get outcomeUnknown => 'Unrecognized outcome';
+
+  @override
+  String get resultsPageTitle => 'Inspection results';
+
+  @override
+  String get resultsOpenAction => 'View results';
+
+  @override
+  String get resultsEmpty =>
+      'No stored results yet. A draft or not-yet-started session has no results.';
+
+  @override
+  String get resultsNoResults => 'This participant has no stored results.';
+
+  @override
+  String resultsStoredCount(int count) {
+    return '$count stored results';
+  }
+
+  @override
+  String resultsTimedOutCount(int count) {
+    return '$count timed out';
+  }
+
+  @override
+  String get resultsVerdict => 'Verdict';
+
+  @override
+  String get resultsResponseTime => 'Response time';
+
+  @override
+  String get resultsAnsweredAt => 'Answered at';
+
+  @override
+  String resultsResponseTimeValue(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get inspectionRunTitle => 'Inspection';
+
+  @override
+  String get inspectionRunPreparing => 'Preparing inspection...';
+
+  @override
+  String get inspectionRunLoadFailed => 'Inspection could not be loaded';
+
+  @override
+  String inspectionRunProgress(int answered, int total) {
+    return '$answered of $total samples answered';
+  }
+
+  @override
+  String inspectionRunSamplePosition(int position, int total) {
+    return 'Sample $position of $total';
+  }
+
+  @override
+  String inspectionRunSamplePositionOnly(int position) {
+    return 'Sample $position';
+  }
+
+  @override
+  String inspectionRunElapsed(String seconds) {
+    return 'Response time $seconds s';
+  }
+
+  @override
+  String inspectionRunRemaining(String seconds) {
+    return 'Time left $seconds s';
+  }
+
+  @override
+  String get inspectionRunAnswerPrompt =>
+      'Decide the inspection result for this sample.';
+
+  @override
+  String get inspectionRunTimeLimitNote =>
+      'When the time limit is reached, the sample is automatically recorded as timed out.';
+
+  @override
+  String get inspectionRunSaving => 'Saving answer...';
+
+  @override
+  String get inspectionRunSubmitFailed =>
+      'The answer was not stored. Resend the same answer or reload the sample.';
+
+  @override
+  String get inspectionRunRetrySubmit => 'Resend';
+
+  @override
+  String get inspectionRunReload => 'Reload sample';
+
+  @override
+  String get inspectionRunFinishedTitle => 'Inspection complete';
+
+  @override
+  String get inspectionRunFinishedMessage =>
+      'Every sample has been answered and stored.';
+
+  @override
+  String get inspectionRunClosedTitle => 'No more samples';
+
+  @override
+  String get inspectionRunClosedMessage =>
+      'The session is finished or closed. New samples cannot be answered.';
+
+  @override
+  String get inspectionRunOpenResults => 'View my results';
+
+  @override
+  String get inspectionRunStartAction => 'Start inspection';
+
+  @override
+  String get sessionsDetailDeleteSuccess => 'Session deleted.';
+
+  @override
+  String get usersImportAction => 'Import users';
+
+  @override
+  String get usersImportTitle => 'Import users';
+
+  @override
+  String get usersImportSubtitle =>
+      'Choose a CSV or XLSX file to review changes before applying them.';
+
+  @override
+  String get usersImportTemplateTitle => 'Download template';
+
+  @override
+  String get usersImportTemplateSubtitle =>
+      'Download an empty template, then fill it with user data.';
+
+  @override
+  String get usersImportTemplateFormatXlsx => 'Excel (.xlsx)';
+
+  @override
+  String get usersImportTemplateFormatCsv => 'CSV (.csv)';
+
+  @override
+  String get usersImportTemplateDownload => 'Download template';
+
+  @override
+  String get usersImportTemplateLoading => 'Downloading template...';
+
+  @override
+  String usersImportTemplateOpened(String fileName) {
+    return 'Template opened: $fileName';
+  }
+
+  @override
+  String get usersImportPickFile => 'Choose file';
+
+  @override
+  String usersImportSelectedFile(String fileName) {
+    return 'File: $fileName';
+  }
+
+  @override
+  String get usersImportPreviewAction => 'Review';
+
+  @override
+  String get usersImportPreviewLoading => 'Preparing review...';
+
+  @override
+  String get usersImportPreviewTitle => 'Import review';
+
+  @override
+  String usersImportExpiresAt(String time) {
+    return 'Valid until $time';
+  }
+
+  @override
+  String usersImportCounts(int create, int update, int skip) {
+    return 'Create $create, update $update, skip $skip';
+  }
+
+  @override
+  String usersImportRow(int row) {
+    return 'Row $row';
+  }
+
+  @override
+  String get usersImportActionCreate => 'Create';
+
+  @override
+  String get usersImportActionUpdate => 'Update';
+
+  @override
+  String get usersImportActionSkip => 'Skip';
+
+  @override
+  String get usersImportActionCreated => 'Created';
+
+  @override
+  String get usersImportActionUpdated => 'Updated';
+
+  @override
+  String get usersImportActionReset => 'Password reset';
+
+  @override
+  String get usersImportActionSkipped => 'Skipped';
+
+  @override
+  String get usersImportConfirm => 'Apply import';
+
+  @override
+  String get usersImportConfirming => 'Applying import...';
+
+  @override
+  String get usersImportConfirmTitle => 'Import results';
+
+  @override
+  String usersImportConfirmCounts(
+    int created,
+    int updated,
+    int reset,
+    int skipped,
+  ) {
+    return 'Created $created, updated $updated, reset $reset, skipped $skipped';
+  }
+
+  @override
+  String usersImportTemporaryPassword(String password) {
+    return 'Temporary password: $password';
+  }
+
+  @override
+  String get usersImportCopyPassword => 'Copy password';
+
+  @override
+  String get usersImportPasswordNotice =>
+      'The temporary password is shown once. Copy it now.';
+
+  @override
+  String get usersImportClose => 'Close';
+
+  @override
+  String get usersImportInvalidFile => 'Choose a CSV or XLSX file.';
+
+  @override
+  String get usersImportSuccess => 'Import applied.';
+
+  @override
+  String get usersImportIssueEmployeeCodeRequired =>
+      'Employee code is required.';
+
+  @override
+  String get usersImportIssueEmployeeCodeTooLong =>
+      'Employee code is too long.';
+
+  @override
+  String get usersImportIssueNameRequired => 'Name is required.';
+
+  @override
+  String get usersImportIssueNameTooLong => 'Name is too long.';
+
+  @override
+  String get usersImportIssueResetPasswordInvalid =>
+      'The reset password value is invalid.';
+
+  @override
+  String get usersImportIssueTeamNotFound => 'Team not found.';
+
+  @override
+  String get usersImportIssueTeamNameAmbiguous =>
+      'The team name is not unique.';
+
+  @override
+  String get usersImportIssueDuplicateInFile =>
+      'Duplicate employee code in the file.';
+
+  @override
+  String get usersImportIssueEmployeeCodeDeleted =>
+      'This employee code cannot be reused.';
+
+  @override
+  String get reportExportAction => 'Export evaluation';
+
+  @override
+  String get reportExportTitle => 'Export evaluation';
+
+  @override
+  String get reportExportFormatLabel => 'Format';
+
+  @override
+  String get reportExportFormatXlsx => 'XLSX';
+
+  @override
+  String get reportExportFormatCsv => 'CSV';
+
+  @override
+  String get reportExportQueue => 'Create file';
+
+  @override
+  String get reportExportQueueing => 'Creating file...';
+
+  @override
+  String get reportExportQueued => 'The file is being created.';
+
+  @override
+  String get reportExportStatusPending => 'Pending';
+
+  @override
+  String get reportExportStatusProcessing => 'Processing';
+
+  @override
+  String get reportExportStatusCompleted => 'Completed';
+
+  @override
+  String get reportExportStatusFailed => 'Failed';
+
+  @override
+  String reportExportFileName(String fileName) {
+    return 'File name: $fileName';
+  }
+
+  @override
+  String get reportExportOpen => 'Open file';
+
+  @override
+  String get reportExportRefresh => 'Refresh status';
+
+  @override
+  String get reportExportUnavailable => 'The file is not available yet.';
+
+  @override
+  String get reportExportFailed => 'Export failed. Try again.';
+
+  @override
+  String get reportExportUnknownStatus => 'Unknown status';
+
+  @override
+  String get reportExportPollingStopped =>
+      'Status checks stopped after the polling limit. Use \"Refresh status\" to try again.';
+
+  @override
+  String get agreementJudgement => 'Judgement';
 }
