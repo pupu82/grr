@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:grr/api/session_api.dart';
-import 'package:grr/model/report/session_evaluation_result.dart';
-import 'package:grr/model/report/session_summary.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/api/session_api.dart';
+import 'package:aaa/model/report/session_evaluation_result.dart';
+import 'package:aaa/model/report/session_summary.dart';
+import 'package:aaa/utils/app_exception.dart';
 
 /// [SessionApi] substitute for widget tests.
 ///

@@ -4,27 +4,27 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
-import 'package:grr/components/common/brand_top_bar.dart';
-import 'package:grr/components/common/language_dropdown.dart';
-import 'package:grr/components/common/theme_toggle.dart';
-import 'package:grr/components/dashboard/dashboard_skeleton.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/model/auth/auth_session.dart';
-import 'package:grr/model/master_data/plant.dart';
-import 'package:grr/model/master_data/team.dart';
-import 'package:grr/model/report/session_agreement.dart';
-import 'package:grr/model/report/session_evaluation_result.dart';
-import 'package:grr/model/report/session_summary.dart';
-import 'package:grr/model/user/user.dart';
-import 'package:grr/pages/dashboard/dashboard_page.dart';
-import 'package:grr/store/auth/auth_store.dart';
-import 'package:grr/store/locale/locale_store.dart';
-import 'package:grr/store/master_data/master_data_store.dart';
-import 'package:grr/store/sessions/dashboard_metrics_store.dart';
-import 'package:grr/store/sessions/dashboard_sessions_store.dart';
-import 'package:grr/store/theme/theme_store.dart';
-import 'package:grr/theme/app_theme.dart';
+import 'package:aaa/components/common/brand_top_bar.dart';
+import 'package:aaa/components/common/language_dropdown.dart';
+import 'package:aaa/components/common/theme_toggle.dart';
+import 'package:aaa/components/dashboard/dashboard_skeleton.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/model/auth/auth_session.dart';
+import 'package:aaa/model/master_data/plant.dart';
+import 'package:aaa/model/master_data/team.dart';
+import 'package:aaa/model/report/session_agreement.dart';
+import 'package:aaa/model/report/session_evaluation_result.dart';
+import 'package:aaa/model/report/session_summary.dart';
+import 'package:aaa/model/user/user.dart';
+import 'package:aaa/pages/dashboard/dashboard_page.dart';
+import 'package:aaa/store/auth/auth_store.dart';
+import 'package:aaa/store/locale/locale_store.dart';
+import 'package:aaa/store/master_data/master_data_store.dart';
+import 'package:aaa/store/sessions/dashboard_metrics_store.dart';
+import 'package:aaa/store/sessions/dashboard_sessions_store.dart';
+import 'package:aaa/store/theme/theme_store.dart';
+import 'package:aaa/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
 import '../../helpers/auth_fakes.dart';
@@ -273,7 +273,9 @@ void main() {
     expect(find.text('MASTER DATA'), findsOneWidget);
     expect(find.text('Master data'), findsOneWidget);
     expect(
-      find.text('Kelola plant, tipe part, tim, dan sampel inspeksi.'),
+      find.text(
+        'Kelola plant, lini produksi, tipe part, tim, dan sampel inspeksi.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Pengaturan'), findsNothing);
@@ -584,10 +586,7 @@ void main() {
       findsNothing,
     );
     expect(
-      find.descendant(
-        of: topBar,
-        matching: find.text('Digital Gauge R&R System'),
-      ),
+      find.descendant(of: topBar, matching: find.text('Digital AAA System')),
       findsNothing,
     );
     expect(

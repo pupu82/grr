@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/master_data_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/model/master_data/part_type.dart';
-import 'package:grr/model/master_data/plant.dart';
-import 'package:grr/model/master_data/sample.dart';
-import 'package:grr/model/master_data/team.dart';
-import 'package:grr/model/pagination.dart';
-import 'package:grr/pages/master_data/master_data_item_card.dart';
-import 'package:grr/pages/master_data/master_data_page.dart';
-import 'package:grr/store/master_data/master_data_store.dart';
-import 'package:grr/theme/app_theme.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/api/master_data_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/model/master_data/line.dart';
+import 'package:aaa/model/master_data/part_type.dart';
+import 'package:aaa/model/master_data/plant.dart';
+import 'package:aaa/model/master_data/sample.dart';
+import 'package:aaa/model/master_data/team.dart';
+import 'package:aaa/model/pagination.dart';
+import 'package:aaa/pages/master_data/master_data_item_card.dart';
+import 'package:aaa/pages/master_data/master_data_page.dart';
+import 'package:aaa/store/master_data/master_data_store.dart';
+import 'package:aaa/theme/app_theme.dart';
+import 'package:aaa/utils/app_exception.dart';
 import 'package:provider/provider.dart';
 
 import '../../helpers/master_data_fakes.dart';
@@ -44,7 +45,7 @@ Future<void> _openFilters(WidgetTester tester, String section) async {
 
 /// Keeps multi-value requests in the in-memory fake instead of issuing HTTP.
 class _RecordingApi extends FakeMasterDataApi {
-  _RecordingApi({super.plants, super.partTypes, super.teams});
+  _RecordingApi({super.plants, super.lines, super.partTypes, super.teams});
 
   @override
   Future<PagedList<Plant>> listPlantsWithFilters(
@@ -54,6 +55,17 @@ class _RecordingApi extends FakeMasterDataApi {
       search: _first(filters.search),
       code: _first(filters.code),
       isActive: _first(filters.isActive),
+      page: filters.page,
+    );
+  }
+
+  @override
+  Future<PagedList<Line>> listLinesWithFilters(MasterDataListFilters filters) {
+    return listLines(
+      search: _first(filters.search),
+      code: _first(filters.code),
+      isActive: _first(filters.isActive),
+      plantIds: filters.plantIds,
       page: filters.page,
     );
   }
@@ -101,6 +113,23 @@ FakeMasterDataApi _api() {
     plants: const [
       Plant(id: 1, code: 'PLT-01', name: 'Plant A'),
       Plant(id: 2, code: 'PLT-02', name: 'Warehouse A', isActive: false),
+    ],
+    lines: const [
+      Line(
+        id: 8,
+        plantId: 1,
+        code: 'LN-01',
+        name: 'Assembly 1',
+        plant: Plant(id: 1, code: 'PLT-01', name: 'Plant A'),
+      ),
+      Line(
+        id: 9,
+        plantId: 2,
+        code: 'LN-02',
+        name: 'Assembly 2',
+        isActive: false,
+        plant: Plant(id: 2, code: 'PLT-02', name: 'Warehouse A'),
+      ),
     ],
     partTypes: const [PartType(id: 3, name: 'Bracket')],
     teams: const [
@@ -195,6 +224,82 @@ void main() {
 
     expect(find.text('Line A'), findsOneWidget);
     expect(find.text('Plant: Plant A'), findsOneWidget);
+  });
+
+  testWidgets('renders the line list with the plant relation', (tester) async {
+    _useLargeSurface(tester);
+
+    await tester.pumpWidget(_app(MasterDataStore(api: _api())));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Lini produksi').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Assembly 1'), findsOneWidget);
+    expect(find.text('LN-01'), findsOneWidget);
+    expect(find.text('Assembly 2'), findsOneWidget);
+    expect(find.text('Plant A'), findsOneWidget);
+    expect(find.text('Warehouse A'), findsOneWidget);
+    expect(find.text('2 data'), findsOneWidget);
+    expect(find.text('Tambah lini produksi'), findsOneWidget);
+  });
+
+  testWidgets('filters lines by code and plant', (tester) async {
+    _useLargeSurface(tester);
+    final api = _api();
+
+    await tester.pumpWidget(_app(MasterDataStore(api: api)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Lini produksi').first);
+    await tester.pumpAndSettle();
+    await _openFilters(tester, 'Lini produksi');
+
+    expect(find.text('Filter plant'), findsOneWidget);
+    expect(find.text('Assembly 1'), findsOneWidget);
+    expect(find.text('Assembly 2'), findsOneWidget);
+
+    final codeField = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField &&
+          widget.decoration?.hintText == 'Kode lini produksi',
+    );
+    await tester.enterText(codeField, 'LN-02');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(api.lineCodeFilters.last, 'LN-02');
+    expect(find.text('Assembly 1'), findsNothing);
+    expect(find.text('Assembly 2'), findsOneWidget);
+
+    // The chip behind the sheet also carries the plant name.
+    await tester.tap(find.text('Warehouse A').last);
+    await tester.pumpAndSettle();
+
+    expect(api.linePlantFilters.last, <int>[2]);
+    expect(find.text('Assembly 2'), findsOneWidget);
+  });
+
+  testWidgets('validates the line form before sending', (tester) async {
+    _useLargeSurface(tester);
+
+    await tester.pumpWidget(_app(MasterDataStore(api: _api())));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Lini produksi').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tambah lini produksi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kode'), findsOneWidget);
+    expect(find.text('Nama'), findsOneWidget);
+
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kode wajib diisi.'), findsOneWidget);
+    expect(find.text('Nama wajib diisi.'), findsOneWidget);
+    expect(find.text('Pilih plant.'), findsOneWidget);
   });
 
   testWidgets('filters teams from the plant filter chips', (tester) async {

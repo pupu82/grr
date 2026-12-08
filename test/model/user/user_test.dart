@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/user/user.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/user/user.dart';
 
 void main() {
   group('User.fromJson', () {
@@ -15,6 +15,7 @@ void main() {
         'must_change_password': true,
         'approved_at': '2026-11-08T07:30:00+00:00',
         'team': <String, dynamic>{'id': 3, 'name': 'Line 1'},
+        'line': <String, dynamic>{'id': 7, 'code': 'STT-1', 'name': 'STT-1'},
         'created_at': '2026-11-08T07:30:00+00:00',
       });
 
@@ -28,6 +29,9 @@ void main() {
       expect(user.approvedAt, DateTime.parse('2026-11-08T07:30:00+00:00'));
       expect(user.team?.id, 3);
       expect(user.team?.name, 'Line 1');
+      expect(user.line?.id, 7);
+      expect(user.line?.code, 'STT-1');
+      expect(user.line?.name, 'STT-1');
       expect(user.createdAt, DateTime.parse('2026-11-08T07:30:00+00:00'));
     });
 
@@ -49,6 +53,16 @@ void main() {
       expect(user.name, 'EMP-0002');
       expect(user.team, isNull);
       expect(user.mustChangePassword, isFalse);
+    });
+
+    test('treats a missing line as null', () {
+      final user = User.fromJson(<String, dynamic>{
+        'id': 'uuid-1',
+        'employee_code': 'EMP-0002',
+        'line': null,
+      });
+
+      expect(user.line, isNull);
     });
 
     test('keeps unknown enum values null', () {
@@ -89,6 +103,7 @@ void main() {
         'role': 'manager',
         'status': 'pending',
         'registered_via': 'self',
+        'line': <String, dynamic>{'id': 7, 'code': 'STT-1', 'name': 'STT-1'},
       });
 
       expect(user.toJson(), <String, dynamic>{
@@ -99,6 +114,7 @@ void main() {
         'role': 'manager',
         'status': 'pending',
         'registered_via': 'self',
+        'line': <String, dynamic>{'id': 7, 'code': 'STT-1', 'name': 'STT-1'},
       });
     });
   });

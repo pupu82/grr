@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/pages/settings/settings_page.dart';
-import 'package:grr/store/locale/locale_store.dart';
-import 'package:grr/store/theme/theme_store.dart';
-import 'package:grr/theme/app_theme.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/pages/settings/settings_page.dart';
+import 'package:aaa/store/locale/locale_store.dart';
+import 'package:aaa/store/theme/theme_store.dart';
+import 'package:aaa/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
 import '../../helpers/locale_fakes.dart';

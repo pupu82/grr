@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/auth_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/auth/change_password_request.dart';
-import 'package:grr/model/auth/login_request.dart';
-import 'package:grr/model/auth/register_request.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/api/auth_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/auth/change_password_request.dart';
+import 'package:aaa/model/auth/login_request.dart';
+import 'package:aaa/model/auth/register_request.dart';
+import 'package:aaa/utils/app_exception.dart';
 
 import '../helpers/stub_http_adapter.dart';
 

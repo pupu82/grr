@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/master_data/sample.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/master_data/sample.dart';
 
 void main() {
   group('Sample.fromJson', () {

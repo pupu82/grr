@@ -24,6 +24,9 @@ class UserApi {
   Future<PagedList<User>> listUsers({
     AccountStatus? status,
     UserRole? role,
+    String? teamId,
+    String? plantId,
+    String? search,
     int page = 1,
   }) {
     return mapRequestErrors(() async {
@@ -32,6 +35,9 @@ class UserApi {
         queryParameters: <String, dynamic>{
           if (status != null) 'status': status.apiValue,
           if (role != null) 'role': role.apiValue,
+          if (teamId != null) 'team_id': teamId,
+          if (plantId != null) 'plant_id': plantId,
+          if (search != null && search.isNotEmpty) 'search': search,
           // The server fixes the page size; only the page number is chosen.
           if (page > 1) 'page': page,
         },

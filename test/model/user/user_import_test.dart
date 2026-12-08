@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/model/user/user_import.dart';
+import 'package:aaa/model/user/user_import.dart';
 
 Map<String, dynamic> _previewJson() {
   return <String, dynamic>{
@@ -15,6 +15,8 @@ Map<String, dynamic> _previewJson() {
         'employee_code': 'EMP-1000',
         'name': 'Siti Inspector',
         'team_name': 'QC A',
+        'line_code': 'STT-1',
+        'line_id': 7,
         'reset_password': false,
         'action': 'create',
         'issues': <String>[],
@@ -26,6 +28,8 @@ Map<String, dynamic> _previewJson() {
         'employee_code': 'EMP-1001',
         'name': 'Rina',
         'team_name': null,
+        'line_code': null,
+        'line_id': null,
         'reset_password': true,
         'action': 'skip',
         'issues': <String>['team_not_found', 'future_issue'],
@@ -118,6 +122,7 @@ void main() {
           'reset_password_invalid',
           'team_not_found',
           'team_name_ambiguous',
+          'line_not_found',
           'duplicate_in_file',
           'employee_code_deleted',
         ],
@@ -125,6 +130,10 @@ void main() {
       expect(
         UserImportIssueCode.tryParse('team_name_ambiguous'),
         UserImportIssueCode.teamNameAmbiguous,
+      );
+      expect(
+        UserImportIssueCode.tryParse('line_not_found'),
+        UserImportIssueCode.lineNotFound,
       );
       expect(UserImportIssueCode.tryParse('unexpected'), isNull);
       expect(UserImportIssueCode.tryParse(null), isNull);
@@ -165,6 +174,8 @@ void main() {
       expect(first.name, 'Siti Inspector');
       expect(first.teamName, 'QC A');
       expect(first.teamId, 3);
+      expect(first.lineCode, 'STT-1');
+      expect(first.lineId, 7);
       expect(first.userId, isNull);
       expect(first.resetPassword, isFalse);
       expect(first.action, UserImportPreviewAction.create);
@@ -173,6 +184,8 @@ void main() {
       final second = preview.rows.last;
       expect(second.teamName, isNull);
       expect(second.teamId, isNull);
+      expect(second.lineCode, isNull);
+      expect(second.lineId, isNull);
       expect(second.userId, 'user-uuid-1');
       expect(second.resetPassword, isTrue);
       expect(second.action, UserImportPreviewAction.skip);
@@ -231,6 +244,8 @@ void main() {
       });
       final row = (json['rows'] as List).first as Map<String, dynamic>;
       expect(row['employee_code'], 'EMP-1000');
+      expect(row['line_code'], 'STT-1');
+      expect(row['line_id'], 7);
       expect(row['action'], 'create');
       expect(row['issues'], isEmpty);
     });

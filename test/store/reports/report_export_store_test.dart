@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/report_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/report/report_export.dart';
-import 'package:grr/model/user/user_import.dart';
-import 'package:grr/store/reports/report_export_store.dart';
-import 'package:grr/utils/app_exception.dart';
-import 'package:grr/utils/import_template_file_service.dart';
+import 'package:aaa/api/report_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/report/report_export.dart';
+import 'package:aaa/model/user/user_import.dart';
+import 'package:aaa/store/reports/report_export_store.dart';
+import 'package:aaa/utils/app_exception.dart';
+import 'package:aaa/utils/import_template_file_service.dart';
 
 class _FakeReportApi extends ReportApi {
   _FakeReportApi() : super(Dio());
@@ -95,7 +95,7 @@ ReportExport _export(String status) {
       'session_id': 's-1',
       'format': 'csv',
       'status': status,
-      'file_name': 'grr-evaluation-ses-2026-0001.csv',
+      'file_name': 'aaa-evaluation-ses-2026-0001.csv',
       if (status == 'completed')
         'download_url': 'https://api.example.test/api/v1/exports/e-1/download',
       'created_at': '2026-11-23T07:30:00+00:00',
@@ -312,13 +312,13 @@ void main() {
         expect(
           files.calls,
           contains(
-            'saveBytes:report_exports/grr-evaluation-ses-2026-0001.csv:3',
+            'saveBytes:report_exports/aaa-evaluation-ses-2026-0001.csv:3',
           ),
         );
         expect(
           files.calls,
           contains(
-            'open:/private/report_exports/grr-evaluation-ses-2026-0001.csv',
+            'open:/private/report_exports/aaa-evaluation-ses-2026-0001.csv',
           ),
         );
         expect(store.isDownloading, isFalse);

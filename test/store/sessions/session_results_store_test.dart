@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/session_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/report/session_results.dart';
-import 'package:grr/store/sessions/session_results_store.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/api/session_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/report/session_results.dart';
+import 'package:aaa/store/sessions/session_results_store.dart';
+import 'package:aaa/utils/app_exception.dart';
 
 class _FakeSessionApi extends SessionApi {
   _FakeSessionApi({this.result, this.error}) : super(Dio());

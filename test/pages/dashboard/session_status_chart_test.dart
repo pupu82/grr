@@ -1,11 +1,11 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/model/report/session_summary.dart';
-import 'package:grr/pages/dashboard/session_status_chart.dart';
-import 'package:grr/theme/app_theme.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/model/report/session_summary.dart';
+import 'package:aaa/pages/dashboard/session_status_chart.dart';
+import 'package:aaa/theme/app_theme.dart';
 
 SessionSummary _session(String id, SessionStatus status) {
   return SessionSummary(id: id, token: id, status: status);

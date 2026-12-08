@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/model/report/session_summary.dart';
-import 'package:grr/pages/dashboard/session_summary_card.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/model/report/session_summary.dart';
+import 'package:aaa/pages/dashboard/session_summary_card.dart';
 
 Widget _app(Widget child) {
   return MaterialApp(

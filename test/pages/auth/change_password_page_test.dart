@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/components/buttons/app_button.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/model/auth/auth_session.dart';
-import 'package:grr/model/user/user.dart';
-import 'package:grr/pages/auth/change_password_page.dart';
-import 'package:grr/router/app_router.dart';
-import 'package:grr/store/auth/auth_store.dart';
-import 'package:grr/theme/app_theme.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/components/buttons/app_button.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/model/auth/auth_session.dart';
+import 'package:aaa/model/user/user.dart';
+import 'package:aaa/pages/auth/change_password_page.dart';
+import 'package:aaa/router/app_router.dart';
+import 'package:aaa/store/auth/auth_store.dart';
+import 'package:aaa/theme/app_theme.dart';
+import 'package:aaa/utils/app_exception.dart';
 import 'package:provider/provider.dart';
 
 import '../../helpers/auth_fakes.dart';

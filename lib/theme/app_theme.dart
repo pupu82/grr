@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../generated/assets/fonts.gen.dart';
 
-/// Raw color values for the Gauge R&R design system.
+/// Raw color values for the Attribute Agreement Analysis design system.
 ///
 /// Widgets should use [AppPalette] tokens or [Theme] colors instead of
 /// referencing these constants directly, so light and dark surfaces stay

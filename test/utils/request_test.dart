@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/utils/app_config.dart';
-import 'package:grr/utils/app_exception.dart';
-import 'package:grr/utils/error_message.dart';
-import 'package:grr/utils/request.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/utils/app_config.dart';
+import 'package:aaa/utils/app_exception.dart';
+import 'package:aaa/utils/error_message.dart';
+import 'package:aaa/utils/request.dart';
 
 import '../helpers/stub_http_adapter.dart';
 

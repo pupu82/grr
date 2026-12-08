@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/store/locale/locale_store.dart';
+import 'package:aaa/store/locale/locale_store.dart';
 
 import '../../helpers/locale_fakes.dart';
 

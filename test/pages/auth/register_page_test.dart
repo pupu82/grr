@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/components/common/language_dropdown.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/pages/auth/register_page.dart';
-import 'package:grr/store/auth/auth_store.dart';
-import 'package:grr/theme/app_theme.dart';
+import 'package:aaa/components/common/language_dropdown.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/pages/auth/register_page.dart';
+import 'package:aaa/store/auth/auth_store.dart';
+import 'package:aaa/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
 import '../../helpers/auth_fakes.dart';

@@ -1,7 +1,7 @@
 # AGENTS.md
-Gauge R&R Flutter Client
+Attribute Agreement Analysis Flutter Client
 
-Flutter client for the Gauge R&R application. It communicates with the Laravel REST API. Laravel is the single source of truth for authentication, authorization, business rules, data integrity and Attribute Agreement Analysis (AAA).
+Flutter client for the Attribute Agreement Analysis application. It communicates with the Laravel REST API. Laravel is the single source of truth for authentication, authorization, business rules, data integrity and Attribute Agreement Analysis (AAA).
 
 ## 1. Source Of Truth
 This `AGENTS.md` is the source of truth for Flutter implementation rules.
@@ -146,7 +146,7 @@ Choose the widget family per interaction type and apply it everywhere. Do not us
 | Confirmation and alert dialogs, action sheets | Cupertino |
 | Pickers (date, time, single selection) | Cupertino |
 | Filter panels | Material modal bottom sheet; keep active filter count visible in the page trigger. |
-| Inspection answer (`good` or `defect`) | Cupertino sliding segmented control, or a radio group. Exactly one answer is selected; never checkboxes. |
+| Inspection answer (`good` or `defect`) | Two large Cupertino buttons side by side (icon + label), each with color-coded background, prominent icon, and tap target 72px+ high. Exactly one answer is selected; never checkboxes. |
 
 - Do not rely on platform-adaptive behavior (`.adaptive` constructors, `Platform` checks) to choose the family. Choose it explicitly. A new interaction type that is not in the table is added to the table in the same change.
 - Keep the visual style restrained and consistent. Do not add decorative blur, translucency or glass effects unless asked.
@@ -197,7 +197,7 @@ Roles (`admin`, `manager`, `inspector`):
 - Laravel Policies are the only authority. Hiding or disabling a button is usability, not authorization. Handle `401` and `403` correctly.
 - The manager UI offers no data-modifying actions. The inspector UI never shows other users' results.
 
-## 11. Gauge R&R Rules
+## 11. Attribute Agreement Analysis Rules
 Never calculate `miss_rate`, `false_alarm_rate` or `effectiveness` in Flutter. Laravel owns the formulas, thresholds, evaluation and judgement. Do not infer a judgement from displayed percentages, and do not invent thresholds.
 The thesis labels `miss_rate` as "P false" and `false_alarm_rate` as "P mis". These are display labels only and never replace backend identifiers.
 

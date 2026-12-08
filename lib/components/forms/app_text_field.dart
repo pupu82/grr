@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 
-/// Business-agnostic text input that follows the Gauge R&R design system.
+/// Business-agnostic text input that follows the Attribute Agreement Analysis design system.
 ///
 /// Validation state is supplied by the caller through [errorText]; the widget
 /// itself never performs business validation.

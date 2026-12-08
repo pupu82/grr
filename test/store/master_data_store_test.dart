@@ -1,15 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/master_data_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/master_data/master_data_requests.dart';
-import 'package:grr/model/master_data/part_type.dart';
-import 'package:grr/model/master_data/plant.dart';
-import 'package:grr/model/master_data/sample.dart';
-import 'package:grr/model/master_data/sample_key_history.dart';
-import 'package:grr/model/master_data/team.dart';
-import 'package:grr/model/pagination.dart';
-import 'package:grr/store/master_data/master_data_store.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/api/master_data_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/master_data/line.dart';
+import 'package:aaa/model/master_data/master_data_requests.dart';
+import 'package:aaa/model/master_data/part_type.dart';
+import 'package:aaa/model/master_data/plant.dart';
+import 'package:aaa/model/master_data/sample.dart';
+import 'package:aaa/model/master_data/sample_key_history.dart';
+import 'package:aaa/model/master_data/team.dart';
+import 'package:aaa/model/pagination.dart';
+import 'package:aaa/store/master_data/master_data_store.dart';
+import 'package:aaa/utils/app_exception.dart';
 
 import '../helpers/master_data_fakes.dart';
 
@@ -18,6 +19,10 @@ FakeMasterDataApi _api() {
     plants: const [
       Plant(id: 1, code: 'PLT-01', name: 'Cikarang'),
       Plant(id: 2, code: 'PLT-02', name: 'Karawang'),
+    ],
+    lines: const [
+      Line(id: 1, plantId: 1, code: 'LN-01', name: 'Assembly 1'),
+      Line(id: 2, plantId: 2, code: 'LN-02', name: 'Assembly 2'),
     ],
     partTypes: const [],
     teams: const [
@@ -34,6 +39,7 @@ FakeMasterDataApi _api() {
 class _FilterRecordingApi extends FakeMasterDataApi {
   _FilterRecordingApi({
     super.plants,
+    super.lines,
     super.partTypes,
     super.teams,
     super.samples,
@@ -41,6 +47,7 @@ class _FilterRecordingApi extends FakeMasterDataApi {
   });
 
   final List<MasterDataListFilters> plantRequests = <MasterDataListFilters>[];
+  final List<MasterDataListFilters> lineRequests = <MasterDataListFilters>[];
   final List<MasterDataListFilters> partTypeRequests =
       <MasterDataListFilters>[];
   final List<MasterDataListFilters> teamRequests = <MasterDataListFilters>[];
@@ -55,6 +62,20 @@ class _FilterRecordingApi extends FakeMasterDataApi {
       search: _first(filters.search),
       code: _first(filters.code),
       isActive: _first(filters.isActive),
+      page: filters.page,
+    );
+  }
+
+  @override
+  Future<PagedList<Line>> listLinesWithFilters(
+    MasterDataListFilters filters,
+  ) async {
+    lineRequests.add(filters);
+    return listLines(
+      search: _first(filters.search),
+      code: _first(filters.code),
+      isActive: _first(filters.isActive),
+      plantIds: filters.plantIds,
       page: filters.page,
     );
   }
@@ -136,6 +157,91 @@ void main() {
     expect(store.teams, hasLength(2));
     expect(api.plantSearches, isNotEmpty);
     expect(api.teamSearches, isNotEmpty);
+  });
+
+  test('loads plants before lines when switching sections', () async {
+    final api = _api();
+    final store = MasterDataStore(api: api);
+
+    await store.selectSection(MasterDataSection.lines);
+
+    expect(store.section, MasterDataSection.lines);
+    expect(store.lines, hasLength(2));
+    expect(api.plantSearches, isNotEmpty);
+    expect(api.lineSearches, isNotEmpty);
+  });
+
+  test('forwards line code, active and plant filters', () async {
+    final api = _FilterRecordingApi(
+      plants: const [
+        Plant(id: 1, code: 'PLT-01', name: 'Cikarang'),
+        Plant(id: 2, code: 'PLT-02', name: 'Karawang'),
+      ],
+      lines: const [
+        Line(id: 1, plantId: 1, code: 'LN-01', name: 'Assembly 1'),
+        Line(id: 2, plantId: 2, code: 'LN-02', name: 'Assembly 2'),
+        Line(
+          id: 3,
+          plantId: 1,
+          code: 'LN-03',
+          name: 'Assembly 3',
+          isActive: false,
+        ),
+      ],
+    );
+    final store = MasterDataStore(api: api);
+
+    await store.setLineCodeFilters(const <String>['LN-03']);
+    await store.toggleLineIsActiveFilter(false);
+    await store.toggleLinePlantFilter(1);
+
+    expect(store.lineCodeFilters, <String>['LN-03']);
+    expect(store.lineCodeFilter, 'LN-03');
+    expect(store.lineIsActiveFilters, <bool>[false]);
+    expect(store.linePlantFilterIds, <int>{1});
+    expect(api.lineRequests.last.code, <String>['LN-03']);
+    expect(api.lineRequests.last.isActive, <bool>[false]);
+    expect(api.lineRequests.last.plantIds, <int>[1]);
+    expect(store.lines.map((line) => line.code), <String>['LN-03']);
+
+    await store.toggleLinePlantFilter(1);
+    expect(store.linePlantFilterIds, isEmpty);
+    expect(api.lineRequests.last.plantIds, isNull);
+  });
+
+  test('creates and updates a line and reloads the list', () async {
+    final api = _api();
+    final store = MasterDataStore(api: api);
+    await store.ensureSectionLoaded(MasterDataSection.lines);
+    expect(store.lines, hasLength(2));
+
+    final created = await store.createLine(
+      LineRequest.create(plantId: 1, code: 'LN-03', name: 'Assembly 3'),
+    );
+
+    expect(created.code, 'LN-03');
+    expect(store.lines, hasLength(3));
+
+    final updated = await store.updateLine(
+      created.id,
+      LineRequest.update(name: 'Assembly 3B', isActive: false),
+    );
+
+    expect(updated.name, 'Assembly 3B');
+    expect(
+      store.lines.firstWhere((line) => line.id == created.id).isActive,
+      isFalse,
+    );
+  });
+
+  test('deletes a line and reloads the list', () async {
+    final api = _api();
+    final store = MasterDataStore(api: api);
+    await store.ensureSectionLoaded(MasterDataSection.lines);
+
+    await store.deleteLine(1);
+
+    expect(store.lines.map((line) => line.id), <int>[2]);
   });
 
   test('loads every page for a dependent picker', () async {
@@ -536,6 +642,9 @@ void main() {
     expect(store.plantCodeFilter, isNull);
     expect(store.plantCodeFilters, isEmpty);
     expect(store.plantIsActiveFilters, isEmpty);
+    expect(store.lineCodeFilters, isEmpty);
+    expect(store.lineIsActiveFilters, isEmpty);
+    expect(store.linePlantFilterIds, isEmpty);
     expect(store.sampleCodeFilters, isEmpty);
     expect(store.sampleAnswerKeyFilter, isNull);
     expect(store.sampleAnswerKeyFilters, isEmpty);

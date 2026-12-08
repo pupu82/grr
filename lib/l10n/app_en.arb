@@ -1,14 +1,14 @@
 {
   "@@locale": "en",
-  "appTitle": "Gauge R&R",
-  "brandSubtitle": "Attribute Gauge R&R inspection system",
+  "appTitle": "Attribute Agreement Analysis",
+  "brandSubtitle": "Attribute Agreement Analysis inspection system",
   "actionRetry": "Try again",
   "actionOk": "Got it",
   "loginTitle": "Sign in",
   "loginSubtitle": "Use your employee code and password.",
-  "employeeCodeLabel": "Employee code",
-  "employeeCodePlaceholder": "Example: EMP-0001",
-  "employeeCodeRequired": "Employee code is required.",
+  "employeeCodeLabel": "TT ID",
+  "employeeCodePlaceholder": "Example: TT12345678",
+  "employeeCodeRequired": "TT ID is required.",
   "passwordLabel": "Password",
   "passwordPlaceholder": "Enter your password",
   "passwordRequired": "Password is required.",
@@ -112,7 +112,7 @@
   "errorSessionStorageFailed": "The session could not be saved on this device. Please try again.",
   "errorSessionClearFailed": "The local session could not be fully cleared. Close the app and sign in again.",
   "errorUnauthenticated": "Your session has ended. Please sign in again.",
-  "errorInvalidCredentials": "Employee code or password is incorrect.",
+  "errorInvalidCredentials": "TT ID or password is incorrect.",
   "errorAccountPending": "Your account is still waiting for administrator approval.",
   "errorAccountInactive": "Your account is inactive. Contact your administrator.",
   "errorPasswordChangeRequired": "You must change your password before continuing.",
@@ -128,12 +128,12 @@
   },
   "errorHttpError": "An unexpected error occurred. Please try again.",
   "companyName": "PT TKG TAEKWANG INDONESIA",
-  "digitalGrrSystem": "Digital Gauge R&R System",
+  "digitalAaaSystem": "Digital AAA System",
   "qualityControlPlatform": "QUALITY CONTROL PLATFORM",
   "heroTitle": "Measurement you can trust.",
   "heroSubtitle": "Consistent, accurate, and audit-ready measurement system evaluation.",
   "welcomeTitle": "Welcome",
-  "welcomeSubtitle": "Sign in using your company account.",
+  "welcomeSubtitle": "Sign in using your TT ID.",
   "rememberMe": "Remember me",
   "forgotPassword": "Forgot password?",
   "forgotPasswordMessage": "Please contact your company's system administrator to reset your account password.",
@@ -255,8 +255,9 @@
   "sidebarGeneral": "General",
   "masterDataEyebrow": "MASTER DATA",
   "masterDataTitle": "Master data",
-  "masterDataSubtitle": "Manage plants, part types, teams and inspection samples.",
+  "masterDataSubtitle": "Manage plants, lines, part types, teams and inspection samples.",
   "masterDataPlants": "Plants",
+  "masterDataLines": "Lines",
   "masterDataPartTypes": "Part types",
   "masterDataTeams": "Teams",
   "masterDataSamples": "Samples",
@@ -268,6 +269,8 @@
   "masterDataEditPartType": "Edit part type",
   "masterDataEditTeam": "Edit team",
   "masterDataEditSample": "Edit sample",
+  "masterDataAddLine": "Add line",
+  "masterDataEditLine": "Edit line",
   "masterDataMoreActions": "More actions",
   "masterDataEditAction": "Edit",
   "masterDataHistoryAction": "Answer key history",
@@ -301,6 +304,7 @@
   },
   "masterDataClearFilter": "Clear filter",
   "masterDataPlantCodeFilterHint": "Plant code",
+  "masterDataLineCodeFilterHint": "Line code",
   "masterDataPartTypeNameFilterHint": "Part type name",
   "masterDataTeamNameFilterHint": "Team name",
   "masterDataSampleCodeFilterHint": "Sample code",
@@ -337,6 +341,7 @@
   "masterDataEmptyPartTypes": "Add a part type to group samples.",
   "masterDataEmptyTeams": "Add a team and link it to a plant.",
   "masterDataEmptySamples": "Add a sample together with its answer key.",
+  "masterDataEmptyLines": "Add a production line and link it to a plant.",
   "masterDataSearchHint": "Search master data",
   "masterDataRecordCount": "{count} records",
   "@masterDataRecordCount": {
@@ -573,6 +578,14 @@
       }
     }
   },
+  "usersLineValue": "Line: {line}",
+  "@usersLineValue": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
   "usersCreated": "User created.",
   "usersReactivateTitle": "Reactivate user",
   "usersReactivateMessage": "Pick a team for \"{name}\" because this account has no team.",
@@ -613,6 +626,10 @@
     }
   },
   "sessionsSampleOrderHint": "Inspection order follows the order in which samples are selected.",
+  "sessionsSampleSearchLabel": "Sample Search",
+  "sessionsSampleSearchHint": "Enter sample code",
+  "sessionsInspectorSearchLabel": "Search inspectors",
+  "sessionsInspectorSearchHint": "Enter name or TT ID",
   "sessionsPrimaryPartTypeBadge": "Primary",
   "sessionsParticipantsLabel": "{count} active inspectors in team",
   "@sessionsParticipantsLabel": {
@@ -816,6 +833,7 @@
   "usersImportIssueResetPasswordInvalid": "The reset password value is invalid.",
   "usersImportIssueTeamNotFound": "Team not found.",
   "usersImportIssueTeamNameAmbiguous": "The team name is not unique.",
+  "usersImportIssueLineNotFound": "The production line is not found.",
   "usersImportIssueDuplicateInFile": "Duplicate employee code in the file.",
   "usersImportIssueEmployeeCodeDeleted": "This employee code cannot be reused.",
   "reportExportAction": "Export evaluation",

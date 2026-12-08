@@ -10,10 +10,10 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
-  String get appTitle => 'Gauge R&R';
+  String get appTitle => 'Attribute Agreement Analysis';
 
   @override
-  String get brandSubtitle => 'Sistem inspeksi attribute Gauge R&R';
+  String get brandSubtitle => 'Sistem inspeksi Attribute Agreement Analysis';
 
   @override
   String get actionRetry => 'Coba lagi';
@@ -28,13 +28,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get loginSubtitle => 'Gunakan kode karyawan dan kata sandi Anda.';
 
   @override
-  String get employeeCodeLabel => 'Kode karyawan';
+  String get employeeCodeLabel => 'TT ID';
 
   @override
-  String get employeeCodePlaceholder => 'Contoh: EMP-0001';
+  String get employeeCodePlaceholder => 'Contoh: TT12345678';
 
   @override
-  String get employeeCodeRequired => 'Kode karyawan wajib diisi.';
+  String get employeeCodeRequired => 'TT ID wajib diisi.';
 
   @override
   String get passwordLabel => 'Kata sandi';
@@ -368,8 +368,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Sesi Anda telah berakhir. Silakan masuk kembali.';
 
   @override
-  String get errorInvalidCredentials =>
-      'Kode karyawan atau kata sandi tidak sesuai.';
+  String get errorInvalidCredentials => 'TT ID atau kata sandi tidak sesuai.';
 
   @override
   String get errorAccountPending =>
@@ -403,7 +402,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get companyName => 'PT TKG TAEKWANG INDONESIA';
 
   @override
-  String get digitalGrrSystem => 'Digital Gauge R&R System';
+  String get digitalAaaSystem => 'Digital AAA System';
 
   @override
   String get qualityControlPlatform => 'QUALITY CONTROL PLATFORM';
@@ -419,7 +418,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get welcomeTitle => 'Selamat datang';
 
   @override
-  String get welcomeSubtitle => 'Masuk menggunakan akun perusahaan Anda.';
+  String get welcomeSubtitle => 'Masuk menggunakan TT ID Anda.';
 
   @override
   String get rememberMe => 'Ingat saya';
@@ -743,10 +742,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get masterDataSubtitle =>
-      'Kelola plant, tipe part, tim, dan sampel inspeksi.';
+      'Kelola plant, lini produksi, tipe part, tim, dan sampel inspeksi.';
 
   @override
   String get masterDataPlants => 'Plant';
+
+  @override
+  String get masterDataLines => 'Lini produksi';
 
   @override
   String get masterDataPartTypes => 'Tipe Part';
@@ -780,6 +782,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get masterDataEditSample => 'Ubah sampel';
+
+  @override
+  String get masterDataAddLine => 'Tambah lini produksi';
+
+  @override
+  String get masterDataEditLine => 'Ubah lini produksi';
 
   @override
   String get masterDataMoreActions => 'Tindakan lainnya';
@@ -863,6 +871,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get masterDataPlantCodeFilterHint => 'Kode plant';
 
   @override
+  String get masterDataLineCodeFilterHint => 'Kode lini produksi';
+
+  @override
   String get masterDataPartTypeNameFilterHint => 'Nama tipe part';
 
   @override
@@ -937,6 +948,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get masterDataEmptySamples =>
       'Tambahkan sampel beserta kunci jawabannya.';
+
+  @override
+  String get masterDataEmptyLines =>
+      'Tambahkan lini produksi dan hubungkan dengan plant.';
 
   @override
   String get masterDataSearchHint => 'Cari data master';
@@ -1342,6 +1357,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String usersLineValue(String line) {
+    return 'Lini: $line';
+  }
+
+  @override
   String get usersCreated => 'Pengguna dibuat.';
 
   @override
@@ -1415,6 +1435,18 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get sessionsSampleOrderHint =>
       'Urutan inspeksi mengikuti urutan pemilihan sampel.';
+
+  @override
+  String get sessionsSampleSearchLabel => 'Cari sampel';
+
+  @override
+  String get sessionsSampleSearchHint => 'Masukkan kode sampel';
+
+  @override
+  String get sessionsInspectorSearchLabel => 'Cari inspektur';
+
+  @override
+  String get sessionsInspectorSearchHint => 'Masukkan nama atau TT ID';
 
   @override
   String get sessionsPrimaryPartTypeBadge => 'Utama';
@@ -1792,6 +1824,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get usersImportIssueTeamNameAmbiguous => 'Nama tim tidak unik.';
+
+  @override
+  String get usersImportIssueLineNotFound => 'Lini produksi tidak ditemukan.';
 
   @override
   String get usersImportIssueDuplicateInFile =>

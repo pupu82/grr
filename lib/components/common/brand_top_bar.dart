@@ -60,7 +60,7 @@ class BrandTopBar extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.digitalGrrSystem,
+                  l10n.digitalAaaSystem,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/model/session/session_requests.dart';
+import 'package:aaa/model/session/session_requests.dart';
 
 void main() {
   group('UpdateSessionRequest.toJson', () {

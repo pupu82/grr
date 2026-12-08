@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/user_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/user/user.dart';
-import 'package:grr/store/users/users_store.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/api/user_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/user/user.dart';
+import 'package:aaa/store/users/users_store.dart';
+import 'package:aaa/utils/app_exception.dart';
 
 import '../../helpers/stub_http_adapter.dart';
 

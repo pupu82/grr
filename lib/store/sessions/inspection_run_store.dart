@@ -46,6 +46,8 @@ class InspectionRunStore extends ChangeNotifier {
   SubmitResultRequest? _pendingSubmission;
   String? _sessionId;
   int _requestId = 0;
+  DateTime? _sampleStartedAt;
+  int? _timerSampleId;
 
   InspectionRunStatus get status => _status;
 
@@ -73,6 +75,35 @@ class InspectionRunStore extends ChangeNotifier {
   /// The session time limit, when the backend reported one.
   int? get responseTimeLimitMs => _progress?.session?.responseTimeLimitMs;
 
+  /// Elapsed milliseconds since the current sample started answering, computed
+  /// live. Zero when no sample is being timed.
+  int get elapsedMs {
+    if (_sampleStartedAt == null) {
+      return 0;
+    }
+    return DateTime.now().difference(_sampleStartedAt!).inMilliseconds;
+  }
+
+  /// The sample id the running timer belongs to, or `null`.
+  int? get timerSampleId => _timerSampleId;
+
+  /// Begins (or continues) timing for [sampleId]. The stopwatch is reset only
+  /// when the sample changes; re-entering the same sample keeps it running so
+  /// navigating away and back does not reset the time.
+  void startSampleTimer(int sampleId) {
+    if (_timerSampleId == sampleId && _sampleStartedAt != null) {
+      return;
+    }
+    _timerSampleId = sampleId;
+    _sampleStartedAt = DateTime.now();
+  }
+
+  /// Stops the running sample timer.
+  void stopSampleTimer() {
+    _sampleStartedAt = null;
+    _timerSampleId = null;
+  }
+
   /// Starts the run. Repeating it is harmless on the backend.
   Future<void> startRun(String sessionId) => _load(sessionId, start: true);
 
@@ -82,6 +113,9 @@ class InspectionRunStore extends ChangeNotifier {
 
   Future<void> _load(String sessionId, {required bool start}) async {
     final requestId = ++_requestId;
+    if (_sessionId != sessionId) {
+      stopSampleTimer();
+    }
     _sessionId = sessionId;
     _status = InspectionRunStatus.loading;
     _progress = null;
@@ -164,9 +198,12 @@ class InspectionRunStore extends ChangeNotifier {
     _currentSample = progress.currentSample;
     _loadError = null;
     _submitError = null;
-    _status = _currentSample == null
-        ? InspectionRunStatus.finished
-        : InspectionRunStatus.ready;
+    if (_currentSample == null) {
+      stopSampleTimer();
+      _status = InspectionRunStatus.finished;
+    } else {
+      _status = InspectionRunStatus.ready;
+    }
   }
 
   /// Resets the store when the screen is left or the user changes.
@@ -178,6 +215,8 @@ class InspectionRunStore extends ChangeNotifier {
     _loadError = null;
     _submitError = null;
     _pendingSubmission = null;
+    _sampleStartedAt = null;
+    _timerSampleId = null;
     _status = InspectionRunStatus.idle;
     notifyListeners();
   }

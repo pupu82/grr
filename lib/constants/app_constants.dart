@@ -1,7 +1,7 @@
 /// Application-wide constant values that are shared across features.
 abstract final class AppConstants {
   /// Human readable application name.
-  static const String appName = 'Gauge R&R';
+  static const String appName = 'Attribute Agreement Analysis';
 
   /// `--dart-define` key used to override the API base URL per environment.
   static const String apiBaseUrlDefine = 'API_BASE_URL';
@@ -14,13 +14,13 @@ abstract final class AppConstants {
   static const String defaultApiBaseUrl = 'http://10.0.2.2:8000/api/v1';
 
   /// Key used to persist the authenticated session in secure storage.
-  static const String sessionStorageKey = 'grr.auth.session';
+  static const String sessionStorageKey = 'aaa.auth.session';
 
   /// Key used to persist the user's language preference in secure storage.
-  static const String localeStorageKey = 'grr.app.locale';
+  static const String localeStorageKey = 'aaa.app.locale';
 
   /// Key used to persist the user's theme preference in secure storage.
-  static const String themeStorageKey = 'grr.app.theme';
+  static const String themeStorageKey = 'aaa.app.theme';
 
   /// Language code used when the user has not chosen a language yet.
   static const String defaultLanguageCode = 'id';
@@ -149,6 +149,12 @@ abstract final class ApiEndpoints {
 
   /// One plant, addressed by its integer identifier.
   static String plant(int id) => '/plants/$id';
+
+  /// Production line master data collection. Read: Admin/Manager. Write: Admin.
+  static const String lines = '/lines';
+
+  /// One production line, addressed by its integer identifier.
+  static String line(int id) => '/lines/$id';
 
   /// Part type master data collection. Read: Admin/Manager. Write: Admin.
   static const String partTypes = '/part-types';

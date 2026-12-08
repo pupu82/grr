@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/report/session_results.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/report/session_results.dart';
 
 Map<String, dynamic> _response({
   String outcome = 'answered',

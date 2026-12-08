@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/auth/auth_session.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/auth/auth_session.dart';
 
 Map<String, dynamic> _userJson({String role = 'inspector'}) {
   return <String, dynamic>{

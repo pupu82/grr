@@ -118,6 +118,7 @@ enum UserImportIssueCode {
   resetPasswordInvalid('reset_password_invalid'),
   teamNotFound('team_not_found'),
   teamNameAmbiguous('team_name_ambiguous'),
+  lineNotFound('line_not_found'),
   duplicateInFile('duplicate_in_file'),
   employeeCodeDeleted('employee_code_deleted');
 
@@ -202,6 +203,8 @@ class UserImportPreviewRow {
     required this.issues,
     this.teamName,
     this.teamId,
+    this.lineCode,
+    this.lineId,
     this.userId,
   });
 
@@ -215,6 +218,8 @@ class UserImportPreviewRow {
       issues: _parseIssueCodes(json['issues']),
       teamName: readString(json, 'team_name'),
       teamId: readInt(json, 'team_id'),
+      lineCode: readString(json, 'line_code'),
+      lineId: readInt(json, 'line_id'),
       userId: readString(json, 'user_id'),
     );
   }
@@ -235,6 +240,12 @@ class UserImportPreviewRow {
   /// Internal team key, present only when a team was matched.
   final int? teamId;
 
+  /// Line code from the spreadsheet, present when the row supplies one.
+  final String? lineCode;
+
+  /// Internal line key, present only when a line was matched.
+  final int? lineId;
+
   /// Public user id when an existing account was matched.
   final String? userId;
 
@@ -249,6 +260,8 @@ class UserImportPreviewRow {
     putIfNotNull(json, 'action', action?.apiValue);
     putIfNotNull(json, 'team_name', teamName);
     putIfNotNull(json, 'team_id', teamId);
+    putIfNotNull(json, 'line_code', lineCode);
+    putIfNotNull(json, 'line_id', lineId);
     putIfNotNull(json, 'user_id', userId);
     return json;
   }
@@ -264,6 +277,8 @@ class UserImportPreviewRow {
         other.action == action &&
         listEquals(other.issues, issues) &&
         other.teamId == teamId &&
+        other.lineCode == lineCode &&
+        other.lineId == lineId &&
         other.userId == userId;
   }
 
@@ -277,6 +292,8 @@ class UserImportPreviewRow {
     action,
     Object.hashAll(issues),
     teamId,
+    lineCode,
+    lineId,
     userId,
   );
 }

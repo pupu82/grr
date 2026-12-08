@@ -1,8 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/pages/dashboard/agreement_comparison_chart.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/pages/dashboard/agreement_comparison_chart.dart';
 
 Widget _app(Widget child) {
   return MaterialApp(

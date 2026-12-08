@@ -117,7 +117,7 @@ class ReportExport {
   /// `null` when the backend returns an unknown status.
   final ReportExportStatus? status;
 
-  /// Server-generated name, for example `grr-evaluation-ses-2026-0001.csv`.
+  /// Server-generated name, for example `aaa-evaluation-ses-2026-0001.csv`.
   final String fileName;
 
   /// Present only on `completed` exports, but parsed whatever the backend sends.

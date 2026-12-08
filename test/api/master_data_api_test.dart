@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/master_data_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/master_data/master_data_requests.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/api/master_data_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/master_data/master_data_requests.dart';
+import 'package:aaa/utils/app_exception.dart';
 
 import '../helpers/stub_http_adapter.dart';
 
@@ -19,6 +19,23 @@ Map<String, dynamic> _plantJson({int id = 1, String code = 'PLT-01'}) {
     'code': code,
     'name': 'Cikarang',
     'is_active': true,
+    'created_at': '2026-11-12T08:00:00+00:00',
+  };
+}
+
+Map<String, dynamic> _lineJson({
+  int id = 8,
+  int plantId = 1,
+  String code = 'LN-01',
+  bool isActive = true,
+}) {
+  return <String, dynamic>{
+    'id': id,
+    'plant_id': plantId,
+    'code': code,
+    'name': 'Assembly 1',
+    'is_active': isActive,
+    'plant': _plantJson(id: plantId),
     'created_at': '2026-11-12T08:00:00+00:00',
   };
 }
@@ -139,6 +156,124 @@ void main() {
 
       expect(captured.method, 'DELETE');
       expect(captured.uri.path, '/api/v1/plants/1');
+    });
+  });
+
+  group('MasterDataApi lines', () {
+    test('lists lines with the plant and code filters', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{
+          'data': <dynamic>[_lineJson(plantId: 2, code: 'LN-02')],
+        });
+      });
+
+      final lines = await api.listLines(
+        search: 'assembly',
+        code: 'LN-02',
+        plantIds: const <int>[2],
+      );
+
+      expect(captured.uri.path, '/api/v1/lines');
+      expect(captured.queryParameters, <String, dynamic>{
+        'search': 'assembly',
+        'code': 'LN-02',
+        'plant_id': 2,
+      });
+      expect(lines.items.single.plantId, 2);
+      expect(lines.items.single.plant?.code, 'PLT-01');
+    });
+
+    test('sends the active filter as a contract value', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{
+          'data': <dynamic>[_lineJson(isActive: false)],
+        });
+      });
+
+      final lines = await api.listLines(isActive: false);
+
+      expect(captured.queryParameters, <String, dynamic>{'is_active': 0});
+      expect(lines.items.single.isActive, isFalse);
+    });
+
+    test('creates a line with the contract fields', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{
+          'data': _lineJson(),
+        }, statusCode: 201);
+      });
+
+      final line = await api.createLine(
+        LineRequest.create(plantId: 2, code: 'LN-01', name: 'Assembly 1'),
+      );
+
+      expect(captured.method, 'POST');
+      expect(captured.uri.path, '/api/v1/lines');
+      expect(captured.data, <String, dynamic>{
+        'plant_id': 2,
+        'code': 'LN-01',
+        'name': 'Assembly 1',
+      });
+      expect(line.id, 8);
+    });
+
+    test('patches only the supplied line fields', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': _lineJson()});
+      });
+
+      await api.updateLine(8, LineRequest.update(isActive: false));
+
+      expect(captured.method, 'PATCH');
+      expect(captured.uri.path, '/api/v1/lines/8');
+      expect(captured.data, <String, dynamic>{'is_active': false});
+    });
+
+    test('deletes a line and accepts an empty 204 body', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return ResponseBody.fromString('', 204);
+      });
+
+      await api.deleteLine(8);
+
+      expect(captured.method, 'DELETE');
+      expect(captured.uri.path, '/api/v1/lines/8');
+    });
+
+    test('encodes several line codes, active states and plant ids', () async {
+      late RequestOptions captured;
+      final api = _api((options) async {
+        captured = options;
+        return jsonResponse(<String, dynamic>{'data': <dynamic>[]});
+      });
+
+      await api.listLinesWithFilters(
+        const MasterDataListFilters(
+          code: <String>['LN-01', 'LN-02'],
+          isActive: <bool>[true, false],
+          plantIds: <int>[1, 2],
+        ),
+      );
+
+      expect(captured.uri.queryParametersAll['code[]'], <String>[
+        'LN-01',
+        'LN-02',
+      ]);
+      expect(captured.uri.queryParametersAll['is_active[]'], <String>[
+        '1',
+        '0',
+      ]);
+      expect(captured.uri.queryParametersAll['plant_id[]'], <String>['1', '2']);
     });
   });
 

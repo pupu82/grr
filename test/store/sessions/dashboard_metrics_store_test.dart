@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/session_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/store/sessions/dashboard_metrics_store.dart';
+import 'package:aaa/api/session_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/store/sessions/dashboard_metrics_store.dart';
 
 import '../../helpers/stub_http_adapter.dart';
 

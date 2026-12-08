@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:grr/api/auth_api.dart';
-import 'package:grr/model/auth/auth_session.dart';
-import 'package:grr/model/auth/change_password_request.dart';
-import 'package:grr/model/auth/login_request.dart';
-import 'package:grr/model/auth/register_request.dart';
-import 'package:grr/model/user/user.dart';
-import 'package:grr/utils/app_exception.dart';
-import 'package:grr/utils/storage.dart';
+import 'package:aaa/api/auth_api.dart';
+import 'package:aaa/model/auth/auth_session.dart';
+import 'package:aaa/model/auth/change_password_request.dart';
+import 'package:aaa/model/auth/login_request.dart';
+import 'package:aaa/model/auth/register_request.dart';
+import 'package:aaa/model/user/user.dart';
+import 'package:aaa/utils/app_exception.dart';
+import 'package:aaa/utils/storage.dart';
 
 /// In-memory [SessionStorage] used by unit tests.
 class InMemorySessionStorage implements SessionStorage {

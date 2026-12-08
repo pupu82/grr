@@ -2,14 +2,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart' show CupertinoDatePicker;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/activity_log_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/model/activity_log/activity_log_entry.dart';
-import 'package:grr/model/pagination.dart';
-import 'package:grr/pages/activity_log/activity_log_page.dart';
-import 'package:grr/store/activity_log/activity_logs_store.dart';
-import 'package:grr/theme/app_theme.dart';
+import 'package:aaa/api/activity_log_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/model/activity_log/activity_log_entry.dart';
+import 'package:aaa/model/pagination.dart';
+import 'package:aaa/pages/activity_log/activity_log_page.dart';
+import 'package:aaa/store/activity_log/activity_logs_store.dart';
+import 'package:aaa/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
 Widget _app(ActivityLogsStore store) {

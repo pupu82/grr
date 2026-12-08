@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/store/locale/locale_store.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/store/locale/locale_store.dart';
 
 import '../helpers/locale_fakes.dart';
 
@@ -107,7 +107,7 @@ Map<String, String> _values(AppLocalizations l10n) {
     'errorSessionStorageFailed': l10n.errorSessionStorageFailed,
     'errorSessionClearFailed': l10n.errorSessionClearFailed,
     'companyName': l10n.companyName,
-    'digitalGrrSystem': l10n.digitalGrrSystem,
+    'digitalAaaSystem': l10n.digitalAaaSystem,
     'qualityControlPlatform': l10n.qualityControlPlatform,
     'heroTitle': l10n.heroTitle,
     'heroSubtitle': l10n.heroSubtitle,
@@ -127,6 +127,13 @@ Map<String, String> _values(AppLocalizations l10n) {
     'reportExportPollingStopped': l10n.reportExportPollingStopped,
     'masterDataLoadingHint': l10n.masterDataLoadingHint,
     'masterDataLoadingHistoryHint': l10n.masterDataLoadingHistoryHint,
+    'masterDataLines': l10n.masterDataLines,
+    'masterDataAddLine': l10n.masterDataAddLine,
+    'masterDataEditLine': l10n.masterDataEditLine,
+    'masterDataLineCodeFilterHint': l10n.masterDataLineCodeFilterHint,
+    'masterDataEmptyLines': l10n.masterDataEmptyLines,
+    'usersLineValue': l10n.usersLineValue('L1'),
+    'usersImportIssueLineNotFound': l10n.usersImportIssueLineNotFound,
     'usersLoadingHint': l10n.usersLoadingHint,
     'activityLogsSubtitle': l10n.activityLogsSubtitle,
   };

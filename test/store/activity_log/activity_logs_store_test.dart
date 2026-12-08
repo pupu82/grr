@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/activity_log_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/store/activity_log/activity_logs_store.dart';
+import 'package:aaa/api/activity_log_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/store/activity_log/activity_logs_store.dart';
 
 import '../../helpers/stub_http_adapter.dart';
 

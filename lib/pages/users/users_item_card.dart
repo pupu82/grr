@@ -102,6 +102,17 @@ class UserItemCard extends StatelessWidget {
                       color: palette.textSecondary,
                     ),
                   ),
+                  if (user.line != null) ...[
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      l10n.usersLineValue(user.line!.name),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,

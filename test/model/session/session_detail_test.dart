@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/session/session_detail.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/session/session_detail.dart';
 
 Map<String, dynamic> _payload() => <String, dynamic>{
   'id': 'uuid-session',

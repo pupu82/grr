@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../constants/app_constants.dart';
 import '../constants/app_enums.dart';
+import '../model/master_data/line.dart';
 import '../model/master_data/master_data_requests.dart';
 import '../model/master_data/part_type.dart';
 import '../model/master_data/plant.dart';
@@ -129,6 +130,69 @@ class MasterDataApi {
   }
 
   Future<void> deletePlant(int id) => _delete(ApiEndpoints.plant(id));
+
+  // Lines.
+
+  /// Lists one page of production lines. The server fixes the page size at 50.
+  ///
+  /// Contract revision 26 filters lines by `plant_id`, `search`, `code` and
+  /// `is_active`. Several plant ids become `plant_id[]=1&plant_id[]=2`; Laravel
+  /// ORs values inside one filter and ANDs different filters.
+  Future<PagedList<Line>> listLines({
+    String? search,
+    String? code,
+    bool? isActive,
+    List<int>? plantIds,
+    int page = 1,
+  }) {
+    return _listLines(
+      MasterDataListFilters(
+        search: _one(search),
+        code: _one(code),
+        isActive: _one(isActive),
+        plantIds: plantIds,
+        page: page,
+      ),
+    );
+  }
+
+  /// Lists one page of production lines using typed, multi-value filters.
+  Future<PagedList<Line>> listLinesWithFilters(MasterDataListFilters filters) {
+    if (!filters.hasArrays) {
+      return listLines(
+        search: _first(filters.search),
+        code: _first(filters.code),
+        isActive: _first(filters.isActive),
+        plantIds: filters.plantIds,
+        page: filters.page,
+      );
+    }
+    return _listLines(filters);
+  }
+
+  Future<PagedList<Line>> _listLines(MasterDataListFilters filters) {
+    return _getList(
+      ApiEndpoints.lines,
+      query: _query(
+        search: filters.search,
+        code: filters.code,
+        isActive: filters.isActive,
+        plantIds: filters.plantIds,
+        page: filters.page,
+      ),
+      parse: Line.fromJson,
+    );
+  }
+
+  Future<Line> createLine(LineRequest request) {
+    return _postSingle(ApiEndpoints.lines, request.toJson(), Line.fromJson);
+  }
+
+  Future<Line> updateLine(int id, LineRequest request) {
+    return _patchSingle(ApiEndpoints.line(id), request.toJson(), Line.fromJson);
+  }
+
+  Future<void> deleteLine(int id) => _delete(ApiEndpoints.line(id));
 
   // Part types.
 

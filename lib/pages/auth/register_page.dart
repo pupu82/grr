@@ -14,7 +14,7 @@ import '../../store/auth/auth_store.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/error_message.dart';
 
-/// Self-registration screen that follows the corporate Taekwang Gauge R&R visual identity.
+/// Self-registration screen that follows the corporate Taekwang Attribute Agreement Analysis visual identity.
 ///
 /// The payload never contains a role: the backend always creates a pending
 /// inspector account.

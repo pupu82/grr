@@ -17,7 +17,7 @@ enum AppButtonVariant {
   text,
 }
 
-/// Business-agnostic button that follows the Gauge R&R design system.
+/// Business-agnostic button that follows the Attribute Agreement Analysis design system.
 ///
 /// While [isLoading] is `true` the button is not tappable, which prevents
 /// accidental duplicate submissions.

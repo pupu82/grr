@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/model/report/report_export.dart';
+import 'package:aaa/model/report/report_export.dart';
 
 Map<String, dynamic> _json({
   Object? status = 'completed',
@@ -13,7 +13,7 @@ Map<String, dynamic> _json({
     'session_id': 'session-uuid',
     'format': format,
     'status': status,
-    'file_name': 'grr-evaluation-ses-2026-0001.csv',
+    'file_name': 'aaa-evaluation-ses-2026-0001.csv',
     'download_url': ?downloadUrl,
     'error': ?error,
     'created_at': '2026-11-23T07:30:00+00:00',
@@ -75,7 +75,7 @@ void main() {
       expect(export.sessionId, 'session-uuid');
       expect(export.format, ReportExportFormat.csv);
       expect(export.status, ReportExportStatus.completed);
-      expect(export.fileName, 'grr-evaluation-ses-2026-0001.csv');
+      expect(export.fileName, 'aaa-evaluation-ses-2026-0001.csv');
       expect(
         export.downloadUrl,
         'https://api.example.test/api/v1/exports/uuid/download',
@@ -157,7 +157,7 @@ void main() {
       expect(json['session_id'], 'session-uuid');
       expect(json['format'], 'csv');
       expect(json['status'], 'completed');
-      expect(json['file_name'], 'grr-evaluation-ses-2026-0001.csv');
+      expect(json['file_name'], 'aaa-evaluation-ses-2026-0001.csv');
       expect(json['download_url'], isA<String>());
       expect(json.containsKey('error'), isFalse);
       expect(ReportExport.fromJson(json).status, ReportExportStatus.completed);

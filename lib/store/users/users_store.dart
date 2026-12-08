@@ -35,6 +35,7 @@ class UsersStore extends ChangeNotifier {
 
   AccountStatus? _statusFilter;
   UserRole? _roleFilter;
+  String? _searchQuery;
 
   bool _isSaving = false;
   final Set<String> _busyUserIds = <String>{};
@@ -68,6 +69,8 @@ class UsersStore extends ChangeNotifier {
   AccountStatus? get statusFilter => _statusFilter;
 
   UserRole? get roleFilter => _roleFilter;
+
+  String? get searchQuery => _searchQuery;
 
   /// Whether a create or update request is in flight.
   bool get isSaving => _isSaving;
@@ -129,6 +132,16 @@ class UsersStore extends ChangeNotifier {
       return Future<void>.value();
     }
     _roleFilter = value;
+    return _load();
+  }
+
+  /// Applies a search query and returns to page 1.
+  Future<void> setSearchQuery(String? value) {
+    final trimmed = value?.trim();
+    if (_searchQuery == trimmed) {
+      return Future<void>.value();
+    }
+    _searchQuery = trimmed;
     return _load();
   }
 
@@ -244,6 +257,7 @@ class UsersStore extends ChangeNotifier {
     _isLoadingMore = false;
     _statusFilter = null;
     _roleFilter = null;
+    _searchQuery = null;
     _isSaving = false;
     _busyUserIds.clear();
     _activeInspectors = const <User>[];

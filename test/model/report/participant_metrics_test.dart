@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/model/report/participant_metrics.dart';
+import 'package:aaa/model/report/participant_metrics.dart';
 
 void main() {
   group('ParticipantMetrics.fromJson', () {

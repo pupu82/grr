@@ -16,6 +16,7 @@ import '../../components/dashboard/dashboard_status_chip.dart';
 import '../../components/forms/app_text_field.dart';
 import '../../constants/app_enums.dart';
 import '../../generated/localization/app_localizations.dart';
+import '../../model/master_data/line.dart';
 import '../../model/master_data/part_type.dart';
 import '../../model/master_data/plant.dart';
 import '../../model/master_data/sample.dart';
@@ -152,6 +153,10 @@ class _MasterDataPageState extends State<MasterDataPage> {
       MasterDataSection.plants =>
         (store.plantCodeFilter == null ? 0 : 1) +
             (store.plantIsActiveFilter == null ? 0 : 1),
+      MasterDataSection.lines =>
+        (store.lineCodeFilter == null ? 0 : 1) +
+            (store.lineIsActiveFilter == null ? 0 : 1) +
+            (store.linePlantFilterIds.isEmpty ? 0 : 1),
       MasterDataSection.partTypes => store.partTypeNameFilter == null ? 0 : 1,
       MasterDataSection.teams =>
         (store.teamNameFilter == null ? 0 : 1) +
@@ -191,6 +196,38 @@ class _MasterDataPageState extends State<MasterDataPage> {
             ],
             onToggle: store.togglePlantIsActiveFilter,
             onClear: () => store.setPlantIsActiveFilter(null),
+          ),
+        ];
+      case MasterDataSection.lines:
+        return [
+          _FilterTextField(
+            label: l10n.masterDataCodeLabel,
+            hint: l10n.masterDataLineCodeFilterHint,
+            value: store.lineCodeFilter ?? '',
+            onChanged: store.setLineCodeFilter,
+          ),
+          spacer,
+          _FilterMultiSelectGroup<Plant>(
+            label: l10n.masterDataPlantFilterLabel,
+            allLabel: l10n.masterDataAllPlants,
+            items: store.plants,
+            selectedIds: store.linePlantFilterIds,
+            idOf: (plant) => plant.id,
+            labelOf: (plant) => plant.name,
+            onToggle: store.toggleLinePlantFilter,
+            onClear: store.clearLinePlantFilter,
+          ),
+          spacer,
+          _FilterChoices<bool>(
+            label: l10n.masterDataActiveLabel,
+            allLabel: l10n.masterDataFilterAll,
+            selected: store.lineIsActiveFilters.toSet(),
+            choices: [
+              _FilterChoice<bool>(true, l10n.statusActive),
+              _FilterChoice<bool>(false, l10n.statusInactive),
+            ],
+            onToggle: store.toggleLineIsActiveFilter,
+            onClear: () => store.setLineIsActiveFilter(null),
           ),
         ];
       case MasterDataSection.partTypes:
@@ -343,6 +380,22 @@ class _MasterDataPageState extends State<MasterDataPage> {
                   : null,
             ),
         ];
+      case MasterDataSection.lines:
+        return [
+          for (final line in store.lines)
+            _LineCard(
+              line: line,
+              isBusy: store.isDeleting(MasterDataSection.lines, line.id),
+              onEdit: canWrite ? () => _editLine(line) : null,
+              onDelete: canWrite
+                  ? () => _confirmDelete(
+                      section: MasterDataSection.lines,
+                      id: line.id,
+                      name: line.name,
+                    )
+                  : null,
+            ),
+        ];
       case MasterDataSection.partTypes:
         return [
           for (final partType in store.partTypes)
@@ -401,6 +454,7 @@ class _MasterDataPageState extends State<MasterDataPage> {
   int _itemCount(MasterDataStore store) {
     return switch (store.section) {
       MasterDataSection.plants => store.plants.length,
+      MasterDataSection.lines => store.lines.length,
       MasterDataSection.partTypes => store.partTypes.length,
       MasterDataSection.teams => store.teams.length,
       MasterDataSection.samples => store.samples.length,
@@ -412,6 +466,7 @@ class _MasterDataPageState extends State<MasterDataPage> {
   String _emptyMessage(AppLocalizations l10n, MasterDataSection section) {
     return switch (section) {
       MasterDataSection.plants => l10n.masterDataEmptyPlants,
+      MasterDataSection.lines => l10n.masterDataEmptyLines,
       MasterDataSection.partTypes => l10n.masterDataEmptyPartTypes,
       MasterDataSection.teams => l10n.masterDataEmptyTeams,
       MasterDataSection.samples => l10n.masterDataEmptySamples,
@@ -451,6 +506,7 @@ class _MasterDataPageState extends State<MasterDataPage> {
     final section = context.read<MasterDataStore>().section;
     final saved = switch (section) {
       MasterDataSection.plants => showPlantFormSheet(context),
+      MasterDataSection.lines => showLineFormSheet(context),
       MasterDataSection.partTypes => showPartTypeFormSheet(context),
       MasterDataSection.teams => showTeamFormSheet(context),
       MasterDataSection.samples => showSampleFormSheet(context),
@@ -463,6 +519,13 @@ class _MasterDataPageState extends State<MasterDataPage> {
       return;
     }
     _handleSaved(await showPlantFormSheet(context, plant: plant));
+  }
+
+  Future<void> _editLine(Line line) async {
+    if (widget.readOnly) {
+      return;
+    }
+    _handleSaved(await showLineFormSheet(context, line: line));
   }
 
   Future<void> _editPartType(PartType partType) async {
@@ -544,6 +607,7 @@ class _MasterDataPageState extends State<MasterDataPage> {
     try {
       await switch (section) {
         MasterDataSection.plants => store.deletePlant(id),
+        MasterDataSection.lines => store.deleteLine(id),
         MasterDataSection.partTypes => store.deletePartType(id),
         MasterDataSection.teams => store.deleteTeam(id),
         MasterDataSection.samples => store.deleteSample(id),
@@ -1164,6 +1228,47 @@ class _PlantCard extends StatelessWidget {
           icon: plant.isActive ? Icons.check_circle_outline : Icons.block,
           label: plant.isActive ? l10n.statusActive : l10n.statusInactive,
           color: plant.isActive ? palette.success : palette.textSecondary,
+        ),
+      ],
+    );
+  }
+}
+
+class _LineCard extends StatelessWidget {
+  const _LineCard({
+    required this.line,
+    required this.isBusy,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final Line line;
+  final bool isBusy;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = AppPalette.of(context);
+
+    return MasterDataItemCard(
+      icon: masterDataSectionIcon(MasterDataSection.lines),
+      title: line.name,
+      subtitle: line.code,
+      isBusy: isBusy,
+      onEdit: onEdit,
+      onDelete: onDelete,
+      chips: [
+        DashboardStatusChip(
+          icon: Icons.factory_outlined,
+          label: line.plant?.name ?? l10n.unknownValue,
+          color: palette.textSecondary,
+        ),
+        DashboardStatusChip(
+          icon: line.isActive ? Icons.check_circle_outline : Icons.block,
+          label: line.isActive ? l10n.statusActive : l10n.statusInactive,
+          color: line.isActive ? palette.success : palette.textSecondary,
         ),
       ],
     );

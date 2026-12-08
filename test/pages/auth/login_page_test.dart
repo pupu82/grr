@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/components/buttons/app_button.dart';
-import 'package:grr/components/common/language_dropdown.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/generated/localization/app_localizations.dart';
-import 'package:grr/model/auth/auth_session.dart';
-import 'package:grr/model/user/user.dart';
-import 'package:grr/pages/auth/login_page.dart';
-import 'package:grr/store/auth/auth_store.dart';
-import 'package:grr/theme/app_theme.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/components/buttons/app_button.dart';
+import 'package:aaa/components/common/language_dropdown.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/generated/localization/app_localizations.dart';
+import 'package:aaa/model/auth/auth_session.dart';
+import 'package:aaa/model/user/user.dart';
+import 'package:aaa/pages/auth/login_page.dart';
+import 'package:aaa/store/auth/auth_store.dart';
+import 'package:aaa/theme/app_theme.dart';
+import 'package:aaa/utils/app_exception.dart';
 import 'package:provider/provider.dart';
 
 import '../../helpers/auth_fakes.dart';
@@ -62,7 +62,7 @@ void main() {
 
     expect(find.byType(LanguageDropdown), findsOneWidget);
     expect(find.text('PT TKG TAEKWANG INDONESIA'), findsOneWidget);
-    expect(find.text('Digital Gauge R&R System'), findsOneWidget);
+    expect(find.text('Digital AAA System'), findsOneWidget);
     expect(
       find.image(const AssetImage('assets/images/logo/TKG/TKG_WHITE.png')),
       findsOneWidget,
@@ -80,7 +80,7 @@ void main() {
     await tester.pumpWidget(_app(store));
     await tester.pumpAndSettle();
 
-    expect(find.text('Contoh: EMP-0001'), findsOneWidget);
+    expect(find.text('Contoh: TT12345678'), findsOneWidget);
     expect(find.text('inspector01@taekwang.co.id'), findsNothing);
   });
 
@@ -97,7 +97,7 @@ void main() {
     await tester.tap(find.byType(AppButton));
     await tester.pump();
 
-    expect(find.text('Kode karyawan wajib diisi.'), findsOneWidget);
+    expect(find.text('TT ID wajib diisi.'), findsOneWidget);
     expect(find.text('Kata sandi wajib diisi.'), findsOneWidget);
     expect(api.loginCalls, isEmpty);
   });

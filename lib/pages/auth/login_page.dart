@@ -15,7 +15,7 @@ import '../../store/auth/auth_store.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/error_message.dart';
 
-/// Login screen that follows the corporate Taekwang Gauge R&R visual identity.
+/// Login screen that follows the corporate Taekwang Attribute Agreement Analysis visual identity.
 ///
 /// Credentials are sent to Laravel; no authentication logic is implemented
 /// on the client.

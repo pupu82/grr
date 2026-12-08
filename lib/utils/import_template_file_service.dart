@@ -45,7 +45,7 @@ class PlatformImportTemplateFileService implements ImportTemplateFileService {
 
   /// Must match the second `path` root in `res/xml/file_paths.xml`.
   static const String exportDirectoryName = 'report_exports';
-  static const String channelName = 'com.example.grr/template_file';
+  static const String channelName = 'com.taekwang.aaa/template_file';
   static const String openFileMethod = 'openFile';
 
   static const MethodChannel _channel = MethodChannel(channelName);

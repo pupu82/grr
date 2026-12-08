@@ -4,12 +4,12 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/user_import_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/user/user_import.dart';
-import 'package:grr/store/users/user_import_store.dart';
-import 'package:grr/utils/app_exception.dart';
-import 'package:grr/utils/import_template_file_service.dart';
+import 'package:aaa/api/user_import_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/user/user_import.dart';
+import 'package:aaa/store/users/user_import_store.dart';
+import 'package:aaa/utils/app_exception.dart';
+import 'package:aaa/utils/import_template_file_service.dart';
 
 // XFile is supplied transitively by file_picker.
 // ignore: depend_on_referenced_packages
@@ -140,7 +140,7 @@ void main() {
   late XFile file;
 
   setUp(() {
-    tempDir = Directory.systemTemp.createTempSync('grr-import-store-');
+    tempDir = Directory.systemTemp.createTempSync('aaa-import-store-');
     final path = '${tempDir.path}${Platform.pathSeparator}users.csv';
     File(path).writeAsStringSync('employee_code,name,team_name\n');
     file = XFile(path);

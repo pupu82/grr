@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/api/session_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/session/session_requests.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/api/session_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/session/session_requests.dart';
+import 'package:aaa/utils/app_exception.dart';
 
 import '../helpers/stub_http_adapter.dart';
 

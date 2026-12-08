@@ -1,14 +1,14 @@
 {
   "@@locale": "ko",
-  "appTitle": "Gauge R&R",
-  "brandSubtitle": "속성 Gauge R&R 검사 시스템",
+  "appTitle": "Attribute Agreement Analysis",
+  "brandSubtitle": "속성 일치도 분석 검사 시스템",
   "actionRetry": "다시 시도",
   "actionOk": "확인",
   "loginTitle": "로그인",
   "loginSubtitle": "사원 코드와 비밀번호를 입력하세요.",
-  "employeeCodeLabel": "사원 코드",
-  "employeeCodePlaceholder": "예: EMP-0001",
-  "employeeCodeRequired": "사원 코드를 입력해야 합니다.",
+  "employeeCodeLabel": "TT ID",
+  "employeeCodePlaceholder": "예: TT12345678",
+  "employeeCodeRequired": "TT ID를 입력해야 합니다.",
   "passwordLabel": "비밀번호",
   "passwordPlaceholder": "비밀번호를 입력하세요",
   "passwordRequired": "비밀번호를 입력해야 합니다.",
@@ -112,7 +112,7 @@
   "errorSessionStorageFailed": "세션을 기기에 저장할 수 없습니다. 다시 시도하세요.",
   "errorSessionClearFailed": "로컬 세션을 완전히 삭제하지 못했습니다. 앱을 종료한 후 다시 로그인하세요.",
   "errorUnauthenticated": "세션이 만료되었습니다. 다시 로그인하세요.",
-  "errorInvalidCredentials": "사원 코드 또는 비밀번호가 올바르지 않습니다.",
+  "errorInvalidCredentials": "TT ID 또는 비밀번호가 올바르지 않습니다.",
   "errorAccountPending": "계정이 아직 관리자 승인을 기다리고 있습니다.",
   "errorAccountInactive": "계정이 비활성 상태입니다. 관리자에게 문의하세요.",
   "errorPasswordChangeRequired": "계속하려면 비밀번호를 변경해야 합니다.",
@@ -128,12 +128,12 @@
   },
   "errorHttpError": "예기치 않은 오류가 발생했습니다. 다시 시도하세요.",
   "companyName": "PT TKG TAEKWANG INDONESIA",
-  "digitalGrrSystem": "Digital Gauge R&R System",
+  "digitalAaaSystem": "Digital AAA System",
   "qualityControlPlatform": "QUALITY CONTROL PLATFORM",
   "heroTitle": "Measurement you can trust.",
   "heroSubtitle": "일관되고 정확하며 감사가 가능한 측정 시스템 평가.",
   "welcomeTitle": "환영합니다",
-  "welcomeSubtitle": "회사 계정으로 로그인하세요.",
+  "welcomeSubtitle": "TT ID로 로그인하세요.",
   "rememberMe": "로그인 상태 유지",
   "forgotPassword": "비밀번호 찾기",
   "forgotPasswordMessage": "계정 비밀번호를 재설정하려면 회사 시스템 관리자에게 문의해 주십시오.",
@@ -255,8 +255,9 @@
   "sidebarGeneral": "일반",
   "masterDataEyebrow": "마스터 데이터",
   "masterDataTitle": "마스터 데이터",
-  "masterDataSubtitle": "공장, 부품 유형, 팀, 검사 샘플을 관리하세요.",
+  "masterDataSubtitle": "공장, 라인, 부품 유형, 팀, 검사 샘플을 관리하세요.",
   "masterDataPlants": "공장",
+  "masterDataLines": "라인",
   "masterDataPartTypes": "부품 유형",
   "masterDataTeams": "팀",
   "masterDataSamples": "샘플",
@@ -268,6 +269,8 @@
   "masterDataEditPartType": "부품 유형 수정",
   "masterDataEditTeam": "팀 수정",
   "masterDataEditSample": "샘플 수정",
+  "masterDataAddLine": "라인 추가",
+  "masterDataEditLine": "라인 수정",
   "masterDataMoreActions": "추가 작업",
   "masterDataEditAction": "수정",
   "masterDataHistoryAction": "정답 키 기록",
@@ -301,6 +304,7 @@
   },
   "masterDataClearFilter": "필터 지우기",
   "masterDataPlantCodeFilterHint": "공장 코드",
+  "masterDataLineCodeFilterHint": "라인 코드",
   "masterDataPartTypeNameFilterHint": "부품 유형 이름",
   "masterDataTeamNameFilterHint": "팀 이름",
   "masterDataSampleCodeFilterHint": "샘플 코드",
@@ -337,6 +341,7 @@
   "masterDataEmptyPartTypes": "샘플을 분류할 부품 유형을 추가하세요.",
   "masterDataEmptyTeams": "팀을 추가하고 공장에 연결하세요.",
   "masterDataEmptySamples": "정답 키와 함께 샘플을 추가하세요.",
+  "masterDataEmptyLines": "생산 라인을 추가하고 공장과 연결하세요.",
   "masterDataSearchHint": "마스터 데이터 검색",
   "masterDataRecordCount": "{count}개",
   "@masterDataRecordCount": {
@@ -573,6 +578,14 @@
       }
     }
   },
+  "usersLineValue": "라인: {line}",
+  "@usersLineValue": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
   "usersCreated": "사용자가 생성되었습니다.",
   "usersReactivateTitle": "사용자 다시 활성화",
   "usersReactivateMessage": "이 계정에 소속 팀이 없으므로 \"{name}\"에게 팀을 선택하세요.",
@@ -613,6 +626,10 @@
     }
   },
   "sessionsSampleOrderHint": "검사 순서는 샘플을 선택한 순서를 따릅니다.",
+  "sessionsSampleSearchLabel": "샘플 검색",
+  "sessionsSampleSearchHint": "샘플 코드 입력",
+  "sessionsInspectorSearchLabel": "검사자 검색",
+  "sessionsInspectorSearchHint": "이름 또는 TT ID 입력",
   "sessionsPrimaryPartTypeBadge": "주요",
   "sessionsParticipantsLabel": "팀 내 활성 검사원 {count}명",
   "@sessionsParticipantsLabel": {
@@ -816,6 +833,7 @@
   "usersImportIssueResetPasswordInvalid": "비밀번호 재설정 값이 올바르지 않습니다.",
   "usersImportIssueTeamNotFound": "팀을 찾을 수 없습니다.",
   "usersImportIssueTeamNameAmbiguous": "팀 이름이 고유하지 않습니다.",
+  "usersImportIssueLineNotFound": "생산 라인을 찾을 수 없습니다.",
   "usersImportIssueDuplicateInFile": "파일에 사원 코드가 중복되었습니다.",
   "usersImportIssueEmployeeCodeDeleted": "이 사원 코드는 다시 사용할 수 없습니다.",
   "reportExportAction": "평가 내보내기",

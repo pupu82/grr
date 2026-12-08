@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/generated/assets/fonts.gen.dart';
-import 'package:grr/theme/app_theme.dart';
+import 'package:aaa/generated/assets/fonts.gen.dart';
+import 'package:aaa/theme/app_theme.dart';
 
 void main() {
   group('AppTheme typography', () {

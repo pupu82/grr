@@ -36,11 +36,8 @@ class InspectionRunPage extends StatefulWidget {
 }
 
 class _InspectionRunPageState extends State<InspectionRunPage> {
-  final Stopwatch _stopwatch = Stopwatch();
   Timer? _ticker;
   InspectionRunStore? _store;
-  int? _activeSampleId;
-  int _elapsedMs = 0;
   bool _resolving = false;
 
   @override
@@ -69,11 +66,14 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
   void dispose() {
     _store?.removeListener(_handleStoreChanged);
     _ticker?.cancel();
-    _stopwatch.stop();
     super.dispose();
   }
 
-  /// Restarts the stopwatch whenever the backend moves to another sample.
+  /// Restarts the display ticker whenever the backend moves to another sample.
+  ///
+  /// The elapsed time lives in the store and keeps running across page
+  /// recreation (for example back to the dashboard and into the session
+  /// again). It is reset only when the sample changes.
   void _handleStoreChanged() {
     final store = _store;
     if (store == null) {
@@ -82,14 +82,8 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
 
     final sample = store.currentSample;
     if (store.status == InspectionRunStatus.ready && sample != null) {
-      if (_activeSampleId != sample.id) {
-        _activeSampleId = sample.id;
-        _elapsedMs = 0;
-        _stopwatch
-          ..reset()
-          ..start();
-        _startTicker();
-      }
+      store.startSampleTimer(sample.id);
+      _startTicker();
       return;
     }
 
@@ -98,9 +92,6 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
     }
 
     _stopTicker();
-    if (store.status != InspectionRunStatus.ready) {
-      _activeSampleId = null;
-    }
   }
 
   void _startTicker() {
@@ -110,10 +101,13 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
         timer.cancel();
         return;
       }
-      final elapsed = _stopwatch.elapsedMilliseconds;
-      setState(() => _elapsedMs = elapsed);
-      final limit = _store?.responseTimeLimitMs;
-      if (limit != null && elapsed >= limit && !_resolving) {
+      setState(() {});
+      final store = _store;
+      final limit = store?.responseTimeLimitMs;
+      if (limit != null &&
+          store != null &&
+          store.elapsedMs >= limit &&
+          !_resolving) {
         unawaited(_submitTimeout(limit));
       }
     });
@@ -122,13 +116,14 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
   void _stopTicker() {
     _ticker?.cancel();
     _ticker = null;
-    _stopwatch.stop();
   }
 
   /// Captures the elapsed time and submits the inspector's verdict.
   ///
-  /// The captured value is sent unchanged on retry, so an idempotent repeat
-  /// stays valid even when the request is replayed later.
+  /// The elapsed time is read from the store, so it is accurate even if the
+  /// ticker is not running at the moment of submission. The captured value is
+  /// sent unchanged on retry, so an idempotent repeat stays valid even when
+  /// the request is replayed later.
   Future<void> _answer(Verdict verdict) async {
     if (_resolving) {
       return;
@@ -140,7 +135,7 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
     }
 
     final limit = store.responseTimeLimitMs;
-    final elapsed = _stopwatch.elapsedMilliseconds;
+    final elapsed = store.elapsedMs;
     if (limit != null && elapsed >= limit) {
       await _submitTimeout(limit);
       return;
@@ -155,7 +150,6 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
       responseTimeMs: elapsed,
       answeredAt: DateTime.now(),
     );
-    setState(() => _elapsedMs = elapsed);
     await store.submit(request);
     _resolving = false;
   }
@@ -179,7 +173,6 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
       responseTimeMs: limitMs,
       answeredAt: DateTime.now(),
     );
-    setState(() => _elapsedMs = limitMs);
     await store.submit(request);
     _resolving = false;
   }
@@ -194,8 +187,6 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
   void _reloadSample() {
     final store = _store;
     if (store != null) {
-      // Restart the stopwatch for the sample the backend returns.
-      _activeSampleId = null;
       unawaited(store.reloadCurrentSample(widget.sessionId));
     }
   }
@@ -236,7 +227,7 @@ class _InspectionRunPageState extends State<InspectionRunPage> {
           InspectionRunStatus.submitting => _RunView(
             store: store,
             sample: store.currentSample!,
-            elapsedMs: _elapsedMs,
+            elapsedMs: store.elapsedMs,
             limitMs: store.responseTimeLimitMs,
             submitting: store.isSubmitting,
             submitError: store.submitError,
@@ -472,30 +463,57 @@ class _TimerBlock extends StatelessWidget {
         : (limit - elapsedMs).clamp(0, limit);
     final urgent = value != null && value >= 0.8;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (value != null) ...[
-          LinearProgressIndicator(
-            value: value,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            backgroundColor: palette.border,
-            color: urgent ? palette.danger : palette.accent,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        Text(
-          remainingMs == null
-              ? l10n.inspectionRunElapsed(_formatSeconds(context, elapsedMs))
-              : l10n.inspectionRunRemaining(
-                  _formatSeconds(context, remainingMs),
-                ),
-          style: AppTextStyles.caption.copyWith(
-            color: urgent ? palette.danger : palette.textSecondary,
-          ),
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: urgent
+            ? palette.danger.withValues(alpha: 0.1)
+            : palette.accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: urgent ? palette.danger : palette.accent,
+          width: 2,
         ),
-      ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (value != null) ...[
+            LinearProgressIndicator(
+              value: value,
+              minHeight: 12,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              backgroundColor: palette.border,
+              color: urgent ? palette.danger : palette.accent,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                urgent ? Icons.timer_outlined : Icons.schedule,
+                size: 28,
+                color: urgent ? palette.danger : palette.accent,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                remainingMs == null
+                    ? l10n.inspectionRunElapsed(
+                        _formatSeconds(context, elapsedMs),
+                      )
+                    : l10n.inspectionRunRemaining(
+                        _formatSeconds(context, remainingMs),
+                      ),
+                style: AppTextStyles.title.copyWith(
+                  color: urgent ? palette.danger : palette.accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -514,62 +532,83 @@ class _AnswerControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
+    final mediaQuery = MediaQuery.of(context);
 
-    return CupertinoSlidingSegmentedControl<Verdict>(
-      groupValue: null,
-      backgroundColor: palette.surfaceRaised,
-      thumbColor: palette.accent.withValues(alpha: 0.16),
-      onValueChanged: (verdict) {
-        if (verdict != null) {
-          onAnswer(verdict);
-        }
-      },
-      children: <Verdict, Widget>{
-        Verdict.good: _AnswerSegment(
-          label: goodLabel,
-          color: palette.success,
-          icon: Icons.check_circle_outline,
+    // Use container width, fallback to reasonable max width for two buttons side by side
+    final availableWidth = mediaQuery.size.width - (2 * AppSpacing.xl);
+    final buttonWidth = (availableWidth / 2) - (AppSpacing.md / 2);
+
+    return Row(
+      children: [
+        Expanded(
+          child: _AnswerButton(
+            label: goodLabel,
+            color: palette.success,
+            icon: Icons.check_circle_outlined,
+            onPressed: () => onAnswer(Verdict.good),
+            width: buttonWidth,
+          ),
         ),
-        Verdict.defect: _AnswerSegment(
-          label: defectLabel,
-          color: palette.danger,
-          icon: Icons.cancel_outlined,
+        SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: _AnswerButton(
+            label: defectLabel,
+            color: palette.danger,
+            icon: Icons.cancel_outlined,
+            onPressed: () => onAnswer(Verdict.defect),
+            width: buttonWidth,
+          ),
         ),
-      },
+      ],
     );
   }
 }
 
-class _AnswerSegment extends StatelessWidget {
-  const _AnswerSegment({
+class _AnswerButton extends StatelessWidget {
+  const _AnswerButton({
     required this.label,
     required this.color,
     required this.icon,
+    required this.onPressed,
+    required this.width,
   });
 
   final String label;
   final Color color;
   final IconData icon;
+  final VoidCallback onPressed;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: AppSpacing.sm),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.label.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: 72, maxWidth: width),
+      child: CupertinoButton(
+        onPressed: onPressed,
+        color: color.withValues(alpha: 0.1),
+        pressedOpacity: 0.7,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 32, color: color),
+            const SizedBox(height: AppSpacing.sm),
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.title.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

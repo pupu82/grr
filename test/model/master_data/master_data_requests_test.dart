@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/master_data/master_data_requests.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/master_data/master_data_requests.dart';
 
 void main() {
   test('PlantRequest create keeps the contract fields', () {
@@ -34,6 +34,28 @@ void main() {
       TeamRequest.create(plantId: 2, name: 'Line A').toJson(),
       <String, dynamic>{'plant_id': 2, 'name': 'Line A'},
     );
+  });
+
+  test('LineRequest create serializes the plant, code and name', () {
+    final json = LineRequest.create(
+      plantId: 2,
+      code: 'LN-01',
+      name: 'Assembly 1',
+      isActive: false,
+    ).toJson();
+
+    expect(json, <String, dynamic>{
+      'plant_id': 2,
+      'code': 'LN-01',
+      'name': 'Assembly 1',
+      'is_active': false,
+    });
+  });
+
+  test('LineRequest update omits absent fields', () {
+    expect(LineRequest.update(code: 'LN-02').toJson(), <String, dynamic>{
+      'code': 'LN-02',
+    });
   });
 
   test('SampleRequest sends the backend verdict value', () {

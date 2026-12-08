@@ -10,6 +10,7 @@ String masterDataSectionLabel(
 ) {
   return switch (section) {
     MasterDataSection.plants => l10n.masterDataPlants,
+    MasterDataSection.lines => l10n.masterDataLines,
     MasterDataSection.partTypes => l10n.masterDataPartTypes,
     MasterDataSection.teams => l10n.masterDataTeams,
     MasterDataSection.samples => l10n.masterDataSamples,
@@ -20,6 +21,7 @@ String masterDataSectionLabel(
 IconData masterDataSectionIcon(MasterDataSection section) {
   return switch (section) {
     MasterDataSection.plants => Icons.factory_outlined,
+    MasterDataSection.lines => Icons.timeline_rounded,
     MasterDataSection.partTypes => Icons.category_outlined,
     MasterDataSection.teams => Icons.groups_outlined,
     MasterDataSection.samples => Icons.inventory_2_outlined,
@@ -30,6 +32,7 @@ IconData masterDataSectionIcon(MasterDataSection section) {
 String masterDataAddLabel(AppLocalizations l10n, MasterDataSection section) {
   return switch (section) {
     MasterDataSection.plants => l10n.masterDataAddPlant,
+    MasterDataSection.lines => l10n.masterDataAddLine,
     MasterDataSection.partTypes => l10n.masterDataAddPartType,
     MasterDataSection.teams => l10n.masterDataAddTeam,
     MasterDataSection.samples => l10n.masterDataAddSample,
@@ -40,6 +43,7 @@ String masterDataAddLabel(AppLocalizations l10n, MasterDataSection section) {
 String masterDataEditLabel(AppLocalizations l10n, MasterDataSection section) {
   return switch (section) {
     MasterDataSection.plants => l10n.masterDataEditPlant,
+    MasterDataSection.lines => l10n.masterDataEditLine,
     MasterDataSection.partTypes => l10n.masterDataEditPartType,
     MasterDataSection.teams => l10n.masterDataEditTeam,
     MasterDataSection.samples => l10n.masterDataEditSample,

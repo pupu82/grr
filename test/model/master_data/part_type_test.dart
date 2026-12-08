@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/model/master_data/part_type.dart';
+import 'package:aaa/model/master_data/part_type.dart';
 
 void main() {
   group('PartType.fromJson', () {

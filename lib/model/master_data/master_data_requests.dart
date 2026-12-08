@@ -74,6 +74,46 @@ class TeamRequest {
   }
 }
 
+/// Body of a line create or update request.
+///
+/// A line belongs to one plant and carries its own code and display name.
+/// `PATCH` accepts a subset, so every member is nullable in the update
+/// constructor while create keeps the fields the contract requires.
+@immutable
+class LineRequest {
+  factory LineRequest.create({
+    required int plantId,
+    required String code,
+    required String name,
+    bool? isActive,
+  }) {
+    return LineRequest._(
+      plantId: plantId,
+      code: code,
+      name: name,
+      isActive: isActive,
+    );
+  }
+
+  const LineRequest._({this.plantId, this.code, this.name, this.isActive});
+
+  const LineRequest.update({this.plantId, this.code, this.name, this.isActive});
+
+  final int? plantId;
+  final String? code;
+  final String? name;
+  final bool? isActive;
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (plantId != null) 'plant_id': plantId,
+      if (code != null) 'code': code,
+      if (name != null) 'name': name,
+      if (isActive != null) 'is_active': isActive,
+    };
+  }
+}
+
 /// Body of a sample create or update request.
 @immutable
 class SampleRequest {

@@ -1,6 +1,6 @@
 # API contract
 
-Contract revision: 24
+Contract revision: 28
 
 This file is owned by the Laravel repository. The Flutter repository keeps a copy and must treat it as the only source of truth for the HTTP API.
 
@@ -20,7 +20,7 @@ Rules:
 - Enum values are lowercase strings and are identical in the database, the API and the client. Never translate them.
 - Timestamps are ISO 8601 with offset, in UTC, for example `2026-11-08T07:30:00+00:00`. `session_date` is `YYYY-MM-DD`.
 - Pagination is Laravel's default: `{"data": [...], "links": {...}, "meta": {...}}`. Use `?page=N`. The page size is fixed by the server: 20 for `/users`, 50 for every other list. Clients must not request a different page size.
-- List order is fixed by the server: plants by `code`, part types by `name`, teams by `name`, samples by `code`, users by `name`, sessions by newest `session_date` first, answer key history newest first, activity log newest first.
+- List order is fixed by the server: plants and lines by `code`, part types by `name`, teams by `name`, samples by `code`, users by `name`, sessions by newest `session_date` first, answer key history newest first, activity log newest first.
 - Unknown response fields and unknown enum values must be tolerated by the client.
 
 ### Practice trials
@@ -33,7 +33,7 @@ Therefore practice trials are never stored and never sent. There is no trial res
 
 - Users are identified by `uuid`. The JSON field is named `id` and contains the uuid string. The bigint primary key is never exposed. Route parameter `{user}` is the uuid.
 - Inspection sessions are identified by `uuid` and bind routes by `{session}`.
-- Master data (plants, teams, part types, samples) and their nested references use the integer `id`, both in JSON and in route paths.
+- Master data (plants, lines, teams, part types, samples) and their nested references use the integer `id`, both in JSON and in route paths.
 
 ## 3. Response shapes
 
@@ -146,16 +146,17 @@ Import is a two-step flow. `POST /api/v1/users/import/preview` accepts a multipa
 File rules:
 
 - Accepted formats are `xlsx` and `csv`; the default limits are 5 MB and 1,000 data rows. Oversized or badly formed files return `422` `validation_failed` keyed on `file`.
-- The first row must contain `employee_code`, `name` and `team_name`. `reset_password` is optional. Headings are normalized to snake_case, so `Employee Code` and `Team Name` are accepted.
+- The first row must contain `employee_code`, `name` and `team_name`. `line_code` and `reset_password` are optional. Headings are normalized to snake_case, so `Employee Code` and `Team Name` are accepted.
 - `employee_code` and `name` are trimmed. Codes are normalized to UPPERCASE. Maximum lengths are 30 and 100 characters.
 - `team_name` is an exact, case-insensitive match against one non-deleted team. A missing name or no match is an error; more than one match is an error.
+- `line_code` is an exact, case-insensitive match against one non-deleted line of the resolved team's plant. A line from another plant or an unknown code is an error. An empty cell assigns no line; on an existing account it clears the line.
 - `reset_password` accepts blank, `false`, `0`, `no` or `n` to leave the password alone, and `true`, `1`, `yes` or `y` to force a reset. Any other value is an error.
 
 Row rules:
 
 - A normalized code not present among active accounts means create a new `active` inspector with a server-generated temporary password, `registered_via: admin` and `must_change_password: true`. An empty code is a skipped row.
-- An existing non-deleted code means update only `name` and `team_id`. Role, status, employee code and password are preserved. With `reset_password` true, the password is also reset.
-- Every skipped row is reported; one bad row never aborts the other rows. Issue codes are `employee_code_required`, `employee_code_too_long`, `name_required`, `name_too_long`, `reset_password_invalid`, `team_not_found`, `team_name_ambiguous`, `duplicate_in_file` and `employee_code_deleted`. A code used by more than one row is skipped on every occurrence. A soft-deleted code is never revived.
+- An existing non-deleted code means update only `name`, `team_id` and `line_id`. Role, status, employee code and password are preserved. With `reset_password` true, the password is also reset.
+- Every skipped row is reported; one bad row never aborts the other rows. Issue codes are `employee_code_required`, `employee_code_too_long`, `name_required`, `name_too_long`, `reset_password_invalid`, `team_not_found`, `team_name_ambiguous`, `line_not_found`, `duplicate_in_file` and `employee_code_deleted`. A code used by more than one row is skipped on every occurrence. A soft-deleted code is never revived.
 - Confirmation re-checks the current database state. Temporary passwords are generated only during confirmation, returned once in that response, and never stored in the preview or activity log.
 
 ### Forgotten password and break-glass recovery
@@ -172,7 +173,7 @@ Row rules:
 If the **last active admin** is locked out, no API route can help by design: resetting the highest-privilege account must not be possible with only a known employee code. A server operator uses the break-glass command:
 
 ```bash
-php artisan grr:reset-password EMP-1000 --force
+php artisan aaa:reset-password EMP-1000 --force
 ```
 
 The command prints the new temporary password once, revokes existing tokens, sets `must_change_password` and keeps role/status. It only works with server access, and it does not bypass any HTTP authorization because it is not an HTTP route. Without `--force` it asks for confirmation; without an interactive terminal it refuses to run. It is not exposed to the Flutter client. It writes a `user.password_reset` activity log entry with a null actor and `context.source: "break_glass_command"`.
@@ -210,7 +211,7 @@ The command prints the new temporary password once, revokes existing tokens, set
 
 An admin cannot approve, reset the password of, reactivate, deactivate or delete their own account, and cannot deactivate or delete the last active admin (`403` `forbidden`). Approving an account that is not `pending` returns `422` `validation_failed` keyed on `user`.
 
-`PATCH /users/{user}` only changes `name` and `team_id`. `employee_code`, `role`, `status`, `password` and the approval columns are rejected with `422` `validation_failed`; those have their own actions. A user editing their own account can change `name` but not `team_id` (`403` `forbidden`). Changing a team does not reset the account status or require re-approval.
+`PATCH /users/{user}` only changes `name` and `team_id`. `employee_code`, `role`, `status`, `password` and the approval columns are rejected with `422` `validation_failed`; those have their own actions. A user editing their own account can change `name` but not `team_id` (`403` `forbidden`). Changing a team does not reset the account status or require re-approval. Because a line belongs to one plant, moving an account to another team clears its line; assign the line again through the import.
 
 `POST /users/{user}/reactivate` only accepts an `inactive` account; anything else returns `422` `validation_failed` keyed on `user`. The previous approval trail is kept. A `team_id` is required only when the account has no team, because an inspector without a team cannot join a session.
 
@@ -240,11 +241,12 @@ Malformed filters return `422` `validation_failed` keyed on the filter. Managers
 
 Standard REST routes for each resource: `GET` list, `POST` create, `GET` one, `PUT` or `PATCH` update, `DELETE` soft delete.
 
-A plant is a production or warehouse building. It is never a botanical plant.
+A plant is a production or warehouse building. It is never a botanical plant. A plant has many production lines.
 
 | Resource | Path | Extra | List filters |
 | --- | --- | --- | --- |
 | Plants | `/api/v1/plants` | | `search`, `code`, `is_active` |
+| Lines | `/api/v1/lines` | | `plant_id`, `search`, `code`, `is_active` |
 | Part types | `/api/v1/part-types` | | `search`, `name` |
 | Teams | `/api/v1/teams` | | `plant_id`, `search`, `name` |
 | Samples | `/api/v1/samples` | `GET .../{sample}/key-histories` | `part_type_id`, `search`, `code`, `answer_key` |
@@ -256,9 +258,9 @@ Each filter accepts one value or several:
 - `?plant_id=1` — one plant. Existing single-value clients keep working.
 - `?plant_id[]=1&plant_id[]=2` — several plants.
 
-Values inside one filter are combined with OR. Different filters are combined with AND. `search` matches any of its terms against the resource's searchable columns: code and name for plants, name for part types and teams, code for samples. `answer_key` accepts `good` and `defect`; `is_active` accepts `1` or `0`. Malformed values (non-integer ids, unknown verdicts) return `422` `validation_failed` keyed on the filter.
+Values inside one filter are combined with OR. Different filters are combined with AND. `search` matches any of its terms against the resource's searchable columns: code and name for plants and lines, name for part types and teams, code for samples. `answer_key` accepts `good` and `defect`; `is_active` accepts `1` or `0`. Malformed values (non-integer ids, unknown verdicts) return `422` `validation_failed` keyed on the filter.
 
-Each list response (`GET /plants`, `/part-types`, `/teams`, `/samples`) returns paginated data with `{"data": [...], "links": {...}, "meta": {...}}`. Page size is fixed by the server: 50 for all except `/users` which is 20. Clients must not request `?per_page=`; they must use `?page=N` to traverse data.
+Each list response (`GET /plants`, `/lines`, `/part-types`, `/teams`, `/samples`) returns paginated data with `{"data": [...], "links": {...}, "meta": {...}}`. Page size is fixed by the server: 50 for all except `/users` which is 20. Clients must not request `?per_page=`; they must use `?page=N` to traverse data.
 
 Access: read is Admin and Manager, write is Admin. Inspectors have no access to master data at all (`403` `forbidden`); they receive the samples they must inspect through `/sessions`, never with the answer key.
 
@@ -346,7 +348,7 @@ Computes the AIAG attribute agreement metrics from the stored verdicts of a comp
 
 `POST /api/v1/sessions/{session}/exports` queues a file for one completed session. It returns `202` with a `pending` report export. Only `xlsx` and `csv` are accepted; an invalid `format` returns `422` `validation_failed`. A `draft` or `in_progress` session returns `422` keyed on `status`. An inspector cannot request, poll or download an export (`403` `forbidden`).
 
-The export is generated by a queue job from the same verdicts used by the evaluation endpoint. No evaluation is persisted. `status` moves through `pending` → `processing` → `completed` or `failed`. Poll `GET /api/v1/exports/{export}` until it is terminal. `download_url` is present only when `status` is `completed`; `error` is present only when `status` is `failed`. Downloading before completion returns `422` `validation_failed` keyed on `export`. The generated file name is `grr-evaluation-<session-token-slug>.<format>`.
+The export is generated by a queue job from the same verdicts used by the evaluation endpoint. No evaluation is persisted. `status` moves through `pending` → `processing` → `completed` or `failed`. Poll `GET /api/v1/exports/{export}` until it is terminal. `download_url` is present only when `status` is `completed`; `error` is present only when `status` is `failed`. Downloading before completion returns `422` `validation_failed` keyed on `export`. The generated file name is `aaa-evaluation-<session-token-slug>.<format>`.
 
 CSV uses comma delimiters and quoted cells. In both formats the metrics are strings with two decimals, and `null` is an empty cell, never `0`. `record_type` is `session` for the session total row, `participant` for each session-level participant row, and `part_type` / `part_type_participant` for the additive per-part-type rows. Session-level columns are empty on participant rows; participant columns are empty on the session row. Part-type columns are empty on `session` and `participant` rows. The `part_type` rows carry that part type's `agreement`; the `part_type_participant` rows carry both participant metrics and the part-type columns.
 
@@ -370,6 +372,7 @@ No threshold, repeatability or per-participant judgement is included. Flutter mu
 | `POST /users/{user}/reactivate` | `team_id` (required only when the account has no team; existing non-deleted team) |
 | `POST /users/import/preview` | multipart form-data `file` (required, `xlsx` or `csv`) |
 | `POST /plants`, `PATCH /plants/{plant}` | `code` (required on create, max 30, unique among non-deleted), `name` (required on create, max 100), `is_active` (optional boolean, defaults to `true`) |
+| `POST /lines`, `PATCH /lines/{line}` | `plant_id` (required on create, existing non-deleted plant), `code` (required on create, max 30, unique among non-deleted lines of that plant), `name` (required on create, max 100), `is_active` (optional boolean, defaults to `true`) |
 | `POST /part-types`, `PATCH /part-types/{part_type}` | `name` (required on create, max 50) |
 | `POST /teams`, `PATCH /teams/{team}` | `plant_id` (required on create, existing non-deleted plant), `name` (required on create, max 100) |
 | `POST /samples`, `PATCH /samples/{sample}` | `code` (required on create, max 30, unique among non-deleted), `part_type_id` (required on create, existing non-deleted part type), `answer_key` (required on create, `good`/`defect`) |
@@ -378,7 +381,7 @@ No threshold, repeatability or per-participant judgement is included. Flutter mu
 | `POST /sessions/{session}/results` | `session_sample_id` (required, integer of this session), `outcome` (required, `answered`/`timed_out`), `verdict` (required when `answered`, must be `null`/omitted when `timed_out`), `response_time_ms` (required integer, 0–600000, and at most the session limit for `answered`), `answered_at` (required ISO 8601 device time) |
 | `POST /sessions/{session}/exports` | `format` (required, `xlsx` or `csv`) |
 
-`PATCH` accepts a subset. Sending `null` for a required field is a validation error. A soft-deleted code can be reused, hence "unique among non-deleted".
+`PATCH` accepts a subset. Sending `null` for a required field is a validation error. A soft-deleted code can be reused, hence "unique among non-deleted". For lines, uniqueness is scoped to the plant, so the same code may exist in two different plants.
 
 Changing `answer_key` through `PATCH /samples/{sample}` records an entry in the answer key history in the same transaction. Changing any other field does not.
 
@@ -397,13 +400,16 @@ User:
   "must_change_password": false,
   "approved_at": "2026-11-08T07:30:00+00:00",
   "team": { "id": 3, "name": "Line 1" },
+  "line": { "id": 7, "code": "STT-1", "name": "STT-1" },
   "created_at": "2026-11-08T07:30:00+00:00"
 }
 ```
 
-`team` is `null` when no team is assigned. `approved_at` is `null` until approved.
+`team` and `line` are `null` when none is assigned. `approved_at` is `null` until approved.
 
 Plant: `id`, `code`, `name`, `is_active`, `created_at`.
+
+Line: `id`, `plant_id`, `code`, `name`, `is_active`, `plant` (a Plant object), `created_at`. A line belongs to exactly one plant; `code` is unique among non-deleted lines of the same plant and may repeat in another plant.
 
 Part type: `id`, `name`, `samples_count`, `created_at`. `samples_count` is only present when the server counted samples (list and show).
 
@@ -445,10 +451,12 @@ User import preview:
         "employee_code": "EMP-1000",
         "name": "Siti Inspector",
         "team_name": "QC A",
+        "line_code": "STT-1",
         "reset_password": false,
         "action": "create",
         "issues": [],
         "team_id": 3,
+        "line_id": 7,
         "user_id": null
       }
     ]
@@ -488,7 +496,7 @@ Report export:
     "session_id": "1b2d3e4f-...",
     "format": "csv",
     "status": "completed",
-    "file_name": "grr-evaluation-ses-2026-0001.csv",
+    "file_name": "aaa-evaluation-ses-2026-0001.csv",
     "download_url": "https://api.example.test/api/v1/exports/0f1c7c1e-.../download",
     "created_at": "2026-11-23T07:30:00+00:00",
     "completed_at": "2026-11-23T07:30:04+00:00"
@@ -500,7 +508,7 @@ Report export:
 
 ## Paginated response structure
 
-Every list endpoint (`GET /users`, `/plants`, `/part-types`, `/teams`, `/samples`, `/activity-logs`) returns:
+Every list endpoint (`GET /users`, `/plants`, `/lines`, `/part-types`, `/teams`, `/samples`, `/activity-logs`) returns:
 
 ```json
 {
@@ -815,6 +823,6 @@ These decisions are not made. Until they are, neither side may assume an answer.
 4. **Changing a role or employee code.** Neither is editable today. Decide whether an admin ever needs to change a role in place, or whether a new account replaces the old one. `employee_code` is an identity, is always stored in UPPERCASE, and should stay immutable.
 5. **Repeatability.** Inspector repeatability requires repeated verdicts for the same sample under identical conditions. Practice trials are performed outside the application and are not stored; repeatability is not measured.
 6. **Removing a participant.** A participant who never starts leaves the session open. Today the admin can only force-close the whole session. Decide whether removing an untouched participant is needed.
-7. **Persisting evaluations.** `grr_evaluations` and `session_evaluations` remain unused; metrics are computed on demand. Decide whether to persist them later, or keep recalculating on demand.
+7. **Persisting evaluations.** `aaa_evaluations` and `session_evaluations` remain unused; metrics are computed on demand. Decide whether to persist them later, or keep recalculating on demand.
 
 Decided and implemented: a draft can be edited through `PATCH /sessions/{session}` (see section 6). That item was previously open.

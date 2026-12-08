@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/components/common/app_skeleton.dart';
-import 'package:grr/components/dashboard/dashboard_kpi_card.dart';
+import 'package:aaa/components/common/app_skeleton.dart';
+import 'package:aaa/components/dashboard/dashboard_kpi_card.dart';
 
 Widget _grid({required double width}) {
   return MaterialApp(

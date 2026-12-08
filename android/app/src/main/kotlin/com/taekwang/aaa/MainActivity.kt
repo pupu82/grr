@@ -1,4 +1,4 @@
-package com.example.grr
+package com.taekwang.aaa
 
 import android.content.Intent
 import android.net.Uri
@@ -60,7 +60,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private companion object {
-        const val CHANNEL = "com.example.grr/template_file"
+        const val CHANNEL = "com.taekwang.aaa/template_file"
         const val METHOD_OPEN_FILE = "openFile"
     }
 }

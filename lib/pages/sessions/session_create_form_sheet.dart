@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -68,6 +70,8 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
   static const int _responseTimeStepMs = 5000;
 
   late final TextEditingController _dateController;
+  late final TextEditingController _sampleSearchController;
+  late final TextEditingController _inspectorSearchController;
 
   bool get _isEditing => widget.session != null;
 
@@ -81,6 +85,8 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
   int _responseTimeMs = 90000;
   List<int> _selectedSampleIds = const <int>[];
   List<String> _selectedParticipantIds = const <String>[];
+  String _searchSampleCode = '';
+  String _searchInspector = '';
 
   /// Original draft values, kept so a PATCH only sends what actually changed.
   String? _originalSessionDate;
@@ -124,6 +130,8 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
       _originalParticipantIds = _selectedParticipantIds;
       _dateController = TextEditingController(text: _originalSessionDate);
     }
+    _sampleSearchController = TextEditingController(text: _searchSampleCode);
+    _inspectorSearchController = TextEditingController(text: _searchInspector);
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadReference());
   }
 
@@ -149,6 +157,8 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
   @override
   void dispose() {
     _dateController.dispose();
+    _sampleSearchController.dispose();
+    _inspectorSearchController.dispose();
     super.dispose();
   }
 
@@ -165,7 +175,6 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
     final results = await Future.wait<Object?>(<Future<Object?>>[
       masterData.ensureSectionLoaded(MasterDataSection.teams),
       masterData.ensureSectionLoaded(MasterDataSection.partTypes),
-      masterData.ensureSectionLoaded(MasterDataSection.samples),
       _ensureInspectorsLoaded(users),
     ], eagerError: false);
 
@@ -192,8 +201,14 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
 
   int? get _effectivePartTypeId => _isEditing ? _partTypeId : _partType?.id;
 
-  /// `ensureSectionLoaded` supplies every sample, including other part types.
+  /// Samples shown once part type is chosen. Blocks loading before part type
+  /// selected (the part type filter is sent to the store). Multi-part-type
+  /// sessions allow any part type; at least one primary-part-type sample is
+  /// required by validation.
   List<Sample> _availableSamples() {
+    if (_effectivePartTypeId == null) {
+      return const <Sample>[];
+    }
     return context.read<MasterDataStore>().samples;
   }
 
@@ -231,6 +246,7 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
     if (teamId == null) {
       return const <User>[];
     }
+    final query = _searchInspector.toLowerCase();
     return context
         .read<UsersStore>()
         .activeInspectors
@@ -238,7 +254,10 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
           (user) =>
               user.status == AccountStatus.active &&
               user.role == UserRole.inspector &&
-              user.team?.id == teamId,
+              user.team?.id == teamId &&
+              (query.isEmpty ||
+                  user.name.toLowerCase().contains(query) ||
+                  user.employeeCode.toLowerCase().contains(query)),
         )
         .toList(growable: false);
   }
@@ -353,6 +372,8 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
       _selectedSampleIds = const <int>[];
       _sampleError = null;
     });
+    final masterData = context.read<MasterDataStore>();
+    unawaited(masterData.setSamplePartTypeFilter(picked.id));
   }
 
   bool _validate(AppLocalizations l10n) {
@@ -566,6 +587,27 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
           ),
           if (_effectivePartTypeId != null) ...[
             const SizedBox(height: AppSpacing.lg),
+            AppTextField(
+              controller: _sampleSearchController,
+              label: l10n.sessionsSampleSearchLabel,
+              placeholder: l10n.sessionsSampleSearchHint,
+              errorText: null,
+              prefixIcon: Icons.search,
+              enabled: !_isSaving,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.done,
+              onChanged: (value) {
+                setState(() => _searchSampleCode = value.trim());
+                unawaited(
+                  context.read<MasterDataStore>().setSampleCodeFilters(
+                    value.trim().isEmpty
+                        ? const <String>[]
+                        : <String>[value.trim()],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: AppSpacing.lg),
             _SampleSelectionList(
               samples: samples,
               partTypes: partTypes,
@@ -597,17 +639,56 @@ class _SessionFormSheetState extends State<_SessionFormSheet> {
               ),
             ),
           ],
-          if (_isEditing) ...[
+          if (_effectiveTeamId != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            _ParticipantSelectionList(
-              participants: participantChoices,
-              selectedIds: _selectedParticipantIds,
-              enabled: !_isSaving,
-              onChanged: (ids) => setState(() {
-                _selectedParticipantIds = ids;
-                _participantError = null;
-              }),
-            ),
+            if (_isEditing) ...[
+              AppTextField(
+                controller: _inspectorSearchController,
+                label: l10n.sessionsInspectorSearchLabel,
+                placeholder: l10n.sessionsInspectorSearchHint,
+                errorText: null,
+                prefixIcon: Icons.search,
+                enabled: !_isSaving,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.done,
+                onChanged: (value) {
+                  setState(() => _searchInspector = value.trim());
+                  unawaited(
+                    context.read<UsersStore>().setSearchQuery(
+                      value.trim().isEmpty ? null : value.trim(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              _ParticipantSelectionList(
+                participants: participantChoices,
+                selectedIds: _selectedParticipantIds,
+                enabled: !_isSaving,
+                onChanged: (ids) => setState(() {
+                  _selectedParticipantIds = ids;
+                  _participantError = null;
+                }),
+              ),
+            ] else if (_availableParticipants().isEmpty)
+              Text(
+                l10n.sessionsNoActiveInspectors,
+                style: AppTextStyles.caption.copyWith(
+                  color: AppPalette.of(context).danger,
+                ),
+              )
+            else
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final user in _availableParticipants())
+                    Chip(
+                      label: Text(user.name),
+                      avatar: const Icon(Icons.person_outline, size: 16),
+                    ),
+                ],
+              ),
           ],
           const SizedBox(height: AppSpacing.lg),
           Text(

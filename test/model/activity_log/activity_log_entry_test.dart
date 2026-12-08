@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/activity_log/activity_log_entry.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/activity_log/activity_log_entry.dart';
 
 void main() {
   group('ActivityLogEntry.fromJson', () {

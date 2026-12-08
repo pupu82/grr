@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../constants/app_enums.dart';
 import '../model_json.dart';
+import 'line_summary.dart';
 import 'team_summary.dart';
 
 /// Authenticated user returned by the backend.
@@ -21,6 +22,7 @@ class User {
     this.mustChangePassword = false,
     this.approvedAt,
     this.team,
+    this.line,
     this.createdAt,
   });
 
@@ -41,6 +43,7 @@ class User {
     }
 
     final teamJson = asJsonMap(json['team']);
+    final lineJson = asJsonMap(json['line']);
 
     return User(
       uuid: uuid,
@@ -52,6 +55,7 @@ class User {
       mustChangePassword: readBool(json, 'must_change_password') ?? false,
       approvedAt: readDateTime(json, 'approved_at'),
       team: teamJson == null ? null : TeamSummary.fromJson(teamJson),
+      line: lineJson == null ? null : LineSummary.fromJson(lineJson),
       createdAt: readDateTime(json, 'created_at'),
     );
   }
@@ -79,12 +83,16 @@ class User {
   /// `null` when no team is assigned.
   final TeamSummary? team;
 
+  /// `null` when no production line is assigned.
+  final LineSummary? line;
+
   final DateTime? createdAt;
 
   /// Returns a copy with the supplied fields replaced.
   ///
-  /// `team` is the only nullable field that needs an explicit override, so it
-  /// is replaced through [clearTeam] instead of a sentinel value.
+  /// [team] and [line] are nullable fields that need an explicit override, so
+  /// they are replaced through [clearTeam] and [clearLine] instead of a
+  /// sentinel value.
   User copyWith({
     String? uuid,
     String? employeeCode,
@@ -96,6 +104,8 @@ class User {
     DateTime? approvedAt,
     TeamSummary? team,
     bool clearTeam = false,
+    LineSummary? line,
+    bool clearLine = false,
     DateTime? createdAt,
   }) {
     return User(
@@ -108,6 +118,7 @@ class User {
       mustChangePassword: mustChangePassword ?? this.mustChangePassword,
       approvedAt: approvedAt ?? this.approvedAt,
       team: clearTeam ? null : team ?? this.team,
+      line: clearLine ? null : line ?? this.line,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -124,6 +135,7 @@ class User {
     putIfNotNull(json, 'registered_via', registeredVia?.apiValue);
     putIfNotNull(json, 'approved_at', approvedAt?.toIso8601String());
     putIfNotNull(json, 'team', team?.toJson());
+    putIfNotNull(json, 'line', line?.toJson());
     putIfNotNull(json, 'created_at', createdAt?.toIso8601String());
     return json;
   }
@@ -140,6 +152,7 @@ class User {
         other.mustChangePassword == mustChangePassword &&
         other.approvedAt == approvedAt &&
         other.team == team &&
+        other.line == line &&
         other.createdAt == createdAt;
   }
 
@@ -154,6 +167,7 @@ class User {
     mustChangePassword,
     approvedAt,
     team,
+    line,
     createdAt,
   );
 }

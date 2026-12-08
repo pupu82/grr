@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/model/master_data/team.dart';
+import 'package:aaa/model/master_data/team.dart';
 
 void main() {
   group('Team.fromJson', () {

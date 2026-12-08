@@ -6,18 +6,18 @@
     "configurations": [
     
         {
-            "name": "grr",
+            "name": "aaa",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "grr (profile mode)",
+            "name": "aaa (profile mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "grr (release mode)",
+            "name": "aaa (release mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"

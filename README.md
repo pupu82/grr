@@ -1,6 +1,6 @@
-# Gauge R&R Flutter Client
+# Attribute Agreement Analysis Flutter Client
 
-Aplikasi mobile Flutter untuk Gauge Repeatability and Reproducibility (Attribute Agreement Analysis / AAA). Aplikasi ini berkomunikasi dengan backend Laravel REST API sebagai satu-satunya sumber kebenaran (*single source of truth*) untuk aturan bisnis, autentikasi Sanctum, otorisasi peran, integritas data, dan perhitungan metrik evaluasi.
+Aplikasi mobile Flutter untuk Attribute Agreement Analysis (AAA). Aplikasi ini berkomunikasi dengan backend Laravel REST API sebagai satu-satunya sumber kebenaran (*single source of truth*) untuk aturan bisnis, autentikasi Sanctum, otorisasi peran, integritas data, dan perhitungan metrik evaluasi.
 
 ## 1. Tech Stack
 
@@ -33,7 +33,7 @@ lib/
 ├── model/                 # Typed model data (serialisasi JSON)
 │   ├── auth/              # Login/register request dan sesi login
 │   ├── user/              # User, TeamSummary, UserImport template/preview/confirm models
-│   ├── master_data/       # Plant, Team, PartType, Sample, SampleKeyHistory
+│   ├── master_data/       # Plant, Line, Team, PartType, Sample, SampleKeyHistory
 │   ├── session/           # InspectionSession, SessionSample, Participant, Result
 │   ├── report/            # SessionSummary, SessionAgreement, SessionEvaluationResult,
 │   │                      # EvaluationParticipant, ParticipantMetrics, ReportExport
@@ -62,6 +62,7 @@ Model Flutter disinkronkan dengan model Eloquent Laravel di `app/Models` dan `ap
 | `User` | `User` / `UserResource` | `id` (UUID) |
 | `TeamSummary` | `UserResource.team` | `id` (integer) |
 | `Plant` | `Plant` / `PlantResource` | `id` (integer) |
+| `Line` | `Line` / `LineResource` | `id` (integer) |
 | `Team` | `Team` / `TeamResource` | `id` (integer) |
 | `PartType` | `PartType` / `PartTypeResource` | `id` (integer) |
 | `Sample` | `Sample` / `SampleResource` | `id` (integer) |
@@ -102,7 +103,7 @@ Catatan Android:
 
 - Izin `INTERNET` sudah dideklarasikan di manifest utama.
 - HTTP cleartext hanya diizinkan pada build `debug` dan `profile` agar dapat terhubung ke backend lokal. Build `release` tetap memblokir cleartext; gunakan HTTPS untuk rilis.
-- Template impor diunduh lewat Dio client bersama (memakai header Bearer), lalu disimpan oleh `PlatformImportTemplateFileService` di direktori privat `files/import_templates/` (`path_provider`). `FileProvider` dengan authority `${applicationId}.fileprovider` dan `res/xml/file_paths.xml` memberi izin baca sementara. MethodChannel `com.example.grr/template_file` (`openFile`) membuka berkas melalui `ACTION_VIEW` dengan `FLAG_GRANT_READ_URI_PERMISSION`; `url_launcher` tidak dipakai untuk URI `content://` karena tidak menambahkan flag tersebut. Manifest mendeklarasikan `queries` untuk MIME `text/csv` dan XLSX agar aplikasi pengolah berkas tetap terlihat pada Android 11+.
+- Template impor diunduh lewat Dio client bersama (memakai header Bearer), lalu disimpan oleh `PlatformImportTemplateFileService` di direktori privat `files/import_templates/` (`path_provider`). `FileProvider` dengan authority `${applicationId}.fileprovider` dan `res/xml/file_paths.xml` memberi izin baca sementara. MethodChannel `com.taekwang.aaa/template_file` (`openFile`) membuka berkas melalui `ACTION_VIEW` dengan `FLAG_GRANT_READ_URI_PERMISSION`; `url_launcher` tidak dipakai untuk URI `content://` karena tidak menambahkan flag tersebut. Manifest mendeklarasikan `queries` untuk MIME `text/csv` dan XLSX agar aplikasi pengolah berkas tetap terlihat pada Android 11+.
 
 ## 5. Integrasi API
 
@@ -148,19 +149,23 @@ Semua request melewati satu instance Dio di `lib/utils/request.dart`:
 | `POST` | `/sessions/{session}/start-run` | Memulai/melanjutkan inspeksi Inspector dan mengembalikan sampel berikutnya |
 | `GET` | `/sessions/{session}/current-sample` | Sampel berikutnya yang wajib dijawab Inspector, atau `null` bila selesai |
 | `POST` | `/sessions/{session}/results` | Menyimpan satu hasil (`answered`/`timed_out`) untuk sampel aktif (Inspector) |
-| `GET` | `/plants` | Daftar plant; filter `search`, `code`, `name`, `is_active` (satu atau beberapa nilai) |
+| `GET` | `/plants` | Daftar plant; filter `search`, `code`, `is_active` (satu atau beberapa nilai) |
 | `POST` | `/plants` | Membuat plant (Admin) |
 | `PATCH` | `/plants/{plant}` | Mengubah plant (Admin) |
 | `DELETE` | `/plants/{plant}` | Menghapus plant (Admin) |
-| `GET` | `/part-types` | Daftar tipe part; filter `search`, `code`, `name`, `is_active` (satu atau beberapa nilai) |
+| `GET` | `/lines` | Daftar lini produksi; filter `plant_id`, `search`, `code`, `is_active` (satu atau beberapa nilai) |
+| `POST` | `/lines` | Membuat lini produksi (Admin) |
+| `PATCH` | `/lines/{line}` | Mengubah lini produksi (Admin) |
+| `DELETE` | `/lines/{line}` | Menghapus lini produksi (Admin) |
+| `GET` | `/part-types` | Daftar tipe part; filter `search`, `name` (satu atau beberapa nilai) |
 | `POST` | `/part-types` | Membuat tipe part (Admin) |
 | `PATCH` | `/part-types/{part_type}` | Mengubah tipe part (Admin) |
 | `DELETE` | `/part-types/{part_type}` | Menghapus tipe part (Admin) |
-| `GET` | `/teams` | Daftar tim; filter `search`, `code`, `name`, `is_active`, `plant_id` (satu atau beberapa nilai) |
+| `GET` | `/teams` | Daftar tim; filter `plant_id`, `search`, `name` (satu atau beberapa nilai) |
 | `POST` | `/teams` | Membuat tim (Admin) |
 | `PATCH` | `/teams/{team}` | Mengubah tim (Admin) |
 | `DELETE` | `/teams/{team}` | Menghapus tim (Admin) |
-| `GET` | `/samples` | Daftar sampel; filter `search`, `code`, `name`, `is_active`, `part_type_id`, `answer_key` (satu atau beberapa nilai) |
+| `GET` | `/samples` | Daftar sampel; filter `part_type_id`, `search`, `code`, `answer_key` (satu atau beberapa nilai) |
 | `POST` | `/samples` | Membuat sampel beserta answer key (Admin) |
 | `PATCH` | `/samples/{sample}` | Mengubah sampel (Admin) |
 | `DELETE` | `/samples/{sample}` | Menghapus sampel (Admin) |
@@ -185,13 +190,13 @@ Semua request melewati satu instance Dio di `lib/utils/request.dart`:
 
 ### Batasan kontrak saat ini
 
-`docs/api-contract.md` (revisi 24) sudah mendefinisikan endpoint sesi, evaluasi, ekspor, impor pengguna (termasuk unduh templat), dan log aktivitas. Bagian berikut masih belum dipublikasikan atau belum final di backend dan sengaja tidak dipanggil klien:
+`docs/api-contract.md` (revisi 28) sudah mendefinisikan endpoint sesi, evaluasi, ekspor, impor pengguna (termasuk unduh templat, `line_code`, `line_id`, issue `line_not_found`), dan log aktivitas. Bagian berikut masih belum dipublikasikan atau belum final di backend dan sengaja tidak dipanggil klien:
 
 - Judgement dan ambang batas per partisipan. Backend mengirim `agreement.judgement` tingkat sesi (`acceptable`, `marginal`, `unacceptable`, atau `null`) dari `all_vs_standard`, tetapi tidak mengirim ambang batas sebagai data.
 - Repeatability.
 - Evaluasi yang dipersistensi di server; endpoint evaluasi dihitung ulang setiap kali dipanggil dan bersifat hanya-baca.
 
-Kontrak revisi 24 mempertahankan `PUT`/`PATCH /sessions/{session}` untuk mengubah sebagian sesi `draft` (`session_date`, `response_time_limit_ms`, `sample_ids`, `participant_ids`; `team_id` dan `part_type_id` utama immutable). Klien memakai `PATCH` melalui aksi **Ubah sesi** pada detail draft; untuk mengubah tim atau tipe part utama, draft harus dihapus dan dibuat ulang. Tipe part tambahan tidak immutable: Admin dapat menambah atau menghapusnya pada draf lewat `sample_ids`.
+Kontrak revisi 25 mempertahankan `PUT`/`PATCH /sessions/{session}` untuk mengubah sebagian sesi `draft` (`session_date`, `response_time_limit_ms`, `sample_ids`, `participant_ids`; `team_id` dan `part_type_id` utama immutable). Klien memakai `PATCH` melalui aksi **Ubah sesi** pada detail draft; untuk mengubah tim atau tipe part utama, draft harus dihapus dan dibuat ulang. Tipe part tambahan tidak immutable: Admin dapat menambah atau menghapusnya pada draf lewat `sample_ids`.
 
 Klien sudah mengimplementasikan pembuatan sesi (`POST /sessions`), edit draft (`PATCH /sessions/{session}`), detail sesi, mulai sesi (`POST /sessions/{session}/start`), tutup paksa, hapus `draft`, daftar hasil tersimpan (`GET /sessions/{session}/results`), dan alur inspeksi Inspector (`start-run`, `current-sample`, pengiriman hasil).
 
@@ -199,9 +204,9 @@ Evaluasi sesi menampilkan `agreement.between_agreement`, `agreement.all_vs_stand
 
 Satu sesi dapat memuat beberapa tipe part. Sheet pembuatan/edit menampilkan seluruh sampel dari semua tipe part yang dikelompokkan per tipe part (utama lebih dulu); minimal satu sampel harus berasal dari tipe part utama, dan urutan inspeksi mengikuti urutan pemilihan sampel. Backend yang memvalidasi aturan tersebut; klien hanya mencegah pengiriman yang jelas-jelas tidak memenuhi syarat.
 
-Revisi 24 menambahkan `part_types` pada respons evaluasi: setiap entri memuat `part_type_id`, `part_type_name` (snapshot dari sampel sesi), `is_primary`, `samples_count`, `participants`, dan `agreement` dengan bentuk yang sama seperti total sesi. Klien menampilkannya di bawah **Evaluasi per tipe part** untuk Admin/Manager; penilaian tetap hanya dari `agreement.judgement` backend, dan tidak ada judgement per tipe part yang dihitung sendiri. Detail sesi juga memuat `part_type_ids`/`part_types`, sedangkan tiap sampel sesi menyimpan snapshot `part_type_id`/`part_type_name` agar sejarah tidak berubah saat master data diubah. Semua nilai tersebut diparsing apa adanya.
+Revisi 25 menambahkan `part_types` pada respons evaluasi: setiap entri memuat `part_type_id`, `part_type_name` (snapshot dari sampel sesi), `is_primary`, `samples_count`, `participants`, dan `agreement` dengan bentuk yang sama seperti total sesi. Klien menampilkannya di bawah **Evaluasi per tipe part** untuk Admin/Manager; penilaian tetap hanya dari `agreement.judgement` backend, dan tidak ada judgement per tipe part yang dihitung sendiri. Detail sesi juga memuat `part_type_ids`/`part_types`, sedangkan tiap sampel sesi menyimpan snapshot `part_type_id`/`part_type_name` agar sejarah tidak berubah saat master data diubah. Semua nilai tersebut diparsing apa adanya.
 
-Berkas ekspor revisi 24 menggunakan `record_type` (`session`, `participant`, `part_type`, `part_type_participant`) dan menambahkan kolom `part_type_id`, `part_type_name`, `is_primary`, serta `samples_count`. Klien hanya mengunduh dan membuka berkas dari `download_url` backend; ia tidak mengurai isi CSV/XLSX, tidak menurunkan judgement atau ambang batas, dan tidak mengubah format kolom.
+Berkas ekspor revisi 25 menggunakan `record_type` (`session`, `participant`, `part_type`, `part_type_participant`) dan menambahkan kolom `part_type_id`, `part_type_name`, `is_primary`, serta `samples_count`. Klien hanya mengunduh dan membuka berkas dari `download_url` backend; ia tidak mengurai isi CSV/XLSX, tidak menurunkan judgement atau ambang batas, dan tidak mengubah format kolom.
 
 ## 6. Autentikasi
 
@@ -214,7 +219,7 @@ Berkas ekspor revisi 24 menggunakan `record_type` (`session`, `participant`, `pa
 
 ## 7. Dashboard Berbasis Peran
 
-`DashboardPage` memakai shell visual yang sama dengan halaman login: backdrop gradien gelap, hero, dan panel konten melengkung. Top bar dasbor hanya berisi tombol menu sidebar dan **toggle terang/gelap**; logo, nama perusahaan, dan "Digital Gauge R&R System" tidak ditampilkan lagi di dasbor tetapi tetap ada di login/register. Dropdown bahasa hanya tersedia di halaman login/register dan Pengaturan. `GNav` di bagian bawah hanya memuat menu inti: **Dasbor** dan **Sesi** untuk semua peran, ditambah **Master Data** untuk Admin dan Manager (Manager hanya-baca). Menu sekunder berada di sidebar yang dibuka dari top bar: Admin mendapat tautan cepat manajemen pengguna, log aktivitas, pembuatan sesi, dan setiap seksi master data, sedangkan semua peran mendapat **Pengaturan**, **Muat ulang**, dan **Keluar**. Daftar sesi dimuat sekali dari `GET /api/v1/sessions` melalui `DashboardSessionsStore` dan dipakai bersama oleh tab Dasbor dan Sesi. Manager memuat evaluasi sesi selesai terbaru melalui `DashboardMetricsStore`.
+`DashboardPage` memakai shell visual yang sama dengan halaman login: backdrop gradien gelap, hero, dan panel konten melengkung. Top bar dasbor hanya berisi tombol menu sidebar dan **toggle terang/gelap**; logo, nama perusahaan, dan "Digital AAA System" tidak ditampilkan lagi di dasbor tetapi tetap ada di login/register. Dropdown bahasa hanya tersedia di halaman login/register dan Pengaturan. `GNav` di bagian bawah hanya memuat menu inti: **Dasbor** dan **Sesi** untuk semua peran, ditambah **Master Data** untuk Admin dan Manager (Manager hanya-baca). Menu sekunder berada di sidebar yang dibuka dari top bar: Admin mendapat tautan cepat manajemen pengguna, log aktivitas, pembuatan sesi, dan setiap seksi master data, sedangkan semua peran mendapat **Pengaturan**, **Muat ulang**, dan **Keluar**. Daftar sesi dimuat sekali dari `GET /api/v1/sessions` melalui `DashboardSessionsStore` dan dipakai bersama oleh tab Dasbor dan Sesi. Manager memuat evaluasi sesi selesai terbaru melalui `DashboardMetricsStore`.
 
 | Peran | Isi tab Dasbor | Sumber data |
 |---|---|---|
@@ -249,6 +254,7 @@ Aturan tampilan:
 Tab **Master Data** muncul untuk Admin dan Manager melalui `MasterDataStore`:
 
 - **plant**: kode, nama, dan status aktif.
+- **Lini produksi**: kode, nama, plant induk, dan status aktif, dengan filter kode, multi-filter plant, dan status aktif. Kode unik di antara lini produksi yang belum dihapus pada plant yang sama; keunikan itu tetap divalidasi backend.
 - **Tipe part**: nama.
 - **Tim**: nama dan plant induk, dengan filter nama dan multi-filter plant.
 - **Sampel**: kode, tipe part, dan answer key `good`/`defect`, dengan filter kode, tipe part (multi-select), answer key, dan akses ke riwayat answer key.
@@ -256,7 +262,7 @@ Tab **Master Data** muncul untuk Admin dan Manager melalui `MasterDataStore`:
 Perilaku yang dijaga:
 
 - Daftar, pencarian, filter, pembuatan, perubahan, dan penghapusan memakai endpoint master data di atas; Laravel tetap menjadi otoritas validasi, keunikan, dan otorisasi. Klien hanya menampilkan hasil backend.
-- Tombol filter kompak berada di samping kanan kolom **Cari data master** dengan tooltip **Filter · <seksi>**. Badge angka pada tombol menampilkan jumlah filter aktif walaupun sheet tertutup (pembaca layar mendapatkan label misalnya "2 filter aktif"); mengetuknya membuka bottom sheet Material berisi kontrol filter. Perubahan filter langsung diterapkan ke daftar di belakang sheet; tombol **Tutup** menutup sheet. Filter yang tersedia mengikuti kontrak revisi 24: `search`, `code`, `name`, dan `is_active` pada daftar yang relevan; `plant_id` pada teams, serta `part_type_id` dan `answer_key` pada samples. Tiap filter menerima satu atau beberapa nilai (`?code=A` atau `?code[]=A&code[]=B`). Teks filter di-debounce; nilai backend (`good`/`defect`, `1`/`0`) dikirim apa adanya, hanya label yang dilokalisasi.
+- Tombol filter kompak berada di samping kanan kolom **Cari data master** dengan tooltip **Filter · <seksi>**. Badge angka pada tombol menampilkan jumlah filter aktif walaupun sheet tertutup (pembaca layar mendapatkan label misalnya "2 filter aktif"); mengetuknya membuka bottom sheet Material berisi kontrol filter. Perubahan filter langsung diterapkan ke daftar di belakang sheet; tombol **Tutup** menutup sheet. Filter yang tersedia mengikuti kontrak revisi 26: `search`, `code`, `name`, dan `is_active` pada daftar yang relevan; `plant_id` pada lines dan teams, serta `part_type_id` dan `answer_key` pada samples. Tiap filter menerima satu atau beberapa nilai (`?code=A` atau `?code[]=A&code[]=B`). Teks filter di-debounce; nilai backend (`good`/`defect`, `1`/`0`) dikirim apa adanya, hanya label yang dilokalisasi.
 - Opsi filter, termasuk relasi **Tim** dan **Sampel**, adalah chip teks tanpa checkbox: latar, border, dan warna teks aksen menandakan opsi yang aktif. Memilih beberapa plant atau tipe part menggabungkannya dengan OR, sedangkan filter berbeda digabungkan dengan AND oleh Laravel. Memilih ulang opsi yang aktif menghapus hanya opsi itu; **Semua** menghapus seluruh filter relasi tersebut. Chip dibungkus dengan `Wrap` berjarak `AppSpacing.sm` dari kiri, bukan diratakan ke kedua tepi. Tombol `×` di dalam kolom **Cari data master** hanya membersihkan teks pencarian, bukan filter.
 - Permintaan dengan satu id relasi tetap memakai bentuk skalar (`?plant_id=1`); bila lebih dari satu, klien mengirim array sesuai kontrak (`?plant_id[]=1&plant_id[]=2`, demikian pula `part_type_id[]`). Filter disimpan per seksi, tetapi picker untuk form sesi sengaja memuat daftar tanpa filter agar sampel yang tersembunyi tetap tersedia.
 - Form memakai bottom sheet Material; dialog konfirmasi hapus dan pemilih satu nilai memakai kontrol Cupertino. Nilai `good`/`defect` dikirim apa adanya, tanpa diterjemahkan.
@@ -351,10 +357,10 @@ flutter build appbundle
 
 ## 10. Sumber Kontrak API & Pedoman
 
-- **API Contract**: [docs/api-contract.md](docs/api-contract.md)
+- **API Contract**: [docs/api-contract.md](docs/api-contract.md) (revisi 28)
 - **Pedoman Pengembang**: [AGENTS.md](AGENTS.md)
 
-## 11. Glosarium: plant
+## 11. Glosarium: plant dan lini produksi
 
 `Plant` adalah bangunan produksi atau gudang milik pabrik (BCP, UCP, Plant A-G, Warehouse A-G), bukan tanaman.
 
@@ -362,3 +368,10 @@ flutter build appbundle
 - Label UI: Indonesia dan Inggris "plant", Korea "공장" (menunggu konfirmasi penutur asli; tidak pernah 식물).
 - Nama dan kode plant berasal dari API dan tidak diterjemahkan.
 - Ikon memakai bangunan (`Icons.factory_outlined` untuk konsep plant), bukan ikon tanaman atau daun.
+
+`Line` adalah lini produksi di dalam satu plant, bukan garis geometris. Setiap lini produksi memiliki tepat satu plant induk.
+
+- Identifier kode (`Line`, `lines`, `line_id`, `plant_id`) dan field API tidak pernah berubah.
+- Label UI: Indonesia "Lini produksi", Inggris "Lines", Korea "라인".
+- Nama dan kode lini produksi berasal dari API dan tidak diterjemahkan.
+- Ikon memakai `Icons.timeline_rounded`, bukan ikon tanaman atau daun.

@@ -10,10 +10,10 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => 'Gauge R&R';
+  String get appTitle => 'Attribute Agreement Analysis';
 
   @override
-  String get brandSubtitle => '속성 Gauge R&R 검사 시스템';
+  String get brandSubtitle => '속성 일치도 분석 검사 시스템';
 
   @override
   String get actionRetry => '다시 시도';
@@ -28,13 +28,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loginSubtitle => '사원 코드와 비밀번호를 입력하세요.';
 
   @override
-  String get employeeCodeLabel => '사원 코드';
+  String get employeeCodeLabel => 'TT ID';
 
   @override
-  String get employeeCodePlaceholder => '예: EMP-0001';
+  String get employeeCodePlaceholder => '예: TT12345678';
 
   @override
-  String get employeeCodeRequired => '사원 코드를 입력해야 합니다.';
+  String get employeeCodeRequired => 'TT ID를 입력해야 합니다.';
 
   @override
   String get passwordLabel => '비밀번호';
@@ -353,7 +353,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get errorUnauthenticated => '세션이 만료되었습니다. 다시 로그인하세요.';
 
   @override
-  String get errorInvalidCredentials => '사원 코드 또는 비밀번호가 올바르지 않습니다.';
+  String get errorInvalidCredentials => 'TT ID 또는 비밀번호가 올바르지 않습니다.';
 
   @override
   String get errorAccountPending => '계정이 아직 관리자 승인을 기다리고 있습니다.';
@@ -382,7 +382,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get companyName => 'PT TKG TAEKWANG INDONESIA';
 
   @override
-  String get digitalGrrSystem => 'Digital Gauge R&R System';
+  String get digitalAaaSystem => 'Digital AAA System';
 
   @override
   String get qualityControlPlatform => 'QUALITY CONTROL PLATFORM';
@@ -397,7 +397,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get welcomeTitle => '환영합니다';
 
   @override
-  String get welcomeSubtitle => '회사 계정으로 로그인하세요.';
+  String get welcomeSubtitle => 'TT ID로 로그인하세요.';
 
   @override
   String get rememberMe => '로그인 상태 유지';
@@ -708,10 +708,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get masterDataTitle => '마스터 데이터';
 
   @override
-  String get masterDataSubtitle => '공장, 부품 유형, 팀, 검사 샘플을 관리하세요.';
+  String get masterDataSubtitle => '공장, 라인, 부품 유형, 팀, 검사 샘플을 관리하세요.';
 
   @override
   String get masterDataPlants => '공장';
+
+  @override
+  String get masterDataLines => '라인';
 
   @override
   String get masterDataPartTypes => '부품 유형';
@@ -745,6 +748,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get masterDataEditSample => '샘플 수정';
+
+  @override
+  String get masterDataAddLine => '라인 추가';
+
+  @override
+  String get masterDataEditLine => '라인 수정';
 
   @override
   String get masterDataMoreActions => '추가 작업';
@@ -827,6 +836,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get masterDataPlantCodeFilterHint => '공장 코드';
 
   @override
+  String get masterDataLineCodeFilterHint => '라인 코드';
+
+  @override
   String get masterDataPartTypeNameFilterHint => '부품 유형 이름';
 
   @override
@@ -895,6 +907,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get masterDataEmptySamples => '정답 키와 함께 샘플을 추가하세요.';
+
+  @override
+  String get masterDataEmptyLines => '생산 라인을 추가하고 공장과 연결하세요.';
 
   @override
   String get masterDataSearchHint => '마스터 데이터 검색';
@@ -1292,6 +1307,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String usersLineValue(String line) {
+    return '라인: $line';
+  }
+
+  @override
   String get usersCreated => '사용자가 생성되었습니다.';
 
   @override
@@ -1362,6 +1382,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sessionsSampleOrderHint => '검사 순서는 샘플을 선택한 순서를 따릅니다.';
+
+  @override
+  String get sessionsSampleSearchLabel => '샘플 검색';
+
+  @override
+  String get sessionsSampleSearchHint => '샘플 코드 입력';
+
+  @override
+  String get sessionsInspectorSearchLabel => '검사자 검색';
+
+  @override
+  String get sessionsInspectorSearchHint => '이름 또는 TT ID 입력';
 
   @override
   String get sessionsPrimaryPartTypeBadge => '주요';
@@ -1728,6 +1760,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get usersImportIssueTeamNameAmbiguous => '팀 이름이 고유하지 않습니다.';
+
+  @override
+  String get usersImportIssueLineNotFound => '생산 라인을 찾을 수 없습니다.';
 
   @override
   String get usersImportIssueDuplicateInFile => '파일에 사원 코드가 중복되었습니다.';

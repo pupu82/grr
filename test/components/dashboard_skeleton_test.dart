@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/components/common/app_skeleton.dart';
-import 'package:grr/components/dashboard/dashboard_skeleton.dart';
-import 'package:grr/theme/app_theme.dart';
+import 'package:aaa/components/common/app_skeleton.dart';
+import 'package:aaa/components/dashboard/dashboard_skeleton.dart';
+import 'package:aaa/theme/app_theme.dart';
 
 Widget _app(Widget child) {
   return MaterialApp(

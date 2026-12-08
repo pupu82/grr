@@ -10,10 +10,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Gauge R&R';
+  String get appTitle => 'Attribute Agreement Analysis';
 
   @override
-  String get brandSubtitle => 'Attribute Gauge R&R inspection system';
+  String get brandSubtitle => 'Attribute Agreement Analysis inspection system';
 
   @override
   String get actionRetry => 'Try again';
@@ -28,13 +28,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginSubtitle => 'Use your employee code and password.';
 
   @override
-  String get employeeCodeLabel => 'Employee code';
+  String get employeeCodeLabel => 'TT ID';
 
   @override
-  String get employeeCodePlaceholder => 'Example: EMP-0001';
+  String get employeeCodePlaceholder => 'Example: TT12345678';
 
   @override
-  String get employeeCodeRequired => 'Employee code is required.';
+  String get employeeCodeRequired => 'TT ID is required.';
 
   @override
   String get passwordLabel => 'Password';
@@ -367,8 +367,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has ended. Please sign in again.';
 
   @override
-  String get errorInvalidCredentials =>
-      'Employee code or password is incorrect.';
+  String get errorInvalidCredentials => 'TT ID or password is incorrect.';
 
   @override
   String get errorAccountPending =>
@@ -402,7 +401,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyName => 'PT TKG TAEKWANG INDONESIA';
 
   @override
-  String get digitalGrrSystem => 'Digital Gauge R&R System';
+  String get digitalAaaSystem => 'Digital AAA System';
 
   @override
   String get qualityControlPlatform => 'QUALITY CONTROL PLATFORM';
@@ -418,7 +417,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeTitle => 'Welcome';
 
   @override
-  String get welcomeSubtitle => 'Sign in using your company account.';
+  String get welcomeSubtitle => 'Sign in using your TT ID.';
 
   @override
   String get rememberMe => 'Remember me';
@@ -744,10 +743,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get masterDataSubtitle =>
-      'Manage plants, part types, teams and inspection samples.';
+      'Manage plants, lines, part types, teams and inspection samples.';
 
   @override
   String get masterDataPlants => 'Plants';
+
+  @override
+  String get masterDataLines => 'Lines';
 
   @override
   String get masterDataPartTypes => 'Part types';
@@ -781,6 +783,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get masterDataEditSample => 'Edit sample';
+
+  @override
+  String get masterDataAddLine => 'Add line';
+
+  @override
+  String get masterDataEditLine => 'Edit line';
 
   @override
   String get masterDataMoreActions => 'More actions';
@@ -864,6 +872,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get masterDataPlantCodeFilterHint => 'Plant code';
 
   @override
+  String get masterDataLineCodeFilterHint => 'Line code';
+
+  @override
   String get masterDataPartTypeNameFilterHint => 'Part type name';
 
   @override
@@ -935,6 +946,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get masterDataEmptySamples =>
       'Add a sample together with its answer key.';
+
+  @override
+  String get masterDataEmptyLines =>
+      'Add a production line and link it to a plant.';
 
   @override
   String get masterDataSearchHint => 'Search master data';
@@ -1337,6 +1352,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String usersLineValue(String line) {
+    return 'Line: $line';
+  }
+
+  @override
   String get usersCreated => 'User created.';
 
   @override
@@ -1409,6 +1429,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sessionsSampleOrderHint =>
       'Inspection order follows the order in which samples are selected.';
+
+  @override
+  String get sessionsSampleSearchLabel => 'Sample Search';
+
+  @override
+  String get sessionsSampleSearchHint => 'Enter sample code';
+
+  @override
+  String get sessionsInspectorSearchLabel => 'Search inspectors';
+
+  @override
+  String get sessionsInspectorSearchHint => 'Enter name or TT ID';
 
   @override
   String get sessionsPrimaryPartTypeBadge => 'Primary';
@@ -1789,6 +1821,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get usersImportIssueTeamNameAmbiguous =>
       'The team name is not unique.';
+
+  @override
+  String get usersImportIssueLineNotFound =>
+      'The production line is not found.';
 
   @override
   String get usersImportIssueDuplicateInFile =>

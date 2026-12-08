@@ -112,7 +112,7 @@ Future<void> bootstrap() async {
   ]);
 
   runApp(
-    GrrApp(
+    AaaApp(
       authStore: authStore,
       localeStore: localeStore,
       themeStore: themeStore,
@@ -135,8 +135,8 @@ Future<void> bootstrap() async {
 }
 
 /// Root widget. Keeps the theme and localization wiring centralized.
-class GrrApp extends StatelessWidget {
-  const GrrApp({
+class AaaApp extends StatelessWidget {
+  const AaaApp({
     super.key,
     required this.authStore,
     required this.localeStore,

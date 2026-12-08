@@ -7,6 +7,7 @@ import '../../components/forms/app_text_field.dart';
 import '../../components/forms/selection_picker.dart';
 import '../../constants/app_enums.dart';
 import '../../generated/localization/app_localizations.dart';
+import '../../model/master_data/line.dart';
 import '../../model/master_data/master_data_requests.dart';
 import '../../model/master_data/part_type.dart';
 import '../../model/master_data/plant.dart';
@@ -26,6 +27,24 @@ Future<bool> showPlantFormSheet(BuildContext context, {Plant? plant}) async {
     isScrollControlled: true,
     useSafeArea: true,
     builder: (sheetContext) => _PlantFormSheet(plant: plant),
+  );
+  return result ?? false;
+}
+
+/// Opens the create/edit sheet for a production line. Returns `true` after a
+/// save.
+Future<bool> showLineFormSheet(BuildContext context, {Line? line}) async {
+  final store = context.read<MasterDataStore>();
+  await store.ensureSectionLoaded(MasterDataSection.plants);
+  if (!context.mounted) {
+    return false;
+  }
+
+  final result = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (sheetContext) => _LineFormSheet(line: line),
   );
   return result ?? false;
 }
@@ -213,6 +232,209 @@ class _PlantFormSheetState extends State<_PlantFormSheet> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _submit(),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.masterDataActiveLabel),
+          subtitle: Text(l10n.masterDataActiveHint),
+          value: _isActive,
+          activeThumbColor: AppPalette.of(context).accent,
+          onChanged: _isSaving
+              ? null
+              : (value) => setState(() => _isActive = value),
+        ),
+      ],
+    );
+  }
+}
+
+class _LineFormSheet extends StatefulWidget {
+  const _LineFormSheet({this.line});
+
+  final Line? line;
+
+  @override
+  State<_LineFormSheet> createState() => _LineFormSheetState();
+}
+
+class _LineFormSheetState extends State<_LineFormSheet> {
+  late final TextEditingController _codeController;
+  late final TextEditingController _nameController;
+  Plant? _selectedPlant;
+  late bool _isActive;
+
+  bool _isSaving = false;
+  AppException? _error;
+  String? _codeError;
+  String? _nameError;
+  String? _plantError;
+
+  bool get _isEditing => widget.line != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final line = widget.line;
+    _codeController = TextEditingController(text: line?.code ?? '');
+    _nameController = TextEditingController(text: line?.name ?? '');
+    _selectedPlant = line?.plant;
+    _isActive = line?.isActive ?? true;
+  }
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickPlant() async {
+    final l10n = AppLocalizations.of(context);
+    final store = context.read<MasterDataStore>();
+    final plant = await showAppPicker<Plant>(
+      context: context,
+      title: l10n.masterDataSelectPlant,
+      items: store.plants,
+      selected: _selectedPlant,
+      labelOf: (item) => item.name,
+      cancelLabel: l10n.actionCancel,
+      doneLabel: l10n.masterDataSelectAction,
+    );
+    if (plant != null && mounted) {
+      setState(() {
+        _selectedPlant = plant;
+        _plantError = null;
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
+    if (_isSaving || !_validate(l10n)) {
+      return;
+    }
+
+    final store = context.read<MasterDataStore>();
+    setState(() {
+      _isSaving = true;
+      _error = null;
+    });
+
+    try {
+      final code = _codeController.text.trim();
+      final name = _nameController.text.trim();
+      final plantId = _selectedPlant!.id;
+      final request = _isEditing
+          ? LineRequest.update(
+              plantId: plantId,
+              code: code,
+              name: name,
+              isActive: _isActive,
+            )
+          : LineRequest.create(
+              plantId: plantId,
+              code: code,
+              name: name,
+              isActive: _isActive,
+            );
+      if (_isEditing) {
+        await store.updateLine(widget.line!.id, request);
+      } else {
+        await store.createLine(request);
+      }
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pop(true);
+    } on AppException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isSaving = false;
+        _error = error;
+        _codeError = error.fieldErrors['code'];
+        _nameError = error.fieldErrors['name'];
+        _plantError = error.fieldErrors['plant_id'];
+      });
+    }
+  }
+
+  bool _validate(AppLocalizations l10n) {
+    final code = _codeController.text.trim();
+    final name = _nameController.text.trim();
+
+    final codeError = code.isEmpty
+        ? l10n.masterDataCodeRequired
+        : code.length > 30
+        ? l10n.masterDataCodeTooLong(30)
+        : null;
+    final nameError = name.isEmpty
+        ? l10n.masterDataNameRequired
+        : name.length > 100
+        ? l10n.masterDataNameTooLong(100)
+        : null;
+    final plantError = _selectedPlant == null
+        ? l10n.masterDataPlantRequired
+        : null;
+
+    setState(() {
+      _codeError = codeError;
+      _nameError = nameError;
+      _plantError = plantError;
+    });
+    return codeError == null && nameError == null && plantError == null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final store = context.watch<MasterDataStore>();
+
+    return _FormSheet(
+      title: _isEditing ? l10n.masterDataEditLine : l10n.masterDataAddLine,
+      error: _error,
+      isSaving: _isSaving,
+      onSubmit: _submit,
+      children: [
+        AppTextField(
+          controller: _codeController,
+          label: l10n.masterDataCodeLabel,
+          placeholder: l10n.masterDataCodePlaceholder,
+          errorText: _codeError,
+          prefixIcon: Icons.tag,
+          enabled: !_isSaving,
+          textInputAction: TextInputAction.next,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        AppTextField(
+          controller: _nameController,
+          label: l10n.masterDataNameLabel,
+          placeholder: l10n.masterDataNamePlaceholder,
+          errorText: _nameError,
+          prefixIcon: Icons.label_outline,
+          enabled: !_isSaving,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        AppPickerField(
+          label: l10n.masterDataPlantLabel,
+          valueLabel: _selectedPlant?.name,
+          icon: masterDataSectionIcon(MasterDataSection.plants),
+          errorText: _plantError,
+          enabled: !_isSaving && store.plants.isNotEmpty,
+          onTap: _pickPlant,
+        ),
+        if (store.plants.isEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.masterDataNoPlantsAvailable,
+            style: AppTextStyles.caption.copyWith(
+              color: AppPalette.of(context).danger,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.sm),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

@@ -480,6 +480,15 @@ class _UserImportSheetState extends State<UserImportSheet> {
                 ),
               ),
             ],
+            if (row.lineCode != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                l10n.usersLineValue(row.lineCode!),
+                style: AppTextStyles.caption.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+            ],
             if (row.issues.isNotEmpty) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
               Wrap(
@@ -697,6 +706,7 @@ class _UserImportSheetState extends State<UserImportSheet> {
       UserImportIssueCode.teamNotFound => l10n.usersImportIssueTeamNotFound,
       UserImportIssueCode.teamNameAmbiguous =>
         l10n.usersImportIssueTeamNameAmbiguous,
+      UserImportIssueCode.lineNotFound => l10n.usersImportIssueLineNotFound,
       UserImportIssueCode.duplicateInFile =>
         l10n.usersImportIssueDuplicateInFile,
       UserImportIssueCode.employeeCodeDeleted =>

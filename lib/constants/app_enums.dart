@@ -1,4 +1,4 @@
-/// Roles supported by the Gauge R&R backend.
+/// Roles supported by the Attribute Agreement Analysis backend.
 ///
 /// Flutter only uses these values for presentation. Laravel remains the
 /// authorization authority. Localized labels live in
@@ -112,7 +112,7 @@ enum SessionStatus {
   }
 }
 
-/// Session-level Gauge R&R judgement returned by the backend.
+/// Session-level Attribute Agreement Analysis judgement returned by the backend.
 ///
 /// Mirrors `agreement.judgement` in the evaluation response. The client only
 /// displays the backend value; thresholds and per-participant judgement are not

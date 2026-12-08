@@ -1,14 +1,14 @@
 {
   "@@locale": "id",
-  "appTitle": "Gauge R&R",
-  "brandSubtitle": "Sistem inspeksi attribute Gauge R&R",
+  "appTitle": "Attribute Agreement Analysis",
+  "brandSubtitle": "Sistem inspeksi Attribute Agreement Analysis",
   "actionRetry": "Coba lagi",
   "actionOk": "Mengerti",
   "loginTitle": "Masuk",
   "loginSubtitle": "Gunakan kode karyawan dan kata sandi Anda.",
-  "employeeCodeLabel": "Kode karyawan",
-  "employeeCodePlaceholder": "Contoh: EMP-0001",
-  "employeeCodeRequired": "Kode karyawan wajib diisi.",
+  "employeeCodeLabel": "TT ID",
+  "employeeCodePlaceholder": "Contoh: TT12345678",
+  "employeeCodeRequired": "TT ID wajib diisi.",
   "passwordLabel": "Kata sandi",
   "passwordPlaceholder": "Masukkan kata sandi",
   "passwordRequired": "Kata sandi wajib diisi.",
@@ -112,7 +112,7 @@
   "errorSessionStorageFailed": "Sesi tidak dapat disimpan di perangkat. Silakan coba lagi.",
   "errorSessionClearFailed": "Sesi lokal tidak dapat dihapus sepenuhnya. Tutup aplikasi lalu masuk kembali.",
   "errorUnauthenticated": "Sesi Anda telah berakhir. Silakan masuk kembali.",
-  "errorInvalidCredentials": "Kode karyawan atau kata sandi tidak sesuai.",
+  "errorInvalidCredentials": "TT ID atau kata sandi tidak sesuai.",
   "errorAccountPending": "Akun Anda masih menunggu persetujuan administrator.",
   "errorAccountInactive": "Akun Anda tidak aktif. Hubungi administrator.",
   "errorPasswordChangeRequired": "Anda harus mengganti kata sandi sebelum melanjutkan.",
@@ -128,12 +128,12 @@
   },
   "errorHttpError": "Terjadi kesalahan yang tidak terduga. Silakan coba lagi.",
   "companyName": "PT TKG TAEKWANG INDONESIA",
-  "digitalGrrSystem": "Digital Gauge R&R System",
+  "digitalAaaSystem": "Digital AAA System",
   "qualityControlPlatform": "QUALITY CONTROL PLATFORM",
   "heroTitle": "Measurement you can trust.",
   "heroSubtitle": "Evaluasi sistem ukur yang konsisten, akurat, dan siap diaudit.",
   "welcomeTitle": "Selamat datang",
-  "welcomeSubtitle": "Masuk menggunakan akun perusahaan Anda.",
+  "welcomeSubtitle": "Masuk menggunakan TT ID Anda.",
   "rememberMe": "Ingat saya",
   "forgotPassword": "Lupa kata sandi?",
   "forgotPasswordMessage": "Silakan hubungi administrator sistem perusahaan untuk mereset kata sandi akun Anda.",
@@ -255,8 +255,9 @@
   "sidebarGeneral": "Umum",
   "masterDataEyebrow": "MASTER DATA",
   "masterDataTitle": "Master data",
-  "masterDataSubtitle": "Kelola plant, tipe part, tim, dan sampel inspeksi.",
+  "masterDataSubtitle": "Kelola plant, lini produksi, tipe part, tim, dan sampel inspeksi.",
   "masterDataPlants": "Plant",
+  "masterDataLines": "Lini produksi",
   "masterDataPartTypes": "Tipe Part",
   "masterDataTeams": "Tim",
   "masterDataSamples": "Sampel",
@@ -268,6 +269,8 @@
   "masterDataEditPartType": "Ubah tipe part",
   "masterDataEditTeam": "Ubah tim",
   "masterDataEditSample": "Ubah sampel",
+  "masterDataAddLine": "Tambah lini produksi",
+  "masterDataEditLine": "Ubah lini produksi",
   "masterDataMoreActions": "Tindakan lainnya",
   "masterDataEditAction": "Ubah",
   "masterDataHistoryAction": "Riwayat kunci jawaban",
@@ -301,6 +304,7 @@
   },
   "masterDataClearFilter": "Hapus filter",
   "masterDataPlantCodeFilterHint": "Kode plant",
+  "masterDataLineCodeFilterHint": "Kode lini produksi",
   "masterDataPartTypeNameFilterHint": "Nama tipe part",
   "masterDataTeamNameFilterHint": "Nama tim",
   "masterDataSampleCodeFilterHint": "Kode sampel",
@@ -337,6 +341,7 @@
   "masterDataEmptyPartTypes": "Tambahkan tipe part untuk mengelompokkan sampel.",
   "masterDataEmptyTeams": "Tambahkan tim dan hubungkan dengan plant.",
   "masterDataEmptySamples": "Tambahkan sampel beserta kunci jawabannya.",
+  "masterDataEmptyLines": "Tambahkan lini produksi dan hubungkan dengan plant.",
   "masterDataSearchHint": "Cari data master",
   "masterDataRecordCount": "{count} data",
   "@masterDataRecordCount": {
@@ -570,6 +575,14 @@
       }
     }
   },
+  "usersLineValue": "Lini: {line}",
+  "@usersLineValue": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
   "usersCreated": "Pengguna dibuat.",
   "usersReactivateTitle": "Aktifkan kembali pengguna",
   "usersReactivateMessage": "Pilih tim untuk \"{name}\" karena akun ini belum memiliki tim.",
@@ -613,6 +626,10 @@
     }
   },
   "sessionsSampleOrderHint": "Urutan inspeksi mengikuti urutan pemilihan sampel.",
+  "sessionsSampleSearchLabel": "Cari sampel",
+  "sessionsSampleSearchHint": "Masukkan kode sampel",
+  "sessionsInspectorSearchLabel": "Cari inspektur",
+  "sessionsInspectorSearchHint": "Masukkan nama atau TT ID",
   "sessionsPrimaryPartTypeBadge": "Utama",
   "sessionsParticipantsLabel": "{count} inspektur aktif di tim",
   "@sessionsParticipantsLabel": {
@@ -816,6 +833,7 @@
   "usersImportIssueResetPasswordInvalid": "Nilai atur ulang kata sandi tidak valid.",
   "usersImportIssueTeamNotFound": "Tim tidak ditemukan.",
   "usersImportIssueTeamNameAmbiguous": "Nama tim tidak unik.",
+  "usersImportIssueLineNotFound": "Lini produksi tidak ditemukan.",
   "usersImportIssueDuplicateInFile": "Kode karyawan duplikat dalam berkas.",
   "usersImportIssueEmployeeCodeDeleted": "Kode karyawan tidak dapat dipakai kembali.",
   "reportExportAction": "Ekspor evaluasi",

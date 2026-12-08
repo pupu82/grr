@@ -1,14 +1,15 @@
 import 'package:dio/dio.dart';
-import 'package:grr/api/master_data_api.dart';
-import 'package:grr/constants/app_enums.dart';
-import 'package:grr/model/master_data/master_data_requests.dart';
-import 'package:grr/model/master_data/part_type.dart';
-import 'package:grr/model/master_data/plant.dart';
-import 'package:grr/model/master_data/sample.dart';
-import 'package:grr/model/master_data/sample_key_history.dart';
-import 'package:grr/model/master_data/team.dart';
-import 'package:grr/model/pagination.dart';
-import 'package:grr/utils/app_exception.dart';
+import 'package:aaa/api/master_data_api.dart';
+import 'package:aaa/constants/app_enums.dart';
+import 'package:aaa/model/master_data/line.dart';
+import 'package:aaa/model/master_data/master_data_requests.dart';
+import 'package:aaa/model/master_data/part_type.dart';
+import 'package:aaa/model/master_data/plant.dart';
+import 'package:aaa/model/master_data/sample.dart';
+import 'package:aaa/model/master_data/sample_key_history.dart';
+import 'package:aaa/model/master_data/team.dart';
+import 'package:aaa/model/pagination.dart';
+import 'package:aaa/utils/app_exception.dart';
 
 /// [MasterDataApi] substitute for widget and store tests.
 ///
@@ -17,6 +18,7 @@ import 'package:grr/utils/app_exception.dart';
 class FakeMasterDataApi extends MasterDataApi {
   FakeMasterDataApi({
     List<Plant> plants = const <Plant>[],
+    List<Line> lines = const <Line>[],
     List<PartType> partTypes = const <PartType>[],
     List<Team> teams = const <Team>[],
     List<Sample> samples = const <Sample>[],
@@ -24,6 +26,7 @@ class FakeMasterDataApi extends MasterDataApi {
     this.pageSize = 50,
     this.listError,
   }) : plants = List<Plant>.of(plants),
+       lines = List<Line>.of(lines),
        partTypes = List<PartType>.of(partTypes),
        teams = List<Team>.of(teams),
        samples = List<Sample>.of(samples),
@@ -31,6 +34,7 @@ class FakeMasterDataApi extends MasterDataApi {
        super(Dio());
 
   List<Plant> plants;
+  List<Line> lines;
   List<PartType> partTypes;
   List<Team> teams;
   List<Sample> samples;
@@ -45,6 +49,10 @@ class FakeMasterDataApi extends MasterDataApi {
   final List<String?> plantSearches = <String?>[];
   final List<String?> plantCodeFilters = <String?>[];
   final List<bool?> plantActiveFilters = <bool?>[];
+  final List<String?> lineSearches = <String?>[];
+  final List<String?> lineCodeFilters = <String?>[];
+  final List<bool?> lineActiveFilters = <bool?>[];
+  final List<List<int>?> linePlantFilters = <List<int>?>[];
   final List<String?> partTypeSearches = <String?>[];
   final List<String?> partTypeNameFilters = <String?>[];
   final List<String?> teamSearches = <String?>[];
@@ -57,6 +65,7 @@ class FakeMasterDataApi extends MasterDataApi {
   final List<int> keyHistorySampleIds = <int>[];
 
   final List<int> plantPages = <int>[];
+  final List<int> linePages = <int>[];
   final List<int> partTypePages = <int>[];
   final List<int> teamPages = <int>[];
   final List<int> samplePages = <int>[];
@@ -81,6 +90,32 @@ class FakeMasterDataApi extends MasterDataApi {
           (plant) =>
               (code == null || plant.code.contains(code)) &&
               (isActive == null || plant.isActive == isActive),
+        )
+        .toList(growable: false);
+    return _pageOf(filtered, page);
+  }
+
+  @override
+  Future<PagedList<Line>> listLines({
+    String? search,
+    String? code,
+    bool? isActive,
+    List<int>? plantIds,
+    int page = 1,
+  }) async {
+    lineSearches.add(search);
+    lineCodeFilters.add(code);
+    lineActiveFilters.add(isActive);
+    linePlantFilters.add(plantIds);
+    linePages.add(page);
+    _throwIfNeeded();
+    final ids = plantIds == null || plantIds.isEmpty ? null : plantIds.toSet();
+    final filtered = lines
+        .where(
+          (line) =>
+              (code == null || line.code.contains(code)) &&
+              (isActive == null || line.isActive == isActive) &&
+              (ids == null || ids.contains(line.plantId)),
         )
         .toList(growable: false);
     return _pageOf(filtered, page);
@@ -216,6 +251,37 @@ class FakeMasterDataApi extends MasterDataApi {
   @override
   Future<void> deletePlant(int id) async {
     plants = plants.where((item) => item.id != id).toList(growable: false);
+  }
+
+  @override
+  Future<Line> createLine(LineRequest request) async {
+    final line = Line(
+      id: _nextId++,
+      plantId: request.plantId ?? 0,
+      code: request.code ?? '',
+      name: request.name ?? '',
+      isActive: request.isActive ?? true,
+    );
+    lines = [...lines, line];
+    return line;
+  }
+
+  @override
+  Future<Line> updateLine(int id, LineRequest request) async {
+    final line = Line(
+      id: id,
+      plantId: request.plantId ?? 0,
+      code: request.code ?? '',
+      name: request.name ?? '',
+      isActive: request.isActive ?? true,
+    );
+    lines = [for (final item in lines) item.id == id ? line : item];
+    return line;
+  }
+
+  @override
+  Future<void> deleteLine(int id) async {
+    lines = lines.where((item) => item.id != id).toList(growable: false);
   }
 
   @override

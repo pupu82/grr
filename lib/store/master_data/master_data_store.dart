@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../api/master_data_api.dart';
 import '../../constants/app_enums.dart';
+import '../../model/master_data/line.dart';
 import '../../model/master_data/master_data_requests.dart';
 import '../../model/master_data/part_type.dart';
 import '../../model/master_data/plant.dart';
@@ -14,7 +15,7 @@ import '../../model/pagination.dart';
 import '../../utils/app_exception.dart';
 
 /// Master-data resources managed by the admin screen.
-enum MasterDataSection { plants, partTypes, teams, samples }
+enum MasterDataSection { plants, lines, partTypes, teams, samples }
 
 /// Explicit lifecycle of a master-data list or request.
 enum MasterDataStatus { idle, loading, success, error }
@@ -43,6 +44,9 @@ class MasterDataStore extends ChangeNotifier {
   // array, with OR applied inside a filter by Laravel.
   final List<String> _plantCodeFilters = <String>[];
   final List<bool> _plantIsActiveFilters = <bool>[];
+  final Set<int> _linePlantFilterIds = <int>{};
+  final List<String> _lineCodeFilters = <String>[];
+  final List<bool> _lineIsActiveFilters = <bool>[];
   final List<String> _partTypeNameFilters = <String>[];
   final Set<int> _teamPlantFilterIds = <int>{};
   final List<String> _teamNameFilters = <String>[];
@@ -73,6 +77,7 @@ class MasterDataStore extends ChangeNotifier {
   final Set<MasterDataSection> _pickerLoadedSections = <MasterDataSection>{};
 
   List<Plant> _plants = const <Plant>[];
+  List<Line> _lines = const <Line>[];
   List<PartType> _partTypes = const <PartType>[];
   List<Team> _teams = const <Team>[];
   List<Sample> _samples = const <Sample>[];
@@ -106,6 +111,23 @@ class MasterDataStore extends ChangeNotifier {
 
   /// First active state, kept for single-value callers.
   bool? get plantIsActiveFilter => _first(_plantIsActiveFilters);
+
+  /// Plant ids applied to the line list (OR inside the filter).
+  Set<int> get linePlantFilterIds => Set<int>.unmodifiable(_linePlantFilterIds);
+
+  /// Line codes applied to the line list (OR inside the filter).
+  List<String> get lineCodeFilters =>
+      List<String>.unmodifiable(_lineCodeFilters);
+
+  /// First line code, kept for single-value callers.
+  String? get lineCodeFilter => _first(_lineCodeFilters);
+
+  /// Active states applied to the line list (OR inside the filter).
+  List<bool> get lineIsActiveFilters =>
+      List<bool>.unmodifiable(_lineIsActiveFilters);
+
+  /// First active state, kept for single-value callers.
+  bool? get lineIsActiveFilter => _first(_lineIsActiveFilters);
 
   /// Part type names applied to the part type list (OR inside the filter).
   List<String> get partTypeNameFilters =>
@@ -148,6 +170,8 @@ class MasterDataStore extends ChangeNotifier {
 
   List<Plant> get plants => _plants;
 
+  List<Line> get lines => _lines;
+
   List<PartType> get partTypes => _partTypes;
 
   List<Team> get teams => _teams;
@@ -175,6 +199,7 @@ class MasterDataStore extends ChangeNotifier {
   int get _loadedCount {
     return switch (_section) {
       MasterDataSection.plants => _plants.length,
+      MasterDataSection.lines => _lines.length,
       MasterDataSection.partTypes => _partTypes.length,
       MasterDataSection.teams => _teams.length,
       MasterDataSection.samples => _samples.length,
@@ -302,6 +327,76 @@ class MasterDataStore extends ChangeNotifier {
     );
   }
 
+  /// Adds or removes one plant from the line filter.
+  Future<void> toggleLinePlantFilter(int plantId) {
+    return _applyFilter(MasterDataSection.lines, () {
+      if (!_linePlantFilterIds.remove(plantId)) {
+        _linePlantFilterIds.add(plantId);
+      }
+      return true;
+    });
+  }
+
+  /// Clears the plant filter of the line list.
+  Future<void> clearLinePlantFilter() {
+    return _applyFilter(MasterDataSection.lines, () {
+      if (_linePlantFilterIds.isEmpty) {
+        return false;
+      }
+      _linePlantFilterIds.clear();
+      return true;
+    });
+  }
+
+  /// Applies one line code, replacing earlier values.
+  Future<void> setLineCodeFilter(String value) =>
+      setLineCodeFilters(<String>[value]);
+
+  /// Applies several line codes (OR inside the filter).
+  Future<void> setLineCodeFilters(Iterable<String> values) {
+    return _setFilterValues(
+      MasterDataSection.lines,
+      _lineCodeFilters,
+      _cleanStrings(values),
+    );
+  }
+
+  /// Adds or removes one line code from the filter.
+  Future<void> toggleLineCodeFilter(String value) {
+    return _toggleFilterValue(
+      MasterDataSection.lines,
+      _lineCodeFilters,
+      value.trim(),
+    );
+  }
+
+  /// Applies one active state, or clears the filter with `null`.
+  Future<void> setLineIsActiveFilter(bool? value) {
+    return _setFilterValues(
+      MasterDataSection.lines,
+      _lineIsActiveFilters,
+      value == null ? const <bool>[] : <bool>[value],
+    );
+  }
+
+  /// Applies several active states to the line list (OR inside the filter).
+  Future<void> setLineIsActiveFilters(Iterable<bool> values) {
+    return _setFilterValues(
+      MasterDataSection.lines,
+      _lineIsActiveFilters,
+      values.toSet().toList(growable: false),
+    );
+  }
+
+  /// Adds or removes one active state from the line filter.
+  Future<void> toggleLineIsActiveFilter(bool value) {
+    return _toggleFilterValue(
+      MasterDataSection.lines,
+      _lineIsActiveFilters,
+      value,
+    );
+  }
+
   /// Applies one part type name, replacing earlier values.
   Future<void> setPartTypeNameFilter(String value) =>
       setPartTypeNameFilters(<String>[value]);
@@ -365,6 +460,24 @@ class MasterDataStore extends ChangeNotifier {
       _teamNameFilters,
       value.trim(),
     );
+  }
+
+  /// Applies one part type id, replacing earlier values.
+  Future<void> setSamplePartTypeFilter(int partTypeId) =>
+      setSamplePartTypeFilters(<int>[partTypeId]);
+
+  /// Applies several part type ids to the sample list (OR inside the filter).
+  Future<void> setSamplePartTypeFilters(Iterable<int> values) {
+    return _applyFilter(MasterDataSection.samples, () {
+      final next = values.toSet();
+      if (setEquals(_samplePartTypeFilterIds, next)) {
+        return false;
+      }
+      _samplePartTypeFilterIds
+        ..clear()
+        ..addAll(next);
+      return true;
+    });
   }
 
   /// Adds or removes one part type from the sample filter.
@@ -536,6 +649,13 @@ class MasterDataStore extends ChangeNotifier {
             ...result.items,
           ]);
           _pages[section] = result.meta;
+        case MasterDataSection.lines:
+          final result = await _api.listLinesWithFilters(filters);
+          if (requestId != _requestIds[section]) {
+            return;
+          }
+          _lines = List<Line>.unmodifiable(<Line>[..._lines, ...result.items]);
+          _pages[section] = result.meta;
         case MasterDataSection.partTypes:
           final result = await _api.listPartTypesWithFilters(filters);
           if (requestId != _requestIds[section]) {
@@ -596,6 +716,32 @@ class MasterDataStore extends ChangeNotifier {
 
   Future<void> deletePlant(int id) {
     return _deleteItem(MasterDataSection.plants, id, _api.deletePlant);
+  }
+
+  Future<Line> createLine(LineRequest request) async {
+    _beginSave();
+    try {
+      final line = await _api.createLine(request);
+      await _reloadSection(MasterDataSection.lines);
+      return line;
+    } finally {
+      _endSave();
+    }
+  }
+
+  Future<Line> updateLine(int id, LineRequest request) async {
+    _beginSave();
+    try {
+      final line = await _api.updateLine(id, request);
+      await _reloadSection(MasterDataSection.lines);
+      return line;
+    } finally {
+      _endSave();
+    }
+  }
+
+  Future<void> deleteLine(int id) {
+    return _deleteItem(MasterDataSection.lines, id, _api.deleteLine);
   }
 
   Future<PartType> createPartType(PartTypeRequest request) async {
@@ -768,6 +914,9 @@ class MasterDataStore extends ChangeNotifier {
     _search = '';
     _plantCodeFilters.clear();
     _plantIsActiveFilters.clear();
+    _linePlantFilterIds.clear();
+    _lineCodeFilters.clear();
+    _lineIsActiveFilters.clear();
     _partTypeNameFilters.clear();
     _teamPlantFilterIds.clear();
     _teamNameFilters.clear();
@@ -775,6 +924,7 @@ class MasterDataStore extends ChangeNotifier {
     _sampleCodeFilters.clear();
     _sampleAnswerKeyFilters.clear();
     _plants = const <Plant>[];
+    _lines = const <Line>[];
     _partTypes = const <PartType>[];
     _teams = const <Team>[];
     _samples = const <Sample>[];
@@ -834,6 +984,25 @@ class MasterDataStore extends ChangeNotifier {
             return;
           }
           _plants = result.items;
+          _pages[section] = result.meta;
+        case MasterDataSection.lines:
+          final result = await _collectPages<Line>(
+            section: section,
+            requestId: requestId,
+            pages: pageLimit,
+            fetch: (page) => _api.listLinesWithFilters(
+              _filtersFor(
+                MasterDataSection.lines,
+                useSearch: useSearch,
+                useFilters: useFilters,
+                page: page,
+              ),
+            ),
+          );
+          if (requestId != _requestIds[section]) {
+            return;
+          }
+          _lines = result.items;
           _pages[section] = result.meta;
         case MasterDataSection.partTypes:
           final result = await _collectPages<PartType>(
@@ -927,6 +1096,19 @@ class MasterDataStore extends ChangeNotifier {
             : null,
         isActive: useFilters && _plantIsActiveFilters.isNotEmpty
             ? List<bool>.of(_plantIsActiveFilters)
+            : null,
+        page: page,
+      ),
+      MasterDataSection.lines => MasterDataListFilters(
+        search: search,
+        code: useFilters && _lineCodeFilters.isNotEmpty
+            ? List<String>.of(_lineCodeFilters)
+            : null,
+        isActive: useFilters && _lineIsActiveFilters.isNotEmpty
+            ? List<bool>.of(_lineIsActiveFilters)
+            : null,
+        plantIds: useFilters && _linePlantFilterIds.isNotEmpty
+            ? _linePlantFilterIds.toList(growable: false)
             : null,
         page: page,
       ),
@@ -1041,6 +1223,7 @@ class MasterDataStore extends ChangeNotifier {
 
   Future<void> _ensureDependencies(MasterDataSection section) async {
     switch (section) {
+      case MasterDataSection.lines:
       case MasterDataSection.teams:
         await ensureSectionLoaded(MasterDataSection.plants);
       case MasterDataSection.samples:

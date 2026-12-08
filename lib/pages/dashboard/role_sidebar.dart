@@ -270,7 +270,7 @@ class _SidebarHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      l10n.digitalGrrSystem,
+                      l10n.digitalAaaSystem,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.caption.copyWith(

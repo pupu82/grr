@@ -2,15 +2,15 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grr/model/user/user_import.dart';
-import 'package:grr/utils/import_template_file_service.dart';
+import 'package:aaa/model/user/user_import.dart';
+import 'package:aaa/utils/import_template_file_service.dart';
 
 void main() {
   late Directory baseDir;
   late UserImportTemplateDownload download;
 
   setUp(() {
-    baseDir = Directory.systemTemp.createTempSync('grr-template-service-');
+    baseDir = Directory.systemTemp.createTempSync('aaa-template-service-');
     download = UserImportTemplateDownload(
       fileName: 'users-import.csv',
       format: ImportTemplateFormat.csv,

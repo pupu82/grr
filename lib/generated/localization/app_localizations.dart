@@ -103,13 +103,13 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In id, this message translates to:
-  /// **'Gauge R&R'**
+  /// **'Attribute Agreement Analysis'**
   String get appTitle;
 
   /// No description provided for @brandSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Sistem inspeksi attribute Gauge R&R'**
+  /// **'Sistem inspeksi Attribute Agreement Analysis'**
   String get brandSubtitle;
 
   /// No description provided for @actionRetry.
@@ -139,19 +139,19 @@ abstract class AppLocalizations {
   /// No description provided for @employeeCodeLabel.
   ///
   /// In id, this message translates to:
-  /// **'Kode karyawan'**
+  /// **'TT ID'**
   String get employeeCodeLabel;
 
   /// No description provided for @employeeCodePlaceholder.
   ///
   /// In id, this message translates to:
-  /// **'Contoh: EMP-0001'**
+  /// **'Contoh: TT12345678'**
   String get employeeCodePlaceholder;
 
   /// No description provided for @employeeCodeRequired.
   ///
   /// In id, this message translates to:
-  /// **'Kode karyawan wajib diisi.'**
+  /// **'TT ID wajib diisi.'**
   String get employeeCodeRequired;
 
   /// No description provided for @passwordLabel.
@@ -775,7 +775,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorInvalidCredentials.
   ///
   /// In id, this message translates to:
-  /// **'Kode karyawan atau kata sandi tidak sesuai.'**
+  /// **'TT ID atau kata sandi tidak sesuai.'**
   String get errorInvalidCredentials;
 
   /// No description provided for @errorAccountPending.
@@ -826,11 +826,11 @@ abstract class AppLocalizations {
   /// **'PT TKG TAEKWANG INDONESIA'**
   String get companyName;
 
-  /// No description provided for @digitalGrrSystem.
+  /// No description provided for @digitalAaaSystem.
   ///
   /// In id, this message translates to:
-  /// **'Digital Gauge R&R System'**
-  String get digitalGrrSystem;
+  /// **'Digital AAA System'**
+  String get digitalAaaSystem;
 
   /// No description provided for @qualityControlPlatform.
   ///
@@ -859,7 +859,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Masuk menggunakan akun perusahaan Anda.'**
+  /// **'Masuk menggunakan TT ID Anda.'**
   String get welcomeSubtitle;
 
   /// No description provided for @rememberMe.
@@ -1465,7 +1465,7 @@ abstract class AppLocalizations {
   /// No description provided for @masterDataSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Kelola plant, tipe part, tim, dan sampel inspeksi.'**
+  /// **'Kelola plant, lini produksi, tipe part, tim, dan sampel inspeksi.'**
   String get masterDataSubtitle;
 
   /// No description provided for @masterDataPlants.
@@ -1473,6 +1473,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Plant'**
   String get masterDataPlants;
+
+  /// No description provided for @masterDataLines.
+  ///
+  /// In id, this message translates to:
+  /// **'Lini produksi'**
+  String get masterDataLines;
 
   /// No description provided for @masterDataPartTypes.
   ///
@@ -1539,6 +1545,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ubah sampel'**
   String get masterDataEditSample;
+
+  /// No description provided for @masterDataAddLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah lini produksi'**
+  String get masterDataAddLine;
+
+  /// No description provided for @masterDataEditLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah lini produksi'**
+  String get masterDataEditLine;
 
   /// No description provided for @masterDataMoreActions.
   ///
@@ -1696,6 +1714,12 @@ abstract class AppLocalizations {
   /// **'Kode plant'**
   String get masterDataPlantCodeFilterHint;
 
+  /// No description provided for @masterDataLineCodeFilterHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode lini produksi'**
+  String get masterDataLineCodeFilterHint;
+
   /// No description provided for @masterDataPartTypeNameFilterHint.
   ///
   /// In id, this message translates to:
@@ -1827,6 +1851,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tambahkan sampel beserta kunci jawabannya.'**
   String get masterDataEmptySamples;
+
+  /// No description provided for @masterDataEmptyLines.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan lini produksi dan hubungkan dengan plant.'**
+  String get masterDataEmptyLines;
 
   /// No description provided for @masterDataSearchHint.
   ///
@@ -2554,6 +2584,12 @@ abstract class AppLocalizations {
   /// **'Tim: {team}'**
   String usersTeamValue(String team);
 
+  /// No description provided for @usersLineValue.
+  ///
+  /// In id, this message translates to:
+  /// **'Lini: {line}'**
+  String usersLineValue(String line);
+
   /// No description provided for @usersCreated.
   ///
   /// In id, this message translates to:
@@ -2685,6 +2721,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Urutan inspeksi mengikuti urutan pemilihan sampel.'**
   String get sessionsSampleOrderHint;
+
+  /// No description provided for @sessionsSampleSearchLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari sampel'**
+  String get sessionsSampleSearchLabel;
+
+  /// No description provided for @sessionsSampleSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan kode sampel'**
+  String get sessionsSampleSearchHint;
+
+  /// No description provided for @sessionsInspectorSearchLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari inspektur'**
+  String get sessionsInspectorSearchLabel;
+
+  /// No description provided for @sessionsInspectorSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan nama atau TT ID'**
+  String get sessionsInspectorSearchHint;
 
   /// No description provided for @sessionsPrimaryPartTypeBadge.
   ///
@@ -3326,6 +3386,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Nama tim tidak unik.'**
   String get usersImportIssueTeamNameAmbiguous;
+
+  /// No description provided for @usersImportIssueLineNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Lini produksi tidak ditemukan.'**
+  String get usersImportIssueLineNotFound;
 
   /// No description provided for @usersImportIssueDuplicateInFile.
   ///
