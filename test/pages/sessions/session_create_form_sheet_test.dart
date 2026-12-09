@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aaa/api/session_api.dart';
 import 'package:aaa/api/user_api.dart';
+import 'package:aaa/components/forms/app_text_field.dart';
 import 'package:aaa/components/forms/selection_picker.dart';
 import 'package:aaa/constants/app_enums.dart';
 import 'package:aaa/generated/localization/app_localizations.dart';
@@ -34,8 +35,7 @@ class _FakeUserApi extends UserApi {
   Future<PagedList<User>> listUsers({
     AccountStatus? status,
     UserRole? role,
-    String? teamId,
-    String? plantId,
+    int? teamId,
     String? search,
     int page = 1,
   }) async {
@@ -184,6 +184,19 @@ Future<void> _tapSave(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Scrolls the sheet until [text] can be tapped. The form is taller than the
+/// test viewport once part types and samples are rendered.
+Future<void> _tapText(WidgetTester tester, String text) async {
+  final target = find.text(text);
+  final scrollable = find
+      .ancestor(of: target, matching: find.byType(Scrollable))
+      .first;
+  await tester.scrollUntilVisible(target, 200, scrollable: scrollable);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+}
+
 FakeMasterDataApi _referenceApi({bool withTeams = true}) {
   return FakeMasterDataApi(
     teams: withTeams
@@ -211,14 +224,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(userApi.requestedPages, <int>[1, 2]);
-    expect(find.text('0 inspektur aktif di tim'), findsOneWidget);
+    expect(find.text('0 inspektur dipilih'), findsOneWidget);
 
     await tester.tap(find.byType(AppPickerField).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pilih'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2 inspektur aktif di tim'), findsOneWidget);
+    expect(find.text('2 inspektur dipilih'), findsOneWidget);
   });
 
   testWidgets('warns when the reference data is incomplete', (tester) async {
@@ -273,9 +286,7 @@ void main() {
     await tester.tap(find.text('Pilih'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(AppPickerField).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pilih'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Upper'));
     await tester.pumpAndSettle();
 
     // A fresh admin has never opened the Samples tab, so the sheet must load
@@ -284,8 +295,7 @@ void main() {
     await tester.tap(find.text('SMP-0001'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Simpan'));
-    await tester.pumpAndSettle();
+    await _tapSave(tester);
 
     final request = sessionApi.request;
     expect(request, isNotNull);
@@ -299,7 +309,10 @@ void main() {
     final masterData = MasterDataStore(
       api: FakeMasterDataApi(
         teams: const <Team>[Team(id: 3, name: 'Line 1', plantId: 1)],
-        partTypes: const <PartType>[PartType(id: 2, name: 'Upper')],
+        partTypes: const <PartType>[
+          PartType(id: 2, name: 'Upper'),
+          PartType(id: 9, name: 'Sole'),
+        ],
         samples: const <Sample>[
           Sample(id: 5, code: 'SMP-0001', partTypeId: 2),
           Sample(id: 6, code: 'SMP-0002', partTypeId: 2),
@@ -331,12 +344,13 @@ void main() {
     await tester.tap(find.text('Pilih'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(AppPickerField).last);
+    await tester.tap(find.widgetWithText(FilterChip, 'Upper'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pilih'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Sole'));
     await tester.pumpAndSettle();
 
-    // The sheet loads every sample, not only the primary part type.
+    // The sheet loads every sample, even when a Master Data filter hides the
+    // part types this session needs.
     expect(find.text('3 sampel tersedia'), findsOneWidget);
     expect(find.text('SMP-0001'), findsOneWidget);
     expect(find.text('SMP-0003'), findsOneWidget);
@@ -394,17 +408,22 @@ void main() {
     expect(find.text('Ubah draf sesi'), findsOneWidget);
     expect(
       find.text(
-        'Tim dan tipe part utama tidak dapat diubah. Tipe part tambahan mengikuti sampel yang dipilih.',
+        'Tim tidak dapat diubah. Tipe part asal sesi tetap disertakan; tipe part lain dapat ditambah atau dihapus lewat sampel.',
       ),
       findsOneWidget,
     );
     final pickers = find.byType(AppPickerField);
-    expect(pickers, findsNWidgets(2));
-    expect(tester.widget<AppPickerField>(pickers.at(0)).enabled, isFalse);
-    expect(tester.widget<AppPickerField>(pickers.at(1)).enabled, isFalse);
+    expect(pickers, findsOneWidget);
+    expect(tester.widget<AppPickerField>(pickers.first).enabled, isFalse);
     expect(find.text('Line 1'), findsOneWidget);
-    expect(find.text('Upper'), findsOneWidget);
-    expect(find.text('1 inspektur aktif di tim'), findsOneWidget);
+    // The draft's part types are pre-selected; the original one is locked and
+    // no part type is presented as a "primary" above the others.
+    final partTypeChip = find.widgetWithText(FilterChip, 'Upper');
+    expect(partTypeChip, findsOneWidget);
+    expect(tester.widget<FilterChip>(partTypeChip).selected, isTrue);
+    expect(tester.widget<FilterChip>(partTypeChip).onSelected, isNull);
+    expect(find.text('Utama'), findsNothing);
+    expect(find.text('1 inspektur dipilih'), findsOneWidget);
 
     // Saving without a change must not send an empty or redundant PATCH.
     await _tapSave(tester);
@@ -413,12 +432,10 @@ void main() {
     await tester.tap(find.text('edit'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('SMP-0002'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Inspector B'));
-    await tester.pumpAndSettle();
+    await _tapText(tester, 'SMP-0002');
+    await _tapText(tester, 'Inspector B');
 
-    expect(find.text('2 inspektur aktif di tim'), findsOneWidget);
+    expect(find.text('2 inspektur dipilih'), findsOneWidget);
 
     await _tapSave(tester);
 
@@ -428,6 +445,277 @@ void main() {
     expect(request.responseTimeLimitMs, isNull);
     expect(request.sampleIds, <int>[5, 6]);
     expect(request.participantIds, <String>['uuid-a', 'uuid-b']);
+  });
+
+  testWidgets('filters the edit participant list by name or TT ID', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _editApp(
+        masterData: MasterDataStore(
+          api: FakeMasterDataApi(
+            teams: const <Team>[Team(id: 3, name: 'Line 1', plantId: 1)],
+            partTypes: const <PartType>[PartType(id: 2, name: 'Upper')],
+            samples: const <Sample>[
+              Sample(id: 5, code: 'SMP-0001', partTypeId: 2),
+            ],
+          ),
+        ),
+        users: UsersStore(
+          api: _FakeUserApi(<PagedList<User>>[
+            _userPage(
+              const <User>[_inspectorA, _inspectorB],
+              page: 1,
+              lastPage: 1,
+            ),
+          ]),
+        ),
+        sessions: SessionDetailStore(api: _FakeUpdateSessionApi()),
+        session: const SessionDetail(
+          id: 'uuid-session',
+          teamId: 3,
+          team: Team(id: 3, name: 'Line 1', plantId: 1),
+          partTypeId: 2,
+          partType: PartType(id: 2, name: 'Upper'),
+          status: SessionStatus.draft,
+          sessionSamples: <SessionSample>[
+            SessionSample(id: 41, sampleId: 5, code: 'SMP-0001', position: 1),
+          ],
+          participants: <SessionParticipant>[],
+        ),
+      ),
+    );
+    await tester.tap(find.text('edit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Inspector A'), findsOneWidget);
+    expect(find.text('Inspector B'), findsOneWidget);
+
+    // The search matches the name and the TT ID, and only hides rows: it must
+    // not reload the users list or change the draft selection.
+    await tester.enterText(
+      find.widgetWithText(AppTextField, 'Cari inspektur'),
+      'EMP-B',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Inspector A'), findsNothing);
+    expect(find.text('Inspector B'), findsOneWidget);
+  });
+
+  testWidgets(
+    'filters the create participant list without changing the submission',
+    (tester) async {
+      final sessionApi = _FakeCreateSessionApi();
+      await tester.pumpWidget(
+        _app(
+          masterData: MasterDataStore(
+            api: FakeMasterDataApi(
+              teams: const <Team>[Team(id: 3, name: 'Line 1', plantId: 1)],
+              partTypes: const <PartType>[PartType(id: 2, name: 'Upper')],
+              samples: const <Sample>[
+                Sample(id: 5, code: 'SMP-0001', partTypeId: 2),
+              ],
+            ),
+          ),
+          users: UsersStore(
+            api: _FakeUserApi(<PagedList<User>>[
+              _userPage(
+                const <User>[_inspectorA, _inspectorB],
+                page: 1,
+                lastPage: 1,
+              ),
+            ]),
+          ),
+          sessions: SessionDetailStore(api: sessionApi),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(AppPickerField).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pilih'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Inspector A'), findsOneWidget);
+      expect(find.text('Inspector B'), findsOneWidget);
+
+      // The search only hides chips. Create pre-selects every active team
+      // inspector, so a search term never changes the submission.
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'Cari inspektur'),
+        'EMP-B',
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Inspector A'), findsNothing);
+      expect(find.text('Inspector B'), findsOneWidget);
+      expect(find.text('2 inspektur dipilih'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Upper'));
+      await tester.pumpAndSettle();
+      await _tapText(tester, 'SMP-0001');
+      await _tapSave(tester);
+
+      final request = sessionApi.request;
+      expect(request, isNotNull);
+      expect(request!.participantIds, <String>['uuid-a', 'uuid-b']);
+    },
+  );
+
+  testWidgets('selects every inspector by default and allows unchecking', (
+    tester,
+  ) async {
+    final sessionApi = _FakeCreateSessionApi();
+    await tester.pumpWidget(
+      _app(
+        masterData: MasterDataStore(
+          api: FakeMasterDataApi(
+            teams: const <Team>[Team(id: 3, name: 'Line 1', plantId: 1)],
+            partTypes: const <PartType>[PartType(id: 2, name: 'Upper')],
+            samples: const <Sample>[
+              Sample(id: 5, code: 'SMP-0001', partTypeId: 2),
+            ],
+          ),
+        ),
+        users: UsersStore(
+          api: _FakeUserApi(<PagedList<User>>[
+            _userPage(
+              const <User>[_inspectorA, _inspectorB],
+              page: 1,
+              lastPage: 1,
+            ),
+          ]),
+        ),
+        sessions: SessionDetailStore(api: sessionApi),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(AppPickerField).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pilih'));
+    await tester.pumpAndSettle();
+
+    // Choosing a team selects every active inspector of that team.
+    expect(find.text('2 inspektur dipilih'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Upper'));
+    await tester.pumpAndSettle();
+    await _tapText(tester, 'SMP-0001');
+
+    // The admin can still uncheck an inspector before saving.
+    await _tapText(tester, 'Inspector A');
+    expect(find.text('1 inspektur dipilih'), findsOneWidget);
+
+    await _tapSave(tester);
+
+    expect(sessionApi.request, isNotNull);
+    expect(sessionApi.request!.participantIds, <String>['uuid-b']);
+  });
+
+  testWidgets('requires at least one inspector in a new session', (
+    tester,
+  ) async {
+    final sessionApi = _FakeCreateSessionApi();
+    await tester.pumpWidget(
+      _app(
+        masterData: MasterDataStore(
+          api: FakeMasterDataApi(
+            teams: const <Team>[Team(id: 3, name: 'Line 1', plantId: 1)],
+            partTypes: const <PartType>[PartType(id: 2, name: 'Upper')],
+            samples: const <Sample>[
+              Sample(id: 5, code: 'SMP-0001', partTypeId: 2),
+            ],
+          ),
+        ),
+        users: UsersStore(
+          api: _FakeUserApi(<PagedList<User>>[
+            _userPage(
+              const <User>[_inspectorA, _inspectorB],
+              page: 1,
+              lastPage: 1,
+            ),
+          ]),
+        ),
+        sessions: SessionDetailStore(api: sessionApi),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(AppPickerField).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pilih'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Upper'));
+    await tester.pumpAndSettle();
+    await _tapText(tester, 'SMP-0001');
+    await _tapText(tester, 'Inspector A');
+    await _tapText(tester, 'Inspector B');
+    expect(find.text('0 inspektur dipilih'), findsOneWidget);
+
+    await _tapSave(tester);
+
+    expect(find.text('Pilih minimal satu inspektur.'), findsOneWidget);
+    expect(sessionApi.request, isNull);
+  });
+
+  testWidgets('selects part types before showing their samples', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        masterData: MasterDataStore(
+          api: FakeMasterDataApi(
+            teams: const <Team>[Team(id: 3, name: 'Line 1', plantId: 1)],
+            partTypes: const <PartType>[
+              PartType(id: 2, name: 'Upper'),
+              PartType(id: 7, name: 'Lower'),
+            ],
+            samples: const <Sample>[
+              Sample(id: 5, code: 'SMP-0001', partTypeId: 2),
+              Sample(id: 6, code: 'SMP-0002', partTypeId: 7),
+            ],
+          ),
+        ),
+        users: UsersStore(
+          api: _FakeUserApi(<PagedList<User>>[
+            _userPage(const <User>[_inspectorA], page: 1, lastPage: 1),
+          ]),
+        ),
+        sessions: SessionDetailStore(api: _FakeCreateSessionApi()),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    // Every part type is offered without a primary/subordinate hierarchy, and
+    // no sample is shown before at least one part type is selected.
+    expect(find.text('Tipe Part'), findsOneWidget);
+    expect(
+      find.text(
+        'Pilih satu atau beberapa tipe part. Sampel dari semua tipe terpilih tersedia dalam sesi yang sama.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Utama'), findsNothing);
+    expect(find.text('Cari sampel'), findsNothing);
+    expect(find.text('SMP-0001'), findsNothing);
+    expect(find.text('SMP-0002'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Upper'));
+    await tester.pumpAndSettle();
+    expect(find.text('SMP-0001'), findsOneWidget);
+    expect(find.text('SMP-0002'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Lower'));
+    await tester.pumpAndSettle();
+    expect(find.text('SMP-0001'), findsOneWidget);
+    expect(find.text('SMP-0002'), findsOneWidget);
   });
 
   testWidgets('creates a session with samples from several part types', (
@@ -468,25 +756,33 @@ void main() {
     await tester.tap(find.text('Pilih'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(AppPickerField).last);
+    await tester.tap(find.widgetWithText(FilterChip, 'Upper'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pilih'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Lower'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Lower'), findsOneWidget);
-    expect(find.text('Utama'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Upper'))
+          .selected,
+      isTrue,
+    );
+    expect(
+      tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Lower'))
+          .selected,
+      isTrue,
+    );
+    expect(find.text('Utama'), findsNothing);
     expect(
       find.text('Urutan inspeksi mengikuti urutan pemilihan sampel.'),
       findsOneWidget,
     );
 
     // Selection order is the inspection order, regardless of part type.
-    await tester.tap(find.text('SMP-0002'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('SMP-0001'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('SMP-0003'));
-    await tester.pumpAndSettle();
+    await _tapText(tester, 'SMP-0002');
+    await _tapText(tester, 'SMP-0001');
+    await _tapText(tester, 'SMP-0003');
 
     await _tapSave(tester);
 
@@ -496,57 +792,78 @@ void main() {
     expect(request.sampleIds, <int>[6, 5, 8]);
   });
 
-  testWidgets('rejects a selection without a primary part type sample', (
-    tester,
-  ) async {
-    final sessionApi = _FakeCreateSessionApi();
-
-    await tester.pumpWidget(
-      _app(
-        masterData: MasterDataStore(
-          api: FakeMasterDataApi(
-            teams: const <Team>[Team(id: 3, name: 'Line 1', plantId: 1)],
-            partTypes: const <PartType>[
-              PartType(id: 2, name: 'Upper'),
-              PartType(id: 7, name: 'Lower'),
-            ],
-            samples: const <Sample>[
-              Sample(id: 5, code: 'SMP-0001', partTypeId: 2),
-              Sample(id: 6, code: 'SMP-0002', partTypeId: 7),
-            ],
+  testWidgets(
+    "rejects removing every sample of the draft's original part type",
+    (tester) async {
+      final sessionApi = _FakeUpdateSessionApi();
+      final draft = SessionDetail(
+        id: 'uuid-session',
+        teamId: 3,
+        team: const Team(id: 3, name: 'Line 1', plantId: 1),
+        partTypeId: 2,
+        partType: const PartType(id: 2, name: 'Upper'),
+        sessionDate: DateTime(2026, 11, 12),
+        status: SessionStatus.draft,
+        responseTimeLimitMs: 90000,
+        sessionSamples: const <SessionSample>[
+          SessionSample(
+            id: 41,
+            sampleId: 5,
+            code: 'SMP-0001',
+            position: 1,
+            partTypeId: 2,
+            partTypeName: 'Upper',
           ),
+        ],
+        participants: const <SessionParticipant>[
+          SessionParticipant(id: 7, user: _inspectorA),
+        ],
+      );
+
+      await tester.pumpWidget(
+        _editApp(
+          masterData: MasterDataStore(
+            api: FakeMasterDataApi(
+              teams: const <Team>[Team(id: 3, name: 'Line 1', plantId: 1)],
+              partTypes: const <PartType>[
+                PartType(id: 2, name: 'Upper'),
+                PartType(id: 7, name: 'Lower'),
+              ],
+              samples: const <Sample>[
+                Sample(id: 5, code: 'SMP-0001', partTypeId: 2),
+                Sample(id: 6, code: 'SMP-0002', partTypeId: 7),
+              ],
+            ),
+          ),
+          users: UsersStore(
+            api: _FakeUserApi(<PagedList<User>>[
+              _userPage(const <User>[_inspectorA], page: 1, lastPage: 1),
+            ]),
+          ),
+          sessions: SessionDetailStore(api: sessionApi),
+          session: draft,
         ),
-        users: UsersStore(
-          api: _FakeUserApi(<PagedList<User>>[
-            _userPage(const <User>[_inspectorA], page: 1, lastPage: 1),
-          ]),
+      );
+      await tester.tap(find.text('edit'));
+      await tester.pumpAndSettle();
+
+      // Another part type may be added, but the backend keeps the original
+      // `part_type_id`, so one of its samples must stay selected.
+      await tester.tap(find.widgetWithText(FilterChip, 'Lower'));
+      await tester.pumpAndSettle();
+      await _tapText(tester, 'SMP-0002');
+      await _tapText(tester, 'SMP-0001');
+      await _tapSave(tester);
+
+      expect(
+        find.text(
+          'Minimal satu sampel dari tipe part asal sesi harus tetap dipilih.',
         ),
-        sessions: SessionDetailStore(api: sessionApi),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byType(AppPickerField).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pilih'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byType(AppPickerField).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pilih'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('SMP-0002'));
-    await tester.pumpAndSettle();
-    await _tapSave(tester);
-
-    expect(
-      find.text('Pilih minimal satu sampel dari tipe part utama.'),
-      findsOneWidget,
-    );
-    expect(sessionApi.request, isNull);
-  });
+        findsOneWidget,
+      );
+      expect(sessionApi.request, isNull);
+    },
+  );
 
   testWidgets('adds an additional part type to a draft through sample_ids', (
     tester,
@@ -603,12 +920,27 @@ void main() {
     await tester.tap(find.text('edit'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Upper'), findsNWidgets(2));
-    expect(find.text('Lower'), findsOneWidget);
-    expect(find.text('Utama'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Upper'))
+          .selected,
+      isTrue,
+    );
+    expect(
+      tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Lower'))
+          .selected,
+      isFalse,
+    );
+    expect(find.text('Utama'), findsNothing);
 
-    await tester.tap(find.text('SMP-0002'));
+    // Samples of a part type that is not selected are not offered yet.
+    expect(find.text('SMP-0002'), findsNothing);
+    await tester.tap(find.widgetWithText(FilterChip, 'Lower'));
     await tester.pumpAndSettle();
+    expect(find.text('SMP-0002'), findsOneWidget);
+
+    await _tapText(tester, 'SMP-0002');
     await _tapSave(tester);
 
     final request = sessionApi.request;
@@ -682,7 +1014,8 @@ void main() {
       await tester.tap(find.text('edit'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('SMP-0002'));
+      // Removing a part type also removes the samples that belong to it.
+      await tester.tap(find.widgetWithText(FilterChip, 'Lower'));
       await tester.pumpAndSettle();
       await _tapSave(tester);
 

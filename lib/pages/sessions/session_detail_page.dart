@@ -421,16 +421,17 @@ class _SessionInfoCard extends StatelessWidget {
               label: l10n.sessionsTeamLabel,
               value: session.team?.name ?? l10n.unknownValue,
             ),
-            _InfoRow(
-              label: l10n.sessionsPartTypeLabel,
-              value: session.partType?.name ?? l10n.unknownValue,
-            ),
             if (session.partTypes.length > 1)
               _InfoRow(
                 label: l10n.sessionsDetailPartTypes,
                 value: session.partTypes
                     .map((partType) => partType.name)
                     .join(', '),
+              )
+            else
+              _InfoRow(
+                label: l10n.sessionsPartTypeLabel,
+                value: session.partType?.name ?? l10n.unknownValue,
               ),
             _InfoRow(
               label: l10n.sessionsDetailTimeLimit,

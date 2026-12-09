@@ -1150,6 +1150,12 @@ abstract class AppLocalizations {
   /// **'Batal'**
   String get actionCancel;
 
+  /// No description provided for @actionLoadMore.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat lagi'**
+  String get actionLoadMore;
+
   /// No description provided for @forceCloseConfirmMessage.
   ///
   /// In id, this message translates to:
@@ -1465,7 +1471,7 @@ abstract class AppLocalizations {
   /// No description provided for @masterDataSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Kelola plant, lini produksi, tipe part, tim, dan sampel inspeksi.'**
+  /// **'Kelola plant, line, tipe part, tim, dan sampel inspeksi.'**
   String get masterDataSubtitle;
 
   /// No description provided for @masterDataPlants.
@@ -1477,7 +1483,7 @@ abstract class AppLocalizations {
   /// No description provided for @masterDataLines.
   ///
   /// In id, this message translates to:
-  /// **'Lini produksi'**
+  /// **'Line'**
   String get masterDataLines;
 
   /// No description provided for @masterDataPartTypes.
@@ -1549,13 +1555,13 @@ abstract class AppLocalizations {
   /// No description provided for @masterDataAddLine.
   ///
   /// In id, this message translates to:
-  /// **'Tambah lini produksi'**
+  /// **'Tambah line'**
   String get masterDataAddLine;
 
   /// No description provided for @masterDataEditLine.
   ///
   /// In id, this message translates to:
-  /// **'Ubah lini produksi'**
+  /// **'Ubah line'**
   String get masterDataEditLine;
 
   /// No description provided for @masterDataMoreActions.
@@ -1717,7 +1723,7 @@ abstract class AppLocalizations {
   /// No description provided for @masterDataLineCodeFilterHint.
   ///
   /// In id, this message translates to:
-  /// **'Kode lini produksi'**
+  /// **'Kode line'**
   String get masterDataLineCodeFilterHint;
 
   /// No description provided for @masterDataPartTypeNameFilterHint.
@@ -1855,7 +1861,7 @@ abstract class AppLocalizations {
   /// No description provided for @masterDataEmptyLines.
   ///
   /// In id, this message translates to:
-  /// **'Tambahkan lini produksi dan hubungkan dengan plant.'**
+  /// **'Tambahkan line dan hubungkan dengan plant.'**
   String get masterDataEmptyLines;
 
   /// No description provided for @masterDataSearchHint.
@@ -2380,6 +2386,12 @@ abstract class AppLocalizations {
   /// **'Pilih tim'**
   String get usersSelectTeamTitle;
 
+  /// No description provided for @usersSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari berdasarkan nama atau kode karyawan'**
+  String get usersSearchHint;
+
   /// No description provided for @usersAllStatuses.
   ///
   /// In id, this message translates to:
@@ -2392,6 +2404,12 @@ abstract class AppLocalizations {
   /// **'Semua peran'**
   String get usersAllRoles;
 
+  /// No description provided for @usersAllTeams.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua tim'**
+  String get usersAllTeams;
+
   /// No description provided for @usersFilterStatus.
   ///
   /// In id, this message translates to:
@@ -2403,6 +2421,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Peran'**
   String get usersFilterRole;
+
+  /// No description provided for @usersFilterTeam.
+  ///
+  /// In id, this message translates to:
+  /// **'Tim'**
+  String get usersFilterTeam;
 
   /// No description provided for @usersLoading.
   ///
@@ -2587,7 +2611,7 @@ abstract class AppLocalizations {
   /// No description provided for @usersLineValue.
   ///
   /// In id, this message translates to:
-  /// **'Lini: {line}'**
+  /// **'Line: {line}'**
   String usersLineValue(String line);
 
   /// No description provided for @usersCreated.
@@ -2674,17 +2698,17 @@ abstract class AppLocalizations {
   /// **'Daftar tipe part'**
   String get sessionsDetailPartTypes;
 
-  /// No description provided for @sessionsSelectPartType.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih tipe part'**
-  String get sessionsSelectPartType;
-
   /// No description provided for @sessionsPartTypeRequired.
   ///
   /// In id, this message translates to:
-  /// **'Tipe part wajib dipilih.'**
+  /// **'Pilih minimal satu tipe part.'**
   String get sessionsPartTypeRequired;
+
+  /// No description provided for @sessionsPartTypeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih satu atau beberapa tipe part. Sampel dari semua tipe terpilih tersedia dalam sesi yang sama.'**
+  String get sessionsPartTypeHint;
 
   /// No description provided for @sessionsSampleRequired.
   ///
@@ -2695,7 +2719,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionsPrimarySampleRequired.
   ///
   /// In id, this message translates to:
-  /// **'Pilih minimal satu sampel dari tipe part utama.'**
+  /// **'Minimal satu sampel dari tipe part asal sesi harus tetap dipilih.'**
   String get sessionsPrimarySampleRequired;
 
   /// No description provided for @sessionsNoActiveInspectors.
@@ -2703,6 +2727,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tidak ada inspektur aktif di tim ini.'**
   String get sessionsNoActiveInspectors;
+
+  /// No description provided for @sessionsParticipantRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih minimal satu inspektur.'**
+  String get sessionsParticipantRequired;
 
   /// No description provided for @sessionsResponseTimeLabel.
   ///
@@ -2746,16 +2776,10 @@ abstract class AppLocalizations {
   /// **'Masukkan nama atau TT ID'**
   String get sessionsInspectorSearchHint;
 
-  /// No description provided for @sessionsPrimaryPartTypeBadge.
-  ///
-  /// In id, this message translates to:
-  /// **'Utama'**
-  String get sessionsPrimaryPartTypeBadge;
-
   /// No description provided for @sessionsParticipantsLabel.
   ///
   /// In id, this message translates to:
-  /// **'{count} inspektur aktif di tim'**
+  /// **'{count} inspektur dipilih'**
   String sessionsParticipantsLabel(int count);
 
   /// No description provided for @sessionsNoSamples.
@@ -2797,7 +2821,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionsImmutableHint.
   ///
   /// In id, this message translates to:
-  /// **'Tim dan tipe part utama tidak dapat diubah. Tipe part tambahan mengikuti sampel yang dipilih.'**
+  /// **'Tim tidak dapat diubah. Tipe part asal sesi tetap disertakan; tipe part lain dapat ditambah atau dihapus lewat sampel.'**
   String get sessionsImmutableHint;
 
   /// No description provided for @sessionsDetailEditAction.
@@ -3390,7 +3414,7 @@ abstract class AppLocalizations {
   /// No description provided for @usersImportIssueLineNotFound.
   ///
   /// In id, this message translates to:
-  /// **'Lini produksi tidak ditemukan.'**
+  /// **'Line tidak ditemukan.'**
   String get usersImportIssueLineNotFound;
 
   /// No description provided for @usersImportIssueDuplicateInFile.

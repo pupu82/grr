@@ -545,6 +545,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionCancel => '취소';
 
   @override
+  String get actionLoadMore => '더 보기';
+
+  @override
   String get forceCloseConfirmMessage =>
       '이 세션을 강제 종료하시겠습니까? 미완료된 참가자는 저장된 답변을 유지하지만 평가되지 않습니다.';
 
@@ -1191,16 +1194,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get usersSelectTeamTitle => '팀 선택';
 
   @override
+  String get usersSearchHint => '이름 또는 직원 코드로 검색';
+
+  @override
   String get usersAllStatuses => '전체 상태';
 
   @override
   String get usersAllRoles => '전체 역할';
 
   @override
+  String get usersAllTeams => '전체 팀';
+
+  @override
   String get usersFilterStatus => '상태';
 
   @override
   String get usersFilterRole => '역할';
+
+  @override
+  String get usersFilterTeam => '팀';
 
   @override
   String get usersLoading => '사용자를 불러오는 중...';
@@ -1356,19 +1368,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionsDetailPartTypes => '파트 유형 목록';
 
   @override
-  String get sessionsSelectPartType => '부품 유형 선택';
+  String get sessionsPartTypeRequired => '부품 유형을 하나 이상 선택하세요.';
 
   @override
-  String get sessionsPartTypeRequired => '부품 유형을 선택하세요.';
+  String get sessionsPartTypeHint =>
+      '부품 유형을 하나 이상 선택하세요. 선택한 모든 유형의 샘플을 같은 세션에서 사용할 수 있습니다.';
 
   @override
   String get sessionsSampleRequired => '최소 하나의 샘플을 선택하세요.';
 
   @override
-  String get sessionsPrimarySampleRequired => '주요 부품 유형의 샘플을 하나 이상 선택하세요.';
+  String get sessionsPrimarySampleRequired => '세션 원래 부품 유형의 샘플을 하나 이상 유지하세요.';
 
   @override
   String get sessionsNoActiveInspectors => '이 팀에 활성 검사원이 없습니다.';
+
+  @override
+  String get sessionsParticipantRequired => '검사자를 하나 이상 선택하세요.';
 
   @override
   String sessionsResponseTimeLabel(int seconds) {
@@ -1396,11 +1412,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionsInspectorSearchHint => '이름 또는 TT ID 입력';
 
   @override
-  String get sessionsPrimaryPartTypeBadge => '주요';
-
-  @override
   String sessionsParticipantsLabel(int count) {
-    return '팀 내 활성 검사원 $count명';
+    return '검사자 $count명 선택됨';
   }
 
   @override
@@ -1425,7 +1438,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sessionsImmutableHint =>
-      '팀과 주요 부품 유형은 변경할 수 없습니다. 추가 부품 유형은 선택한 샘플을 따릅니다.';
+      '팀은 변경할 수 없습니다. 세션 원래 부품 유형은 유지되며, 다른 부품 유형은 샘플을 통해 추가하거나 제거할 수 있습니다.';
 
   @override
   String get sessionsDetailEditAction => '세션 수정';

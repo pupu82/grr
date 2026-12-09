@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../constants/app_constants.dart';
 import '../model/model_json.dart';
+import '../model/pagination.dart';
 import '../model/report/session_evaluation_result.dart';
 import '../model/report/session_results.dart';
 import '../model/report/session_summary.dart';
@@ -37,10 +38,11 @@ class SessionApi {
   /// Lists all sessions for Admin/Manager, or the current user's sessions for Inspector.
   ///
   /// Supports optional filters: `status`, `team_id`, `part_type_id`.
-  Future<List<SessionSummary>> listSessions({
+  Future<PagedList<SessionSummary>> listSessions({
     String? status,
     int? teamId,
     int? partTypeId,
+    int? page,
   }) {
     return mapRequestErrors(() async {
       final query = <String, dynamic>{};
@@ -52,6 +54,9 @@ class SessionApi {
       }
       if (partTypeId != null) {
         query['part_type_id'] = partTypeId;
+      }
+      if (page != null) {
+        query['page'] = page;
       }
       final response = await _dio.get<Object?>(
         ApiEndpoints.sessions(),
@@ -203,7 +208,7 @@ class SessionApi {
     }
   }
 
-  List<SessionSummary> _parseSessionList(Object? body) {
+  PagedList<SessionSummary> _parseSessionList(Object? body) {
     try {
       if (body is! Map) {
         throw const FormatException(
@@ -214,10 +219,12 @@ class SessionApi {
       if (data is! List) {
         throw const FormatException('Session list has no data array.');
       }
-      return data
+      final items = data
           .whereType<Map<String, dynamic>>()
           .map(SessionSummary.fromJson)
           .toList(growable: false);
+      final meta = PageMeta.fromJson(body['meta'], itemCount: items.length);
+      return PagedList<SessionSummary>(items: items, meta: meta);
     } on FormatException {
       throw const AppException(kind: AppExceptionKind.invalidResponse);
     }

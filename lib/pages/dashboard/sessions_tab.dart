@@ -231,60 +231,104 @@ class _SessionsTabState extends State<SessionsTab> {
 
     return RefreshIndicator(
       onRefresh: store.refresh,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.xl,
-          AppSpacing.xl,
-          AppSpacing.xxl,
-        ),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_isAdmin) ...[
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: AppButton(
-                      label: l10n.sessionsCreateAction,
-                      icon: Icons.add_rounded,
-                      expand: false,
-                      onPressed: _openCreateSession,
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.xl,
+                AppSpacing.xl,
+                0,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_isAdmin) ...[
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: AppButton(
+                        label: l10n.sessionsCreateAction,
+                        icon: Icons.add_rounded,
+                        expand: false,
+                        onPressed: _openCreateSession,
+                      ),
                     ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  _SessionResourceFilterBar(
+                    teamLabel: _teamFilterLabel ?? l10n.sessionsAllTeams,
+                    partTypeLabel:
+                        _partTypeFilterLabel ?? l10n.sessionsAllPartTypes,
+                    onPickTeam: _pickTeamFilter,
+                    onPickPartType: _pickPartTypeFilter,
                   ),
                   const SizedBox(height: AppSpacing.md),
+                  _SessionFilterBar(
+                    selected: _statusFilter,
+                    onChanged: (status) =>
+                        setState(() => _statusFilter = status),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
                 ],
-                _SessionResourceFilterBar(
-                  teamLabel: _teamFilterLabel ?? l10n.sessionsAllTeams,
-                  partTypeLabel:
-                      _partTypeFilterLabel ?? l10n.sessionsAllPartTypes,
-                  onPickTeam: _pickTeamFilter,
-                  onPickPartType: _pickPartTypeFilter,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _SessionFilterBar(
-                  selected: _statusFilter,
-                  onChanged: (status) => setState(() => _statusFilter = status),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                if (filtered.isEmpty)
-                  DashboardStateCard(
-                    icon: Icons.filter_alt_off_outlined,
-                    title: l10n.sessionsEmptyFilterTitle,
-                    message: l10n.sessionsEmptyFilterMessage,
-                  )
-                else
-                  for (var index = 0; index < filtered.length; index++) ...[
-                    if (index > 0) const SizedBox(height: AppSpacing.md),
-                    _buildSessionCard(context, l10n, filtered[index]),
-                  ],
-              ],
+              ),
             ),
           ),
-        ),
+          if (filtered.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                child: DashboardStateCard(
+                  icon: Icons.filter_alt_off_outlined,
+                  title: l10n.sessionsEmptyFilterTitle,
+                  message: l10n.sessionsEmptyFilterMessage,
+                ),
+              ),
+            )
+          else
+            SliverList.builder(
+              itemCount: filtered.length + 1,
+              itemBuilder: (context, index) {
+                if (index == filtered.length) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      AppSpacing.md,
+                      AppSpacing.xl,
+                      AppSpacing.xxl,
+                    ),
+                    child: _buildLoadMore(store, l10n),
+                  );
+                }
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    index == 0 ? 0 : AppSpacing.md,
+                    AppSpacing.xl,
+                    0,
+                  ),
+                  child: _buildSessionCard(context, l10n, filtered[index]),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadMore(DashboardSessionsStore store, AppLocalizations l10n) {
+    if (!store.hasMore) {
+      return const SizedBox(height: AppSpacing.lg);
+    }
+
+    final isLoading = store.isLoadingMore;
+    return Center(
+      child: AppButton(
+        label: l10n.actionLoadMore,
+        variant: AppButtonVariant.outline,
+        isLoading: isLoading,
+        expand: false,
+        onPressed: isLoading ? null : store.loadMore,
       ),
     );
   }

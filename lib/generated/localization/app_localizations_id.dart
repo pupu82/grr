@@ -569,6 +569,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get actionCancel => 'Batal';
 
   @override
+  String get actionLoadMore => 'Muat lagi';
+
+  @override
   String get forceCloseConfirmMessage =>
       'Apakah Anda yakin ingin menutup sesi ini secara paksa? Peserta yang belum selesai akan menyimpan jawaban mereka tetapi tidak akan dievaluasi.';
 
@@ -742,13 +745,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get masterDataSubtitle =>
-      'Kelola plant, lini produksi, tipe part, tim, dan sampel inspeksi.';
+      'Kelola plant, line, tipe part, tim, dan sampel inspeksi.';
 
   @override
   String get masterDataPlants => 'Plant';
 
   @override
-  String get masterDataLines => 'Lini produksi';
+  String get masterDataLines => 'Line';
 
   @override
   String get masterDataPartTypes => 'Tipe Part';
@@ -784,10 +787,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get masterDataEditSample => 'Ubah sampel';
 
   @override
-  String get masterDataAddLine => 'Tambah lini produksi';
+  String get masterDataAddLine => 'Tambah line';
 
   @override
-  String get masterDataEditLine => 'Ubah lini produksi';
+  String get masterDataEditLine => 'Ubah line';
 
   @override
   String get masterDataMoreActions => 'Tindakan lainnya';
@@ -871,7 +874,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get masterDataPlantCodeFilterHint => 'Kode plant';
 
   @override
-  String get masterDataLineCodeFilterHint => 'Kode lini produksi';
+  String get masterDataLineCodeFilterHint => 'Kode line';
 
   @override
   String get masterDataPartTypeNameFilterHint => 'Nama tipe part';
@@ -951,7 +954,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get masterDataEmptyLines =>
-      'Tambahkan lini produksi dan hubungkan dengan plant.';
+      'Tambahkan line dan hubungkan dengan plant.';
 
   @override
   String get masterDataSearchHint => 'Cari data master';
@@ -1240,16 +1243,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get usersSelectTeamTitle => 'Pilih tim';
 
   @override
+  String get usersSearchHint => 'Cari berdasarkan nama atau kode karyawan';
+
+  @override
   String get usersAllStatuses => 'Semua status';
 
   @override
   String get usersAllRoles => 'Semua peran';
 
   @override
+  String get usersAllTeams => 'Semua tim';
+
+  @override
   String get usersFilterStatus => 'Status';
 
   @override
   String get usersFilterRole => 'Peran';
+
+  @override
+  String get usersFilterTeam => 'Tim';
 
   @override
   String get usersLoading => 'Memuat pengguna...';
@@ -1358,7 +1370,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String usersLineValue(String line) {
-    return 'Lini: $line';
+    return 'Line: $line';
   }
 
   @override
@@ -1406,21 +1418,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get sessionsDetailPartTypes => 'Daftar tipe part';
 
   @override
-  String get sessionsSelectPartType => 'Pilih tipe part';
+  String get sessionsPartTypeRequired => 'Pilih minimal satu tipe part.';
 
   @override
-  String get sessionsPartTypeRequired => 'Tipe part wajib dipilih.';
+  String get sessionsPartTypeHint =>
+      'Pilih satu atau beberapa tipe part. Sampel dari semua tipe terpilih tersedia dalam sesi yang sama.';
 
   @override
   String get sessionsSampleRequired => 'Minimal satu sampel wajib dipilih.';
 
   @override
   String get sessionsPrimarySampleRequired =>
-      'Pilih minimal satu sampel dari tipe part utama.';
+      'Minimal satu sampel dari tipe part asal sesi harus tetap dipilih.';
 
   @override
   String get sessionsNoActiveInspectors =>
       'Tidak ada inspektur aktif di tim ini.';
+
+  @override
+  String get sessionsParticipantRequired => 'Pilih minimal satu inspektur.';
 
   @override
   String sessionsResponseTimeLabel(int seconds) {
@@ -1449,11 +1465,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get sessionsInspectorSearchHint => 'Masukkan nama atau TT ID';
 
   @override
-  String get sessionsPrimaryPartTypeBadge => 'Utama';
-
-  @override
   String sessionsParticipantsLabel(int count) {
-    return '$count inspektur aktif di tim';
+    return '$count inspektur dipilih';
   }
 
   @override
@@ -1479,7 +1492,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sessionsImmutableHint =>
-      'Tim dan tipe part utama tidak dapat diubah. Tipe part tambahan mengikuti sampel yang dipilih.';
+      'Tim tidak dapat diubah. Tipe part asal sesi tetap disertakan; tipe part lain dapat ditambah atau dihapus lewat sampel.';
 
   @override
   String get sessionsDetailEditAction => 'Ubah sesi';
@@ -1826,7 +1839,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get usersImportIssueTeamNameAmbiguous => 'Nama tim tidak unik.';
 
   @override
-  String get usersImportIssueLineNotFound => 'Lini produksi tidak ditemukan.';
+  String get usersImportIssueLineNotFound => 'Line tidak ditemukan.';
 
   @override
   String get usersImportIssueDuplicateInFile =>

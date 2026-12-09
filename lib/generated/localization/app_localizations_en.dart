@@ -568,6 +568,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionCancel => 'Cancel';
 
   @override
+  String get actionLoadMore => 'Load more';
+
+  @override
   String get forceCloseConfirmMessage =>
       'Are you sure you want to force-close this session? Unfinished participants will keep their stored answers but will not be evaluated.';
 
@@ -1236,16 +1239,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usersSelectTeamTitle => 'Select team';
 
   @override
+  String get usersSearchHint => 'Search by name or employee code';
+
+  @override
   String get usersAllStatuses => 'All statuses';
 
   @override
   String get usersAllRoles => 'All roles';
 
   @override
+  String get usersAllTeams => 'All teams';
+
+  @override
   String get usersFilterStatus => 'Status';
 
   @override
   String get usersFilterRole => 'Role';
+
+  @override
+  String get usersFilterTeam => 'Team';
 
   @override
   String get usersLoading => 'Loading users...';
@@ -1395,26 +1407,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionsTeamRequired => 'A team is required.';
 
   @override
-  String get sessionsPartTypeLabel => 'Part Type';
+  String get sessionsPartTypeLabel => 'Part type';
 
   @override
   String get sessionsDetailPartTypes => 'Part types';
 
   @override
-  String get sessionsSelectPartType => 'Select part type';
+  String get sessionsPartTypeRequired => 'Select at least one part type.';
 
   @override
-  String get sessionsPartTypeRequired => 'A part type is required.';
+  String get sessionsPartTypeHint =>
+      'Select one or more part types. Samples from every selected type are available in the same session.';
 
   @override
   String get sessionsSampleRequired => 'At least one sample must be selected.';
 
   @override
   String get sessionsPrimarySampleRequired =>
-      'Select at least one sample from the primary part type.';
+      'Keep at least one sample from the session\'s original part type.';
 
   @override
   String get sessionsNoActiveInspectors => 'No active inspectors in this team.';
+
+  @override
+  String get sessionsParticipantRequired => 'Select at least one inspector.';
 
   @override
   String sessionsResponseTimeLabel(int seconds) {
@@ -1443,11 +1459,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionsInspectorSearchHint => 'Enter name or TT ID';
 
   @override
-  String get sessionsPrimaryPartTypeBadge => 'Primary';
-
-  @override
   String sessionsParticipantsLabel(int count) {
-    return '$count active inspectors in team';
+    return '$count inspectors selected';
   }
 
   @override
@@ -1473,7 +1486,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionsImmutableHint =>
-      'Team and primary part type cannot be changed. Additional part types follow the selected samples.';
+      'Team cannot be changed. The session\'s original part type stays included; other part types can be added or removed through samples.';
 
   @override
   String get sessionsDetailEditAction => 'Edit session';

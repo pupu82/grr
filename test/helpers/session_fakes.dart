@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:aaa/api/session_api.dart';
+import 'package:aaa/model/pagination.dart';
 import 'package:aaa/model/report/session_evaluation_result.dart';
 import 'package:aaa/model/report/session_summary.dart';
 import 'package:aaa/utils/app_exception.dart';
@@ -23,22 +24,33 @@ class FakeSessionApi extends SessionApi {
   final List<String?> listStatusFilters = <String?>[];
   final List<int?> listTeamIdFilters = <int?>[];
   final List<int?> listPartTypeIdFilters = <int?>[];
+  final List<int?> listPageParams = <int?>[];
   final List<String> closedSessionIds = <String>[];
   final List<String> evaluationSessionIds = <String>[];
 
   @override
-  Future<List<SessionSummary>> listSessions({
+  Future<PagedList<SessionSummary>> listSessions({
     String? status,
     int? teamId,
     int? partTypeId,
+    int? page,
   }) async {
     listStatusFilters.add(status);
     listTeamIdFilters.add(teamId);
     listPartTypeIdFilters.add(partTypeId);
+    listPageParams.add(page);
     if (listError != null) {
       throw listError!;
     }
-    return sessions;
+    return PagedList(
+      items: sessions,
+      meta: PageMeta(
+        currentPage: page ?? 1,
+        lastPage: 1,
+        perPage: sessions.length,
+        total: sessions.length,
+      ),
+    );
   }
 
   @override

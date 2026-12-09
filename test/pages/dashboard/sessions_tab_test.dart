@@ -9,6 +9,7 @@ import 'package:aaa/constants/app_enums.dart';
 import 'package:aaa/generated/localization/app_localizations.dart';
 import 'package:aaa/model/master_data/part_type.dart';
 import 'package:aaa/model/master_data/team.dart';
+import 'package:aaa/model/pagination.dart';
 import 'package:aaa/model/report/session_summary.dart';
 import 'package:aaa/model/user/user.dart';
 import 'package:aaa/pages/dashboard/sessions_tab.dart';
@@ -107,14 +108,15 @@ Future<DashboardSessionsStore> _pumpLoaded(
 class _PendingSessionApi extends FakeSessionApi {
   _PendingSessionApi() : super(sessions: const <SessionSummary>[]);
 
-  final Completer<List<SessionSummary>> listCompleter =
-      Completer<List<SessionSummary>>();
+  final Completer<PagedList<SessionSummary>> listCompleter =
+      Completer<PagedList<SessionSummary>>();
 
   @override
-  Future<List<SessionSummary>> listSessions({
+  Future<PagedList<SessionSummary>> listSessions({
     String? status,
     int? teamId,
     int? partTypeId,
+    int? page,
   }) => listCompleter.future;
 }
 
@@ -132,7 +134,12 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Memuat sesi')), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
-    api.listCompleter.complete(const <SessionSummary>[]);
+    api.listCompleter.complete(
+      const PagedList<SessionSummary>(
+        items: [],
+        meta: PageMeta(currentPage: 1, lastPage: 1, perPage: 0, total: 0),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(DashboardSkeleton), findsNothing);

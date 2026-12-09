@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart'
     show CupertinoAlertDialog, CupertinoDialogAction, showCupertinoDialog;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:collection/collection.dart';
 import 'package:provider/provider.dart';
 
 import '../../components/buttons/app_button.dart';
@@ -17,6 +18,7 @@ import '../../model/user/user.dart';
 import '../../model/user/user_requests.dart';
 import '../../model/user/user_with_temporary_password.dart';
 import '../../store/auth/auth_store.dart';
+import '../../store/master_data/master_data_store.dart';
 import '../../store/users/users_store.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/app_exception.dart';
@@ -83,6 +85,12 @@ class _UsersPageState extends State<UsersPage> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
+                      _SearchField(
+                        onChanged: (value) => store.setSearchTerm(
+                          value.trim().isEmpty ? null : value.trim(),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
                       _FiltersRow(
                         statusLabel: store.statusFilter == null
                             ? l10n.usersAllStatuses
@@ -90,8 +98,19 @@ class _UsersPageState extends State<UsersPage> {
                         roleLabel: store.roleFilter == null
                             ? l10n.usersAllRoles
                             : localizeRole(l10n, store.roleFilter),
+                        teamLabel: store.teamIdFilter == null
+                            ? l10n.usersAllTeams
+                            : (context
+                                      .read<MasterDataStore>()
+                                      .teams
+                                      .firstWhereOrNull(
+                                        (t) => t.id == store.teamIdFilter,
+                                      )
+                                      ?.name ??
+                                  l10n.usersAllTeams),
                         onPickStatus: _pickStatusFilter,
                         onPickRole: _pickRoleFilter,
+                        onPickTeam: _pickTeamFilter,
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       DashboardSectionHeader(
@@ -255,6 +274,29 @@ class _UsersPageState extends State<UsersPage> {
       return;
     }
     await store.setRoleFilter(selection.value);
+  }
+
+  Future<void> _pickTeamFilter() async {
+    final l10n = AppLocalizations.of(context);
+    final masterData = context.read<MasterDataStore>();
+    final store = context.read<UsersStore>();
+    final teams = List<Team>.from(masterData.teams)
+      ..sort((a, b) => a.name.compareTo(b.name));
+
+    final selection = await showAppFilterPicker<Team>(
+      context: context,
+      title: l10n.usersFilterTeam,
+      items: teams,
+      selected: teams.firstWhereOrNull((t) => t.id == store.teamIdFilter),
+      labelOf: (team) => team.name,
+      allLabel: l10n.usersAllTeams,
+      cancelLabel: l10n.actionCancel,
+      doneLabel: l10n.actionSelect,
+    );
+    if (selection == null || !mounted) {
+      return;
+    }
+    await store.setTeamIdFilter(selection.value?.id);
   }
 
   Future<void> _importUsers() async {
@@ -531,14 +573,18 @@ class _FiltersRow extends StatelessWidget {
   const _FiltersRow({
     required this.statusLabel,
     required this.roleLabel,
+    required this.teamLabel,
     required this.onPickStatus,
     required this.onPickRole,
+    required this.onPickTeam,
   });
 
   final String statusLabel;
   final String roleLabel;
+  final String teamLabel;
   final VoidCallback onPickStatus;
   final VoidCallback onPickRole;
+  final VoidCallback onPickTeam;
 
   @override
   Widget build(BuildContext context) {
@@ -555,15 +601,23 @@ class _FiltersRow extends StatelessWidget {
       icon: Icons.badge_outlined,
       onTap: onPickRole,
     );
+    final teamField = AppPickerField(
+      label: l10n.usersFilterTeam,
+      valueLabel: teamLabel,
+      icon: Icons.group_work_outlined,
+      onTap: onPickTeam,
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < 520) {
+        if (constraints.maxWidth < 680) {
           return Column(
             children: [
               statusField,
               const SizedBox(height: AppSpacing.md),
               roleField,
+              const SizedBox(height: AppSpacing.md),
+              teamField,
             ],
           );
         }
@@ -572,9 +626,61 @@ class _FiltersRow extends StatelessWidget {
             Expanded(child: statusField),
             const SizedBox(width: AppSpacing.md),
             Expanded(child: roleField),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: teamField),
           ],
         );
       },
+    );
+  }
+}
+
+class _SearchField extends StatefulWidget {
+  const _SearchField({required this.onChanged});
+
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<_SearchField> {
+  final _controller = TextEditingController();
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      widget.onChanged(value);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TextField(
+      controller: _controller,
+      decoration: InputDecoration(
+        hintText: l10n.usersSearchHint,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _controller.text.isNotEmpty
+            ? IconButton(
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  _controller.clear();
+                  widget.onChanged('');
+                },
+              )
+            : null,
+      ),
+      onChanged: _onChanged,
     );
   }
 }

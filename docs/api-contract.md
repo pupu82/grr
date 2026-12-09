@@ -1,6 +1,6 @@
 # API contract
 
-Contract revision: 28
+Contract revision: 30
 
 This file is owned by the Laravel repository. The Flutter repository keeps a copy and must treat it as the only source of truth for the HTTP API.
 
@@ -196,7 +196,7 @@ The command prints the new temporary password once, revokes existing tokens, set
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/users` | Admin | List users. Filters: `?status=`, `?role=`. |
+| `GET` | `/api/v1/users` | Admin | List users. Filters: `?team_id=`, `?plant_id=`, `?status=`, `?role=`, `?search=`. |
 | `POST` | `/api/v1/users` | Admin | Create an account. Returns `temporary_password` once. |
 | `GET` | `/api/v1/users/import/template` | Admin | Download an empty `xlsx` or `csv` import template. |
 | `POST` | `/api/v1/users/import/preview` | Admin | Parse a spreadsheet into a reviewable preview. Creates no account. |
@@ -210,6 +210,14 @@ The command prints the new temporary password once, revokes existing tokens, set
 | `DELETE` | `/api/v1/users/{user}` | Admin | Soft delete the account. |
 
 An admin cannot approve, reset the password of, reactivate, deactivate or delete their own account, and cannot deactivate or delete the last active admin (`403` `forbidden`). Approving an account that is not `pending` returns `422` `validation_failed` keyed on `user`.
+
+List filters accept one value or several (`?status=pending` or `?status[]=pending&status[]=active`). Values inside one filter are combined with OR, different filters with AND.
+
+- `search` matches any of its terms as a case-insensitive **substring** of `name` or `employee_code`. Terms are trimmed; empty or whitespace-only terms are ignored and never widen the OR. At most 20 terms of 100 characters each.
+- `status` accepts values from section 4. `role` accepts `admin`, `manager` or `inspector`. `team_id` and `plant_id` accept non-deleted ids, one value or an array.
+- Malformed values return `422` `validation_failed` keyed on the filter and element, for example `team_id.0` for an unknown id or `status.0` for an unknown status. An invalid filter never falls back to returning all accounts.
+
+Example: `GET /api/v1/users?status=active&role=inspector&team_id[]=3&team_id[]=4&search=EMP-10&page=1`.
 
 `PATCH /users/{user}` only changes `name` and `team_id`. `employee_code`, `role`, `status`, `password` and the approval columns are rejected with `422` `validation_failed`; those have their own actions. A user editing their own account can change `name` but not `team_id` (`403` `forbidden`). Changing a team does not reset the account status or require re-approval. Because a line belongs to one plant, moving an account to another team clears its line; assign the line again through the import.
 
@@ -258,7 +266,7 @@ Each filter accepts one value or several:
 - `?plant_id=1` — one plant. Existing single-value clients keep working.
 - `?plant_id[]=1&plant_id[]=2` — several plants.
 
-Values inside one filter are combined with OR. Different filters are combined with AND. `search` matches any of its terms against the resource's searchable columns: code and name for plants and lines, name for part types and teams, code for samples. `answer_key` accepts `good` and `defect`; `is_active` accepts `1` or `0`. Malformed values (non-integer ids, unknown verdicts) return `422` `validation_failed` keyed on the filter.
+Values inside one filter are combined with OR. Different filters are combined with AND. `search` matches any of its terms against the resource's searchable columns: code and name for plants and lines, name for part types and teams, code for samples. Search is case-insensitive and matches anywhere in the field value. `answer_key` accepts `good` and `defect`; `is_active` accepts `1` or `0`. Malformed values (non-integer ids, unknown verdicts) return `422` `validation_failed` keyed on the filter.
 
 Each list response (`GET /plants`, `/lines`, `/part-types`, `/teams`, `/samples`) returns paginated data with `{"data": [...], "links": {...}, "meta": {...}}`. Page size is fixed by the server: 50 for all except `/users` which is 20. Clients must not request `?per_page=`; they must use `?page=N` to traverse data.
 
@@ -270,7 +278,7 @@ Access: read is Admin and Manager, write is Admin. Inspectors have no access to 
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/sessions` | Admin, Manager, Inspector (own) | List sessions. Filters: `?status=`, `?team_id=`, `?part_type_id=`. |
+| `GET` | `/api/v1/sessions` | Admin, Manager, Inspector (own) | List sessions. Filters: `?status=`, `?team_id=`, `?part_type_id=`, `?part_type_ids=`. |
 | `POST` | `/api/v1/sessions` | Admin | Create a `draft` session: snapshot the selected samples and register the selected inspectors. |
 | `GET` | `/api/v1/sessions/{session}` | Admin, Manager, participating Inspector | Show one session with its samples and participants. |
 | `PUT` / `PATCH` | `/api/v1/sessions/{session}` | Admin | Edit a `draft` session before it starts. |
@@ -288,10 +296,10 @@ Access: read is Admin and Manager, write is Admin. Inspectors have no access to 
 
 - An inspector only lists and opens sessions they participate in. Another session's uuid returns `403` `forbidden`.
 - A session starts as `draft`. Only a `draft` can be updated, started or deleted; any other status returns `422` `validation_failed` keyed on `status`.
-- `PATCH /sessions/{session}` accepts `session_date`, `response_time_limit_ms`, `sample_ids` and `participant_ids`; at least one is required. `team_id` and `part_type_id` are immutable: delete and recreate the draft to change them. The token, plant, creator and status do not change. Replacing `sample_ids` re-copies the current answer keys, positions and part types, which is safe because a draft has no results.
+- `PATCH /sessions/{session}` accepts `session_date`, `response_time_limit_ms`, `sample_ids`, `participant_ids` and `part_type_ids`; at least one is required. `team_id` and `part_type_id` are immutable: delete and recreate the draft to change them. The token, plant, creator and status do not change. Replacing `sample_ids` re-copies the current answer keys, positions and part types, which is safe because a draft has no results. `part_type_ids` are optional on update; when provided, they validate that selected samples belong to at least one specified part type.
 - `team_id` decides the plant; send no `plant_id`.
 - `sample_ids` order is the inspection order. Each sample is copied into the session with its answer key, part type snapshot and `position` 1..N, so later master-data changes cannot alter the session.
-- `sample_ids` may contain samples from several part types, but at least one must belong to the primary `part_type_id`. A draft may add or remove additional part types by replacing `sample_ids`; the primary part type itself never changes. `GET /sessions?part_type_id=` matches any session that includes that part type.
+- When creating or updating a draft session: if `part_type_ids` is explicitly provided, at least one sample must belong to at least one of the specified part types. If `part_type_ids` is not provided, the pivot syncs all part types of the selected samples. At least one of `part_type_id` or `part_type_ids` is required. The primary part type is `part_type_id` when sent, otherwise the first element of `part_type_ids`; at least one sample must belong to it. The pivot always includes the immutable primary part type and every part type still represented by the session samples. `GET /sessions?part_type_id=` and `GET /sessions?part_type_ids=` match any session that includes that part type.
 - `part_type_id`, `part_type`, `part_type_ids` and `part_types` are all returned for backward compatibility. `part_type_id` and `part_type` remain the immutable primary part type; `part_type_ids` and `part_types` include every part type in the session, primary first.
 - Participants are active inspectors of the chosen team. Pending, inactive, non-inspector or out-of-team users are rejected.
 - The token is readable, for example `SES-2026-0001`, and is unique.
@@ -376,8 +384,8 @@ No threshold, repeatability or per-participant judgement is included. Flutter mu
 | `POST /part-types`, `PATCH /part-types/{part_type}` | `name` (required on create, max 50) |
 | `POST /teams`, `PATCH /teams/{team}` | `plant_id` (required on create, existing non-deleted plant), `name` (required on create, max 100) |
 | `POST /samples`, `PATCH /samples/{sample}` | `code` (required on create, max 30, unique among non-deleted), `part_type_id` (required on create, existing non-deleted part type), `answer_key` (required on create, `good`/`defect`) |
-| `POST /sessions` | `team_id` (required, existing non-deleted team), `part_type_id` (required, existing non-deleted primary part type), `session_date` (required, `YYYY-MM-DD`), `sample_ids` (required, non-empty array of existing samples in inspection order, including at least one sample of the primary part type; additional part types allowed), `participant_ids` (required, non-empty array of active inspector uuids of that team), `response_time_limit_ms` (optional, 5000–600000, default `90000`) |
-| `PATCH /sessions/{session}` | Any subset of `session_date`, `response_time_limit_ms`, `sample_ids`, `participant_ids`; at least one required. Same validation as create against the session's own part type and team. `team_id` and `part_type_id` are rejected with `422`. |
+| `POST /sessions` | `team_id` (required, existing non-deleted team), `part_type_id` (optional, existing non-deleted primary part type), `part_type_ids` (optional, array of existing non-deleted part type ids; required when `part_type_id` not provided), `session_date` (required, `YYYY-MM-DD`), `sample_ids` (required, non-empty array of existing samples in inspection order; when `part_type_ids` provided, at least one sample must belong to at least one of the specified part types), `participant_ids` (required, non-empty array of active inspector uuids of that team), `response_time_limit_ms` (optional, 5000–600000, default `90000`) |
+| `PATCH /sessions/{session}` | Any subset of `session_date`, `response_time_limit_ms`, `sample_ids`, `participant_ids`, `part_type_ids`; at least one required. Same validation as create against the session's own part type and team. `team_id` and `part_type_id` are rejected with `422`. |
 | `POST /sessions/{session}/results` | `session_sample_id` (required, integer of this session), `outcome` (required, `answered`/`timed_out`), `verdict` (required when `answered`, must be `null`/omitted when `timed_out`), `response_time_ms` (required integer, 0–600000, and at most the session limit for `answered`), `answered_at` (required ISO 8601 device time) |
 | `POST /sessions/{session}/exports` | `format` (required, `xlsx` or `csv`) |
 
@@ -794,6 +802,11 @@ Branch on `code`. `message` may change, is not translated by the client, and is 
 | `validation_failed` | 422 | Validation failed; `errors` maps field names to message arrays. |
 | `too_many_requests` | 429 | Rate limit hit; `Retry-After` header is set. |
 | `http_error` | varies | Fallback for other HTTP errors. Treat as unexpected. |
+| `session_not_accepting_answers` | 422 | Session not in progress or inspector not registered. |
+| `sample_already_answered` | 422 | Sample already has an outcome, different payload not allowed. |
+| `cannot_modify_own_account` | 403 | Admin cannot approve, reset password, deactivate or delete own account. |
+| `last_admin` | 403 | Cannot deactivate or delete the last active admin. |
+| `resource_in_use` | 422 | Cannot delete master data referenced by existing sessions. |
 
 Validation errors keep Laravel's `errors` object:
 
@@ -818,11 +831,10 @@ Per-participant attribute agreement metrics, session-level agreement and the add
 These decisions are not made. Until they are, neither side may assume an answer.
 
 1. **Per-participant judgement and thresholds.** Not implemented. Session-level judgement (`acceptable`, `marginal`, `unacceptable`) is already implemented and documented in section 6; only per-participant criteria and any threshold display remain open.
-2. **Session and result error codes.** Proposed additions, backwards compatible: `session_not_accepting_answers`, `sample_already_answered`, `cannot_modify_own_account`, `last_admin`, `resource_in_use`. Until added, those cases return `validation_failed` or `forbidden`.
-3. **Deleting master data that sessions refer to.** Either refuse with `resource_in_use` or allow the soft delete and keep it visible in historical results.
-4. **Changing a role or employee code.** Neither is editable today. Decide whether an admin ever needs to change a role in place, or whether a new account replaces the old one. `employee_code` is an identity, is always stored in UPPERCASE, and should stay immutable.
-5. **Repeatability.** Inspector repeatability requires repeated verdicts for the same sample under identical conditions. Practice trials are performed outside the application and are not stored; repeatability is not measured.
-6. **Removing a participant.** A participant who never starts leaves the session open. Today the admin can only force-close the whole session. Decide whether removing an untouched participant is needed.
-7. **Persisting evaluations.** `aaa_evaluations` and `session_evaluations` remain unused; metrics are computed on demand. Decide whether to persist them later, or keep recalculating on demand.
+2. **Deleting master data that sessions refer to.** Either refuse with `resource_in_use` or allow the soft delete and keep it visible in historical results.
+3. **Changing a role or employee code.** Neither is editable today. Decide whether an admin ever needs to change a role in place, or whether a new account replaces the old one. `employee_code` is an identity, is always stored in UPPERCASE, and should stay immutable.
+4. **Repeatability.** Inspector repeatability requires repeated verdicts for the same sample under identical conditions. Practice trials are performed outside the application and are not stored; repeatability is not measured.
+5. **Removing a participant.** A participant who never starts leaves the session open. Today the admin can only force-close the whole session. Decide whether removing an untouched participant is needed.
+6. **Persisting evaluations.** `aaa_evaluations` and `session_evaluations` remain unused; metrics are computed on demand. Decide whether to persist them later, or keep recalculating on demand.
 
-Decided and implemented: a draft can be edited through `PATCH /sessions/{session}` (see section 6). That item was previously open.
+Decided and implemented: a draft can be edited through `PATCH /sessions/{session}` (see section 6). Session and result error codes (`session_not_accepting_answers`, `sample_already_answered`, `cannot_modify_own_account`, `last_admin`, `resource_in_use`) are implemented in revision 30.

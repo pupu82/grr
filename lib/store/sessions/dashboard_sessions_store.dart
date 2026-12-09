@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../api/session_api.dart';
+import '../../model/pagination.dart';
 import '../../model/report/session_summary.dart';
 import '../../utils/app_exception.dart';
 
@@ -24,12 +25,15 @@ class DashboardSessionsStore extends ChangeNotifier {
   int? _partTypeIdFilter;
   int _requestId = 0;
   final Set<String> _closingSessions = <String>{};
+  PageMeta? _meta;
 
   DashboardSessionsStatus get status => _status;
 
   List<SessionSummary> get sessions => _sessions;
 
   AppException? get error => _error;
+
+  bool get hasMore => _meta?.hasMore ?? false;
 
   /// The status filter currently applied, or `null` for all sessions.
   String? get statusFilter => _statusFilter;
@@ -40,15 +44,24 @@ class DashboardSessionsStore extends ChangeNotifier {
   /// The part type id filter currently applied, or `null` for all part types.
   int? get partTypeIdFilter => _partTypeIdFilter;
 
+  /// Whether a loadMore request is in flight.
+  bool get isLoadingMore => _isLoadingMore;
+
   /// Whether a force-close request for [sessionId] is in flight.
   bool isClosing(String sessionId) => _closingSessions.contains(sessionId);
 
   /// Loads sessions, optionally filtered by status, team and part type.
-  Future<void> load({String? status, int? teamId, int? partTypeId}) async {
+  Future<void> load({
+    String? status,
+    int? teamId,
+    int? partTypeId,
+    int? page,
+  }) async {
     if (_status == DashboardSessionsStatus.loading &&
         _statusFilter == status &&
         _teamIdFilter == teamId &&
-        _partTypeIdFilter == partTypeId) {
+        _partTypeIdFilter == partTypeId &&
+        (_meta == null || page == null || page == _meta!.currentPage)) {
       return;
     }
 
@@ -61,15 +74,24 @@ class DashboardSessionsStore extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final sessions = await _api.listSessions(
+      final result = await _api.listSessions(
         status: status,
         teamId: teamId,
         partTypeId: partTypeId,
+        page: page,
       );
       if (requestId != _requestId) {
         return;
       }
-      _sessions = sessions;
+      if (page == null || page == 1) {
+        _sessions = result.items;
+      } else {
+        _sessions = List<SessionSummary>.unmodifiable([
+          ..._sessions,
+          ...result.items,
+        ]);
+      }
+      _meta = result.meta;
       _status = DashboardSessionsStatus.success;
     } on AppException catch (error) {
       if (requestId != _requestId) {
@@ -79,6 +101,47 @@ class DashboardSessionsStore extends ChangeNotifier {
       _status = DashboardSessionsStatus.error;
     } finally {
       if (requestId == _requestId) {
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Loads the next page and appends it.
+  Future<void> loadMore() async {
+    if (_status != DashboardSessionsStatus.success ||
+        _meta == null ||
+        !_meta!.hasMore ||
+        _isLoadingMore) {
+      return;
+    }
+
+    final requestId = ++_requestId;
+    _isLoadingMore = true;
+    notifyListeners();
+
+    try {
+      final result = await _api.listSessions(
+        status: _statusFilter,
+        teamId: _teamIdFilter,
+        partTypeId: _partTypeIdFilter,
+        page: _meta!.currentPage + 1,
+      );
+      if (requestId != _requestId) {
+        return;
+      }
+      _sessions = List<SessionSummary>.unmodifiable([
+        ..._sessions,
+        ...result.items,
+      ]);
+      _meta = result.meta;
+    } on AppException catch (error) {
+      if (requestId != _requestId) {
+        return;
+      }
+      _error = error;
+    } finally {
+      if (requestId == _requestId) {
+        _isLoadingMore = false;
         notifyListeners();
       }
     }
@@ -125,7 +188,10 @@ class DashboardSessionsStore extends ChangeNotifier {
     _closingSessions.clear();
     _sessions = const <SessionSummary>[];
     _error = null;
+    _meta = null;
     _status = DashboardSessionsStatus.idle;
     notifyListeners();
   }
+
+  bool _isLoadingMore = false;
 }

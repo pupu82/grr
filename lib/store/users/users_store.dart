@@ -35,7 +35,8 @@ class UsersStore extends ChangeNotifier {
 
   AccountStatus? _statusFilter;
   UserRole? _roleFilter;
-  String? _searchQuery;
+  int? _teamIdFilter;
+  String? _searchTerm;
 
   bool _isSaving = false;
   final Set<String> _busyUserIds = <String>{};
@@ -70,7 +71,9 @@ class UsersStore extends ChangeNotifier {
 
   UserRole? get roleFilter => _roleFilter;
 
-  String? get searchQuery => _searchQuery;
+  int? get teamIdFilter => _teamIdFilter;
+
+  String? get searchTerm => _searchTerm;
 
   /// Whether a create or update request is in flight.
   bool get isSaving => _isSaving;
@@ -135,13 +138,21 @@ class UsersStore extends ChangeNotifier {
     return _load();
   }
 
-  /// Applies a search query and returns to page 1.
-  Future<void> setSearchQuery(String? value) {
-    final trimmed = value?.trim();
-    if (_searchQuery == trimmed) {
+  /// Applies a team filter and returns to page 1.
+  Future<void> setTeamIdFilter(int? value) {
+    if (_teamIdFilter == value) {
       return Future<void>.value();
     }
-    _searchQuery = trimmed;
+    _teamIdFilter = value;
+    return _load();
+  }
+
+  /// Applies a search term (client-side filter) and returns to page 1.
+  Future<void> setSearchTerm(String? value) {
+    if (_searchTerm == value) {
+      return Future<void>.value();
+    }
+    _searchTerm = value;
     return _load();
   }
 
@@ -165,6 +176,8 @@ class UsersStore extends ChangeNotifier {
       final result = await _api.listUsers(
         status: _statusFilter,
         role: _roleFilter,
+        teamId: _teamIdFilter,
+        search: _searchTerm,
         page: meta.currentPage + 1,
       );
       if (requestId != _requestId) {
@@ -257,7 +270,8 @@ class UsersStore extends ChangeNotifier {
     _isLoadingMore = false;
     _statusFilter = null;
     _roleFilter = null;
-    _searchQuery = null;
+    _teamIdFilter = null;
+    _searchTerm = null;
     _isSaving = false;
     _busyUserIds.clear();
     _activeInspectors = const <User>[];
@@ -327,6 +341,8 @@ class UsersStore extends ChangeNotifier {
       final result = await _api.listUsers(
         status: _statusFilter,
         role: _roleFilter,
+        teamId: _teamIdFilter,
+        search: _searchTerm,
         page: index + 1,
       );
       users.addAll(result.items);

@@ -177,12 +177,12 @@ void main() {
         expect(captured.queryParameters['status'], 'in_progress');
         expect(captured.queryParameters.containsKey('team_id'), isFalse);
         expect(captured.queryParameters.containsKey('part_type_id'), isFalse);
-        expect(sessions, hasLength(2));
-        expect(sessions.first.status, SessionStatus.inProgress);
-        expect(sessions.first.samplesCount, 20);
-        expect(sessions.first.participantsCount, 3);
+        expect(sessions.items, hasLength(2));
+        expect(sessions.items.first.status, SessionStatus.inProgress);
+        expect(sessions.items.first.samplesCount, 20);
+        expect(sessions.items.first.participantsCount, 3);
         // Unknown backend values must not crash the app.
-        expect(sessions.last.status, isNull);
+        expect(sessions.items.last.status, isNull);
       },
     );
 
