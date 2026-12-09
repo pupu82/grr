@@ -37,11 +37,12 @@ class SessionApi {
 
   /// Lists all sessions for Admin/Manager, or the current user's sessions for Inspector.
   ///
-  /// Supports optional filters: `status`, `team_id`, `part_type_id`.
+  /// Supports optional filters: `status`, `team_id`, `part_type_id`, `part_type_ids`.
   Future<PagedList<SessionSummary>> listSessions({
     String? status,
     int? teamId,
     int? partTypeId,
+    List<int>? partTypeIds,
     int? page,
   }) {
     return mapRequestErrors(() async {
@@ -54,6 +55,9 @@ class SessionApi {
       }
       if (partTypeId != null) {
         query['part_type_id'] = partTypeId;
+      }
+      if (partTypeIds != null && partTypeIds.isNotEmpty) {
+        query['part_type_ids'] = partTypeIds;
       }
       if (page != null) {
         query['page'] = page;

@@ -14,7 +14,7 @@ import 'package:provider/provider.dart';
 
 import '../../helpers/auth_fakes.dart';
 
-Widget _app(AuthStore store) {
+Widget _app(AuthStore store, {bool showViewComponentsAction = true}) {
   return ChangeNotifierProvider<AuthStore>.value(
     value: store,
     child: MaterialApp(
@@ -22,7 +22,7 @@ Widget _app(AuthStore store) {
       locale: const Locale('id'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const LoginPage(),
+      home: LoginPage(showViewComponentsAction: showViewComponentsAction),
     ),
   );
 }
@@ -138,5 +138,44 @@ void main() {
       findsOneWidget,
     );
     expect(store.status, isNot(AuthStatus.authenticated));
+  });
+
+  testWidgets(
+    'shows viewComponentsAction when enabled and settingsAction with icon',
+    (tester) async {
+      _useLargeSurface(tester);
+      final store = AuthStore(
+        api: FakeAuthApi(),
+        storage: InMemorySessionStorage(),
+      );
+      await store.restoreSession();
+
+      await tester.pumpWidget(_app(store, showViewComponentsAction: true));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lihat komponen UI'), findsOneWidget);
+      expect(find.text('·'), findsOneWidget);
+      expect(find.text('Pengaturan'), findsOneWidget);
+      expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    },
+  );
+
+  testWidgets('hides viewComponentsAction and separator when disabled', (
+    tester,
+  ) async {
+    _useLargeSurface(tester);
+    final store = AuthStore(
+      api: FakeAuthApi(),
+      storage: InMemorySessionStorage(),
+    );
+    await store.restoreSession();
+
+    await tester.pumpWidget(_app(store, showViewComponentsAction: false));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lihat komponen UI'), findsNothing);
+    expect(find.text('·'), findsNothing);
+    expect(find.text('Pengaturan'), findsOneWidget);
+    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
   });
 }

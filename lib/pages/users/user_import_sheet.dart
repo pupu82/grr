@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:provider/provider.dart';
 
+import '../../components/forms/app_form_sheet.dart';
 import '../../generated/localization/app_localizations.dart';
 import '../../model/user/user_import.dart';
 import '../../store/users/user_import_store.dart';
@@ -56,7 +57,6 @@ class UserImportSheet extends StatefulWidget {
 
 class _UserImportSheetState extends State<UserImportSheet> {
   PlatformFile? _pickedFile;
-  String? _fileError;
   ImportTemplateFormat _templateFormat = ImportTemplateFormat.xlsx;
 
   UserImportStore _storeOf(BuildContext context) {
@@ -112,20 +112,19 @@ class _UserImportSheetState extends State<UserImportSheet> {
   }
 
   Future<void> _confirm() async {
-    final l10n = AppLocalizations.of(context);
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(l10n.usersImportConfirmTitle),
+        title: Text(AppLocalizations.of(dialogContext).usersImportConfirmTitle),
         actions: <Widget>[
           CupertinoDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.actionCancel),
+            child: Text(AppLocalizations.of(dialogContext).actionCancel),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.usersImportConfirm),
+            child: Text(AppLocalizations.of(dialogContext).usersImportConfirm),
           ),
         ],
       ),
@@ -150,6 +149,9 @@ class _UserImportSheetState extends State<UserImportSheet> {
     Clipboard.setData(ClipboardData(text: password));
   }
 
+  String? _fileError;
+  AppException? _sheetError;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -159,116 +161,79 @@ class _UserImportSheetState extends State<UserImportSheet> {
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        return PopScope(
-          onPopInvokedWithResult: (didPop, _) {
-            if (didPop) {
-              store.clear();
-            }
-          },
-          child: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.sm,
-                AppSpacing.lg,
-                AppSpacing.xl,
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSpacing.maxFormWidth,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: palette.border,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      l10n.usersImportTitle,
-                      style: AppTextStyles.title.copyWith(
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.usersImportSubtitle,
-                      style: AppTextStyles.body.copyWith(
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    if (store.error != null)
-                      _errorMessage(l10n, store.error!, palette),
-                    if (store.confirmation != null)
-                      ..._confirmationSection(context, l10n, store, palette)
-                    else if (store.previewResult != null)
-                      ..._previewSection(context, l10n, store, palette)
-                    else
-                      ..._fileSection(context, l10n, store, palette),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        final children = <Widget>[];
+
+        if (store.error != null) {
+          _sheetError = store.error!;
+        } else if (store.confirmation == null && store.previewResult == null) {
+          children.addAll(_fileSection(l10n, store, palette));
+        }
+
+        if (store.confirmation != null) {
+          children.addAll(_confirmationSection(context, l10n, store, palette));
+        } else if (store.previewResult != null) {
+          children.addAll(_previewSection(context, l10n, store, palette));
+        }
+
+        return AppFormSheet(
+          title: l10n.usersImportTitle,
+          isSaving:
+              store.isPreviewing ||
+              store.isConfirming ||
+              store.isDownloadingTemplate,
+          onSubmit: _confirm,
+          submitLabel: store.confirmation != null
+              ? l10n.usersImportConfirm
+              : l10n.actionSave,
+          cancelLabel: l10n.actionCancel,
+          closeTooltip: l10n.actionClose,
+          errorMessage: _sheetError == null
+              ? null
+              : localizeAppException(l10n, _sheetError!),
+          children: children,
         );
       },
     );
   }
 
-  Widget _errorMessage(
-    AppLocalizations l10n,
-    AppException error,
-    AppPalette palette,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Text(
-        localizeAppException(l10n, error),
-        style: AppTextStyles.caption.copyWith(color: palette.danger),
-      ),
-    );
-  }
-
   List<Widget> _fileSection(
-    BuildContext context,
     AppLocalizations l10n,
     UserImportStore store,
     AppPalette palette,
   ) {
     final selectedName = _pickedFile?.name ?? store.selectedFileName;
     final disabled = store.isPreviewing || store.isDownloadingTemplate;
-    return <Widget>[
-      _templateSection(l10n, store, palette),
-      const SizedBox(height: AppSpacing.lg),
+    final children = <Widget>[];
+
+    children.addAll(_templateSection(l10n, store, palette));
+    children.add(const SizedBox(height: AppSpacing.lg));
+    children.add(
       FilledButton.tonalIcon(
         onPressed: disabled ? null : _pickFile,
         icon: const Icon(Icons.upload_file_outlined),
         label: Text(l10n.usersImportPickFile),
       ),
-      if (selectedName != null) ...<Widget>[
+    );
+    if (selectedName != null) {
+      children.addAll(<Widget>[
         const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.usersImportSelectedFile(selectedName),
           style: AppTextStyles.body.copyWith(color: palette.textPrimary),
         ),
-      ],
-      if (_fileError != null) ...<Widget>[
+      ]);
+    }
+    if (_fileError != null) {
+      children.addAll(<Widget>[
         const SizedBox(height: AppSpacing.xs),
         Text(
           _fileError!,
           style: AppTextStyles.caption.copyWith(color: palette.danger),
         ),
-      ],
-      if (store.isPreviewing) ...<Widget>[
+      ]);
+    }
+    if (store.isPreviewing) {
+      children.addAll(<Widget>[
         const SizedBox(height: AppSpacing.md),
         const LinearProgressIndicator(),
         const SizedBox(height: AppSpacing.sm),
@@ -276,94 +241,107 @@ class _UserImportSheetState extends State<UserImportSheet> {
           l10n.usersImportPreviewLoading,
           style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
         ),
-      ],
-      const SizedBox(height: AppSpacing.lg),
+      ]);
+    }
+    children.add(const SizedBox(height: AppSpacing.lg));
+    children.add(
       FilledButton.icon(
         onPressed: _pickedFile == null || disabled ? null : _requestPreview,
         icon: const Icon(Icons.fact_check_outlined),
         label: Text(l10n.usersImportPreviewAction),
       ),
-    ];
+    );
+
+    return children;
   }
 
-  Widget _templateSection(
+  List<Widget> _templateSection(
     AppLocalizations l10n,
     UserImportStore store,
     AppPalette palette,
   ) {
     final isBusy = store.isDownloadingTemplate;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(
-          l10n.usersImportTemplateTitle,
-          style: AppTextStyles.sectionTitle.copyWith(
-            color: palette.textPrimary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xxs),
-        Text(
-          l10n.usersImportTemplateSubtitle,
-          style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AbsorbPointer(
-          absorbing: isBusy,
-          child: CupertinoSlidingSegmentedControl<ImportTemplateFormat>(
-            groupValue: _templateFormat,
-            backgroundColor: palette.surface,
-            thumbColor: palette.accent,
-            onValueChanged: (value) {
-              if (!isBusy && value != null && value != _templateFormat) {
-                setState(() => _templateFormat = value);
-              }
-            },
-            children: <ImportTemplateFormat, Widget>{
-              for (final format in ImportTemplateFormat.values)
-                format: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.sm,
-                  ),
-                  child: Text(
-                    _templateFormatLabel(l10n, format),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.label.copyWith(
-                      fontSize: 11,
-                      color: format == _templateFormat
-                          ? Colors.white
-                          : palette.textSecondary,
-                    ),
+    final children = <Widget>[];
+
+    children.add(
+      Text(
+        l10n.usersImportTemplateTitle,
+        style: AppTextStyles.sectionTitle.copyWith(color: palette.textPrimary),
+      ),
+    );
+    children.add(const SizedBox(height: AppSpacing.xxs));
+    children.add(
+      Text(
+        l10n.usersImportTemplateSubtitle,
+        style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+      ),
+    );
+    children.add(const SizedBox(height: AppSpacing.sm));
+    children.add(
+      AbsorbPointer(
+        absorbing: isBusy,
+        child: CupertinoSlidingSegmentedControl<ImportTemplateFormat>(
+          groupValue: _templateFormat,
+          backgroundColor: palette.surface,
+          thumbColor: palette.accent,
+          onValueChanged: (value) {
+            if (!isBusy && value != null && value != _templateFormat) {
+              setState(() => _templateFormat = value);
+            }
+          },
+          children: <ImportTemplateFormat, Widget>{
+            for (final format in ImportTemplateFormat.values)
+              format: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Text(
+                  _templateFormatLabel(l10n, format),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.label.copyWith(
+                    fontSize: 11,
+                    color: format == _templateFormat
+                        ? Colors.white
+                        : palette.textSecondary,
                   ),
                 ),
-            },
-          ),
+              ),
+          },
         ),
-        const SizedBox(height: AppSpacing.sm),
-        FilledButton.tonalIcon(
-          onPressed: isBusy ? null : _downloadTemplate,
-          icon: const Icon(Icons.download_outlined),
-          label: Text(l10n.usersImportTemplateDownload),
-        ),
-        if (isBusy) ...<Widget>[
-          const SizedBox(height: AppSpacing.sm),
-          const LinearProgressIndicator(),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.usersImportTemplateLoading,
-            style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
-          ),
-        ],
-        if (store.templateFileName != null) ...<Widget>[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.usersImportTemplateOpened(store.templateFileName!),
-            style: AppTextStyles.caption.copyWith(color: palette.success),
-          ),
-        ],
-      ],
+      ),
     );
+    children.add(const SizedBox(height: AppSpacing.sm));
+    children.add(
+      FilledButton.tonalIcon(
+        onPressed: isBusy ? null : _downloadTemplate,
+        icon: const Icon(Icons.download_outlined),
+        label: Text(l10n.usersImportTemplateDownload),
+      ),
+    );
+    if (isBusy) {
+      children.addAll(<Widget>[
+        const SizedBox(height: AppSpacing.sm),
+        const LinearProgressIndicator(),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.usersImportTemplateLoading,
+          style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+        ),
+      ]);
+    }
+    if (store.templateFileName != null) {
+      children.addAll(<Widget>[
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.usersImportTemplateOpened(store.templateFileName!),
+          style: AppTextStyles.caption.copyWith(color: palette.success),
+        ),
+      ]);
+    }
+
+    return children;
   }
 
   String _templateFormatLabel(
@@ -388,24 +366,30 @@ class _UserImportSheetState extends State<UserImportSheet> {
       rows.add(_previewRowCard(context, l10n, row, palette));
     }
 
-    return <Widget>[
+    final children = <Widget>[];
+    children.add(
       Text(
         l10n.usersImportPreviewTitle,
         style: AppTextStyles.sectionTitle.copyWith(color: palette.textPrimary),
       ),
-      const SizedBox(height: AppSpacing.xs),
+    );
+    children.add(const SizedBox(height: AppSpacing.xs));
+    children.add(
       Text(
         l10n.usersImportSelectedFile(preview.filename),
         style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
       ),
-      if (preview.expiresAt != null) ...<Widget>[
+    );
+    if (preview.expiresAt != null) {
+      children.addAll(<Widget>[
         const SizedBox(height: AppSpacing.xxs),
         Text(
           l10n.usersImportExpiresAt(formatDateTime(context, preview.expiresAt)),
           style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
         ),
-      ],
-      const SizedBox(height: AppSpacing.sm),
+      ]);
+    }
+    children.add(
       _summaryLine(
         l10n.usersImportCounts(
           preview.counts.create,
@@ -414,23 +398,30 @@ class _UserImportSheetState extends State<UserImportSheet> {
         ),
         palette,
       ),
-      const SizedBox(height: AppSpacing.md),
-      ...rows,
-      const SizedBox(height: AppSpacing.sm),
-      if (store.isConfirming) ...<Widget>[
+    );
+    children.add(const SizedBox(height: AppSpacing.md));
+    children.addAll(rows);
+    children.add(const SizedBox(height: AppSpacing.sm));
+    if (store.isConfirming) {
+      children.addAll(<Widget>[
         const LinearProgressIndicator(),
         const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.usersImportConfirming,
           style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
         ),
-      ] else
+      ]);
+    } else {
+      children.add(
         FilledButton.icon(
           onPressed: _confirm,
           icon: const Icon(Icons.check_circle_outlined),
           label: Text(l10n.usersImportConfirm),
         ),
-    ];
+      );
+    }
+
+    return children;
   }
 
   Widget _previewRowCard(

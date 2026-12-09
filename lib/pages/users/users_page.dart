@@ -118,6 +118,7 @@ class _UsersPageState extends State<UsersPage> {
                         subtitle: l10n.usersRecordCount(store.totalCount),
                         trailing: Wrap(
                           spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
                           children: [
                             AppButton(
                               label: l10n.usersImportAction,

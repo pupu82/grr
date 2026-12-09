@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../buttons/app_button.dart';
 
 /// Shared bottom-sheet scaffold for create and edit forms.
 ///
@@ -78,21 +79,18 @@ class AppFormSheet extends StatelessWidget {
               ],
               ...children,
               const SizedBox(height: AppSpacing.xl),
-              FilledButton.icon(
-                onPressed: isSaving ? null : onSubmit,
-                icon: isSaving
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.save_outlined, size: 18),
-                label: Text(submitLabel),
+              AppButton(
+                label: submitLabel,
+                icon: Icons.save_outlined,
+                isLoading: isSaving,
+                onPressed: onSubmit,
               ),
               const SizedBox(height: AppSpacing.sm),
-              TextButton(
+              AppButton(
+                label: cancelLabel,
+                variant: AppButtonVariant.text,
+                expand: false,
                 onPressed: isSaving ? null : () => Navigator.of(context).pop(),
-                child: Text(cancelLabel),
               ),
             ],
           ),

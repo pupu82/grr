@@ -60,7 +60,7 @@ void main() {
 
       expect(store.statusFilter, 'draft');
       expect(store.teamIdFilter, 4);
-      expect(store.partTypeIdFilter, 9);
+      expect(store.partTypeIdsFilter, [9]);
       expect(requests.single.queryParameters, <String, dynamic>{
         'status': 'draft',
         'team_id': 4,
@@ -119,7 +119,7 @@ void main() {
       expect(requests, hasLength(2));
       expect(requests.last.queryParameters['team_id'], 3);
       expect(store.teamIdFilter, 3);
-      expect(store.partTypeIdFilter, 2);
+      expect(store.partTypeIdsFilter, [2]);
     });
 
     test('keeps the filters when reloading after a force close', () async {
@@ -224,7 +224,7 @@ void main() {
       expect(store.error, isNull);
       expect(store.statusFilter, isNull);
       expect(store.teamIdFilter, isNull);
-      expect(store.partTypeIdFilter, isNull);
+      expect(store.partTypeIdsFilter, isEmpty);
     });
   });
 }

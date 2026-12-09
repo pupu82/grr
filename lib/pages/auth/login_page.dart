@@ -20,7 +20,10 @@ import '../../utils/error_message.dart';
 /// Credentials are sent to Laravel; no authentication logic is implemented
 /// on the client.
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.showViewComponentsAction = false});
+
+  /// Controls whether the UI component demo button is visible below the form.
+  final bool showViewComponentsAction;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -370,33 +373,43 @@ class _LoginPageState extends State<LoginPage> {
                                         crossAxisAlignment:
                                             WrapCrossAlignment.center,
                                         children: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.of(context).pushNamed(
-                                                  AppRoutes.componentDemo,
-                                                ),
-                                            child: Text(
-                                              l10n.viewComponentsAction,
+                                          if (widget
+                                              .showViewComponentsAction) ...[
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.of(context)
+                                                      .pushNamed(
+                                                        AppRoutes.componentDemo,
+                                                      ),
+                                              child: Text(
+                                                l10n.viewComponentsAction,
+                                                style: AppTextStyles.caption
+                                                    .copyWith(
+                                                      color:
+                                                          palette.textSecondary,
+                                                      fontSize: 11.5,
+                                                    ),
+                                              ),
+                                            ),
+                                            Text(
+                                              '·',
                                               style: AppTextStyles.caption
                                                   .copyWith(
                                                     color:
                                                         palette.textSecondary,
-                                                    fontSize: 11.5,
                                                   ),
                                             ),
-                                          ),
-                                          Text(
-                                            '·',
-                                            style: AppTextStyles.caption
-                                                .copyWith(
-                                                  color: palette.textSecondary,
-                                                ),
-                                          ),
-                                          TextButton(
+                                          ],
+                                          TextButton.icon(
                                             onPressed: () => Navigator.of(
                                               context,
                                             ).pushNamed(AppRoutes.settings),
-                                            child: Text(
+                                            icon: Icon(
+                                              Icons.settings_outlined,
+                                              size: 15,
+                                              color: palette.textSecondary,
+                                            ),
+                                            label: Text(
                                               l10n.settingsAction,
                                               style: AppTextStyles.caption
                                                   .copyWith(

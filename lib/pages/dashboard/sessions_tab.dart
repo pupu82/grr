@@ -44,7 +44,7 @@ class _SessionsTabState extends State<SessionsTab> {
   // store state. The labels are kept locally to avoid reading another store in
   // build() and to keep this page usable without a MasterDataStore provider.
   int? _teamIdFilter;
-  int? _partTypeIdFilter;
+  List<int> _partTypeIdsFilter = const <int>[];
   String? _teamFilterLabel;
   String? _partTypeFilterLabel;
 
@@ -88,7 +88,9 @@ class _SessionsTabState extends State<SessionsTab> {
     await widget.sessionsStore.load(
       status: widget.sessionsStore.statusFilter,
       teamId: teamId,
-      partTypeId: widget.sessionsStore.partTypeIdFilter,
+      partTypeIds: widget.sessionsStore.partTypeIdsFilter.isEmpty
+          ? null
+          : widget.sessionsStore.partTypeIdsFilter,
     );
   }
 
@@ -109,31 +111,96 @@ class _SessionsTabState extends State<SessionsTab> {
       for (final partType in masterDataStore.partTypes)
         partType.id: partType.name,
     };
-    final selection = await showAppFilterPicker<int>(
+
+    // Use a multi-select bottom sheet instead of single-select picker
+    final selected = <int>{..._partTypeIdsFilter};
+    final result = await showModalBottomSheet<List<int>>(
       context: context,
-      title: l10n.sessionsFilterPartType,
-      items: partTypeNames.keys.toList(growable: false),
-      selected: _partTypeIdFilter,
-      labelOf: (id) => partTypeNames[id] ?? '',
-      allLabel: l10n.sessionsAllPartTypes,
-      cancelLabel: l10n.actionCancel,
-      doneLabel: l10n.actionSelect,
+      useSafeArea: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            final palette = AppPalette.of(context);
+            final partTypes = masterDataStore.partTypes;
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: Row(
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(l10n.actionCancel),
+                      ),
+                      Expanded(
+                        child: Text(
+                          l10n.sessionsFilterPartType,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.label.copyWith(
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () =>
+                            Navigator.of(context).pop(selected.toList()),
+                        child: Text(l10n.actionSelect),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final partType in partTypes)
+                        CheckboxListTile(
+                          title: Text(partType.name),
+                          value: selected.contains(partType.id),
+                          onChanged: (checked) {
+                            setState(() {
+                              if (checked == true) {
+                                selected.add(partType.id);
+                              } else {
+                                selected.remove(partType.id);
+                              }
+                            });
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
-    if (selection == null || !mounted) {
+
+    if (result == null || !mounted) {
       return;
     }
 
-    final partTypeId = selection.value;
+    final partTypeIds = result;
     setState(() {
-      _partTypeIdFilter = partTypeId;
-      _partTypeFilterLabel = partTypeId == null
+      _partTypeIdsFilter = partTypeIds;
+      final label = partTypeIds.isEmpty
           ? null
-          : partTypeNames[partTypeId];
+          : partTypeIds
+                .map((id) => partTypeNames[id])
+                .whereType<String>()
+                .join(', ');
+      _partTypeFilterLabel = label?.isEmpty ?? true ? null : label;
     });
     await widget.sessionsStore.load(
       status: widget.sessionsStore.statusFilter,
       teamId: widget.sessionsStore.teamIdFilter,
-      partTypeId: partTypeId,
+      partTypeIds: partTypeIds.isEmpty ? null : partTypeIds,
     );
   }
 
@@ -411,8 +478,8 @@ class _SessionResourceFilterBar extends StatelessWidget {
     required this.onPickPartType,
   });
 
-  final String teamLabel;
-  final String partTypeLabel;
+  final String? teamLabel;
+  final String? partTypeLabel;
   final VoidCallback onPickTeam;
   final VoidCallback onPickPartType;
 

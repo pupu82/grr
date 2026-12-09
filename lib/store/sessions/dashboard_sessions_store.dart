@@ -22,7 +22,7 @@ class DashboardSessionsStore extends ChangeNotifier {
   AppException? _error;
   String? _statusFilter;
   int? _teamIdFilter;
-  int? _partTypeIdFilter;
+  List<int> _partTypeIdsFilter = const <int>[];
   int _requestId = 0;
   final Set<String> _closingSessions = <String>{};
   PageMeta? _meta;
@@ -41,8 +41,8 @@ class DashboardSessionsStore extends ChangeNotifier {
   /// The team id filter currently applied, or `null` for all teams.
   int? get teamIdFilter => _teamIdFilter;
 
-  /// The part type id filter currently applied, or `null` for all part types.
-  int? get partTypeIdFilter => _partTypeIdFilter;
+  /// The part type id filter currently applied, or empty for all part types.
+  List<int> get partTypeIdsFilter => _partTypeIdsFilter;
 
   /// Whether a loadMore request is in flight.
   bool get isLoadingMore => _isLoadingMore;
@@ -55,12 +55,15 @@ class DashboardSessionsStore extends ChangeNotifier {
     String? status,
     int? teamId,
     int? partTypeId,
+    List<int>? partTypeIds,
     int? page,
   }) async {
+    final effectivePartTypeIds =
+        partTypeIds ?? (partTypeId != null ? [partTypeId] : null);
     if (_status == DashboardSessionsStatus.loading &&
         _statusFilter == status &&
         _teamIdFilter == teamId &&
-        _partTypeIdFilter == partTypeId &&
+        listEquals(_partTypeIdsFilter, effectivePartTypeIds ?? const <int>[]) &&
         (_meta == null || page == null || page == _meta!.currentPage)) {
       return;
     }
@@ -68,7 +71,7 @@ class DashboardSessionsStore extends ChangeNotifier {
     final requestId = ++_requestId;
     _statusFilter = status;
     _teamIdFilter = teamId;
-    _partTypeIdFilter = partTypeId;
+    _partTypeIdsFilter = effectivePartTypeIds ?? const <int>[];
     _status = DashboardSessionsStatus.loading;
     _error = null;
     notifyListeners();
@@ -77,7 +80,7 @@ class DashboardSessionsStore extends ChangeNotifier {
       final result = await _api.listSessions(
         status: status,
         teamId: teamId,
-        partTypeId: partTypeId,
+        partTypeIds: effectivePartTypeIds,
         page: page,
       );
       if (requestId != _requestId) {
@@ -123,7 +126,7 @@ class DashboardSessionsStore extends ChangeNotifier {
       final result = await _api.listSessions(
         status: _statusFilter,
         teamId: _teamIdFilter,
-        partTypeId: _partTypeIdFilter,
+        partTypeIds: _partTypeIdsFilter.isEmpty ? null : _partTypeIdsFilter,
         page: _meta!.currentPage + 1,
       );
       if (requestId != _requestId) {
@@ -151,7 +154,7 @@ class DashboardSessionsStore extends ChangeNotifier {
   Future<void> refresh() => load(
     status: _statusFilter,
     teamId: _teamIdFilter,
-    partTypeId: _partTypeIdFilter,
+    partTypeIds: _partTypeIdsFilter.isEmpty ? null : _partTypeIdsFilter,
   );
 
   /// Force-closes an in-progress session, then reloads the list.
@@ -171,7 +174,7 @@ class DashboardSessionsStore extends ChangeNotifier {
       await load(
         status: _statusFilter,
         teamId: _teamIdFilter,
-        partTypeId: _partTypeIdFilter,
+        partTypeIds: _partTypeIdsFilter.isEmpty ? null : _partTypeIdsFilter,
       );
     } finally {
       _closingSessions.remove(sessionId);
@@ -184,7 +187,7 @@ class DashboardSessionsStore extends ChangeNotifier {
     _requestId++;
     _statusFilter = null;
     _teamIdFilter = null;
-    _partTypeIdFilter = null;
+    _partTypeIdsFilter = const <int>[];
     _closingSessions.clear();
     _sessions = const <SessionSummary>[];
     _error = null;

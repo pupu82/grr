@@ -116,6 +116,7 @@ class _PendingSessionApi extends FakeSessionApi {
     String? status,
     int? teamId,
     int? partTypeId,
+    List<int>? partTypeIds,
     int? page,
   }) => listCompleter.future;
 }
@@ -221,7 +222,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.listTeamIdFilters.last, 11);
-    expect(api.listPartTypeIdFilters.last, isNull);
+    expect(api.listPartTypeIdsFilters.last, isNull);
     expect(store.teamIdFilter, 11);
     expect(find.text('Line A'), findsWidgets);
   });
@@ -247,9 +248,9 @@ void main() {
     await tester.tap(find.text('Pilih'));
     await tester.pumpAndSettle();
 
-    expect(api.listPartTypeIdFilters.last, isNull);
+    expect(api.listPartTypeIdsFilters.last, isNull);
     expect(api.listTeamIdFilters.last, 5);
-    expect(store.partTypeIdFilter, isNull);
+    expect(store.partTypeIdsFilter, isEmpty);
   });
 
   testWidgets('shows an empty filter state when nothing matches', (

@@ -24,6 +24,7 @@ class FakeSessionApi extends SessionApi {
   final List<String?> listStatusFilters = <String?>[];
   final List<int?> listTeamIdFilters = <int?>[];
   final List<int?> listPartTypeIdFilters = <int?>[];
+  final List<List<int>?> listPartTypeIdsFilters = <List<int>?>[];
   final List<int?> listPageParams = <int?>[];
   final List<String> closedSessionIds = <String>[];
   final List<String> evaluationSessionIds = <String>[];
@@ -33,11 +34,13 @@ class FakeSessionApi extends SessionApi {
     String? status,
     int? teamId,
     int? partTypeId,
+    List<int>? partTypeIds,
     int? page,
   }) async {
     listStatusFilters.add(status);
     listTeamIdFilters.add(teamId);
     listPartTypeIdFilters.add(partTypeId);
+    listPartTypeIdsFilters.add(partTypeIds);
     listPageParams.add(page);
     if (listError != null) {
       throw listError!;

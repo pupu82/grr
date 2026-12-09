@@ -116,6 +116,7 @@ class _PendingSessionsApi extends FakeSessionApi {
     String? status,
     int? teamId,
     int? partTypeId,
+    List<int>? partTypeIds,
     int? page,
   }) => listCompleter.future;
 }
